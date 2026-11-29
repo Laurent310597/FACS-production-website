@@ -29,6 +29,8 @@ import { COMPANY } from "../data/company";
 import { cardUrl, mapsUrl, toE164, zaloNumber } from "../lib/digitalCard";
 import { cardVcfUrl, fetchCardRow, mergeCard, readCardCache, writeCardCache } from "../lib/cardProfile";
 import { supabase } from "../lib/supabaseClient";
+import { currentSeason } from "../lib/season";
+import { Bauble, Holly, SantaHat, XmasGarland, XmasGreeting, XmasScene, XmasSnow } from "../components/card/ChristmasDecor";
 import { useLanguage } from "../components/LanguageContext";
 import { setSiteTheme, useSiteTheme } from "../components/site/siteTheme";
 
@@ -148,16 +150,22 @@ function useAppHead(slug, shortName) {
 }
 
 /** Tấm danh thiếp: mặt trước thông tin, chạm để lật sang mặt sau là mã QR. */
-function BusinessCard({ person, isVi, title, role, qrSvg, flipped, onFlip, slug }) {
+function BusinessCard({ person, isVi, title, role, qrSvg, flipped, onFlip, slug, xmas }) {
   return (
     <button
       type="button"
-      className={`bcard${flipped ? " is-flipped" : ""}`}
+      className={`bcard${flipped ? " is-flipped" : ""}${xmas ? " bcard--xmas" : ""}`}
       onClick={onFlip}
       aria-pressed={flipped}
       aria-label={flipped ? (isVi ? "Mặt sau: mã QR. Chạm để lật lại" : "Back: QR code. Tap to flip back") : isVi ? "Mặt trước. Chạm để xem mã QR" : "Front. Tap to show the QR code"}
     >
       <span className="bcard__inner">
+        {xmas && (
+          <>
+            <SantaHat className="xmas-hat xmas-hat--front" />
+            <SantaHat className="xmas-hat xmas-hat--back" />
+          </>
+        )}
         <span className="bcard__face bcard__face--front">
           <span className="bcard__top">
             <span className="bcard__brand">
@@ -167,6 +175,7 @@ function BusinessCard({ person, isVi, title, role, qrSvg, flipped, onFlip, slug 
             <span className="bcard__kind">{isVi ? "Thẻ danh thiếp" : "Business card"}</span>
           </span>
           <span className="bcard__person">
+            {xmas && <Holly className="xmas-holly" />}
             <img src={person.photoUrl} alt="" className="bcard__photo" onError={(e) => { if (!e.currentTarget.src.endsWith(`/card/${slug}.jpg`)) e.currentTarget.src = `/card/${slug}.jpg`; }} />
             <span className="bcard__name">{person.name}</span>
             <span className="bcard__title">{title}</span>
@@ -183,6 +192,13 @@ function BusinessCard({ person, isVi, title, role, qrSvg, flipped, onFlip, slug 
           </span>
         </span>
         <span className="bcard__face bcard__face--back">
+          {xmas && (
+            <span className="xmas-back-baubles" aria-hidden="true">
+              <span className="xmas-back-bauble" style={{ "--len": "4cqw" }}><Bauble color="red" /></span>
+              <span className="xmas-back-bauble" style={{ "--len": "8cqw" }}><Bauble color="gold" /></span>
+              <span className="xmas-back-bauble" style={{ "--len": "2.5cqw" }}><Bauble color="green" /></span>
+            </span>
+          )}
           <span className="bcard__back-title">{isVi ? "Quét để lưu liên hệ" : "Scan to save contact"}</span>
           <span className="bcard__qr">
             <span className="bcard__qr-code" dangerouslySetInnerHTML={{ __html: qrSvg }} />
@@ -220,6 +236,8 @@ export default function CardPage() {
   const [sheet, setSheet] = useState(() => (returnFlag ? "edit" : null)); // "qr" | "share" | null
   const [copied, setCopied] = useState("");
   const [flipped, setFlipped] = useState(false);
+  const [season] = useState(() => currentSeason());
+  const xmas = season === "xmas";
   const { promptEvent, setPromptEvent, installed, ios } = useInstallApp();
   const shortName = `FACS · ${person ? person.name.trim().split(/\s+/).pop() : ""}`;
   useAppHead(slug, shortName);
@@ -473,8 +491,10 @@ export default function CardPage() {
   const showInstall = !installed && (promptEvent || ios || coarse);
 
   return (
-    <main className="dcard-page" data-no-translate>
+    <main className={`dcard-page${xmas ? " is-xmas" : ""}`} data-no-translate>
+      {xmas && <XmasSnow />}
       <div className="dcard-top">
+        {xmas && <XmasGarland />}
         <Link to="/" className="dcard-top__logo" aria-label={isVi ? "Về trang chủ FACS" : "Go to FACS homepage"}>
           <img src={MARK_SRC} alt="" aria-hidden="true" width="63" height="64" className="facs-mark h-[24px] w-auto" />
           <span>FACS<span className="text-facs-logo">.</span></span>
@@ -501,13 +521,19 @@ export default function CardPage() {
       </div>
 
       <div className="dcard-stage">
+        {xmas && <XmasGreeting isVi={isVi} />}
         <motion.div initial={{ opacity: 0, y: 28, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}>
-          <BusinessCard person={person} isVi={isVi} title={title} role={role} qrSvg={qrSvg} flipped={flipped} onFlip={() => setFlipped((f) => !f)} slug={slug} />
+          <BusinessCard person={person} isVi={isVi} title={title} role={role} qrSvg={qrSvg} flipped={flipped} onFlip={() => setFlipped((f) => !f)} slug={slug} xmas={xmas} />
         </motion.div>
-        <p className="dcard-hint">
-          <RotateCw size={14} aria-hidden="true" />
-          {flipped ? (isVi ? "Chạm vào thẻ để xem lại mặt trước" : "Tap the card to see the front") : isVi ? "Chạm vào thẻ để hiện mã QR" : "Tap the card to show the QR code"}
-        </p>
+        {(() => {
+          const hint = (
+            <p className="dcard-hint">
+              <RotateCw size={14} aria-hidden="true" />
+              {flipped ? (isVi ? "Chạm vào thẻ để xem lại mặt trước" : "Tap the card to see the front") : isVi ? "Chạm vào thẻ để hiện mã QR" : "Tap the card to show the QR code"}
+            </p>
+          );
+          return xmas ? <XmasScene>{hint}</XmasScene> : hint;
+        })()}
 
         <div className="dcard-quick">
           {actions.map((a) => {
