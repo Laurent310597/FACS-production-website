@@ -30,7 +30,7 @@ import { cardUrl, mapsUrl, toE164, zaloNumber } from "../lib/digitalCard";
 import { cardVcfUrl, fetchCardRow, mergeCard, readCardCache, writeCardCache } from "../lib/cardProfile";
 import { supabase } from "../lib/supabaseClient";
 import { currentSeason } from "../lib/season";
-import { Bauble, Holly, SantaHat, XmasGarland, XmasGreeting, XmasSnow } from "../components/card/ChristmasDecor";
+import { Bauble, Holly, SantaHat, XmasGarland, XmasGreeting, XmasScene, XmasSnow } from "../components/card/ChristmasDecor";
 import { useLanguage } from "../components/LanguageContext";
 import { setSiteTheme, useSiteTheme } from "../components/site/siteTheme";
 
@@ -525,10 +525,15 @@ export default function CardPage() {
         <motion.div initial={{ opacity: 0, y: 28, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}>
           <BusinessCard person={person} isVi={isVi} title={title} role={role} qrSvg={qrSvg} flipped={flipped} onFlip={() => setFlipped((f) => !f)} slug={slug} xmas={xmas} />
         </motion.div>
-        <p className="dcard-hint">
-          <RotateCw size={14} aria-hidden="true" />
-          {flipped ? (isVi ? "Chạm vào thẻ để xem lại mặt trước" : "Tap the card to see the front") : isVi ? "Chạm vào thẻ để hiện mã QR" : "Tap the card to show the QR code"}
-        </p>
+        {(() => {
+          const hint = (
+            <p className="dcard-hint">
+              <RotateCw size={14} aria-hidden="true" />
+              {flipped ? (isVi ? "Chạm vào thẻ để xem lại mặt trước" : "Tap the card to see the front") : isVi ? "Chạm vào thẻ để hiện mã QR" : "Tap the card to show the QR code"}
+            </p>
+          );
+          return xmas ? <XmasScene>{hint}</XmasScene> : hint;
+        })()}
 
         <div className="dcard-quick">
           {actions.map((a) => {

@@ -165,3 +165,115 @@ export function XmasGreeting({ isVi }) {
     </p>
   );
 }
+
+export function ChristmasTree({ className = "" }) {
+  const id = sid(useId());
+  const tiers = [
+    { d: "M50 50 10 100Q50 112 90 100Z", snow: "M10 100Q50 112 90 100" },
+    { d: "M50 30 20 72Q50 82 80 72Z", snow: "M20 72Q50 82 80 72" },
+    { d: "M50 14 30 46Q50 53 70 46Z", snow: "M30 46Q50 53 70 46" },
+  ];
+  const balls = [
+    [38, 60, "#dc2626"], [62, 64, "#f59e0b"], [50, 42, "#ef4444"], [28, 90, "#f59e0b"],
+    [70, 92, "#dc2626"], [52, 84, "#38bdf8"], [42, 74, "#38bdf8"], [60, 50, "#38bdf8"],
+  ];
+  return (
+    <svg viewBox="0 0 100 130" className={className} aria-hidden="true">
+      <defs>
+        <linearGradient id={`t${id}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#22c55e" />
+          <stop offset="0.55" stopColor="#15803d" />
+          <stop offset="1" stopColor="#14532d" />
+        </linearGradient>
+        <radialGradient id={`s${id}`}>
+          <stop offset="0" stopColor="#fef9c3" />
+          <stop offset="0.6" stopColor="#facc15" />
+          <stop offset="1" stopColor="#ca8a04" />
+        </radialGradient>
+      </defs>
+      <ellipse cx="50" cy="124" rx="40" ry="4" fill="#000" fillOpacity="0.14" />
+      <rect x="44" y="104" width="12" height="16" rx="2" fill="#78350f" />
+      {tiers.map((t) => (
+        <g key={t.d}>
+          <path d={t.d} fill={`url(#t${id})`} />
+          <path d={t.snow} fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
+        </g>
+      ))}
+      <path d="M30 58Q50 70 68 56M22 84Q50 98 78 82" fill="none" stroke="#fde68a" strokeWidth="1.3" strokeDasharray="2 3" />
+      {balls.map(([cx, cy, fill]) => (
+        <g key={`${cx}-${cy}`}>
+          <circle cx={cx} cy={cy} r="3.4" fill={fill} />
+          <circle cx={cx - 1} cy={cy - 1.1} r="1" fill="#fff" fillOpacity="0.75" />
+        </g>
+      ))}
+      <path className="xmas-star" d="M50 2l3.5 7.2 7.9 1.1-5.7 5.6 1.3 7.9L50 20l-7 3.8 1.3-7.9-5.7-5.6 7.9-1.1Z" fill={`url(#s${id})`} />
+      {/* hộp quà */}
+      <rect x="62" y="108" width="20" height="15" rx="2" fill="#dc2626" />
+      <rect x="70" y="108" width="4" height="15" fill="#fde68a" />
+      <path d="M72 108c-6-6-10-1-5 0M72 108c6-6 10-1 5 0" fill="none" stroke="#fde68a" strokeWidth="2" />
+      <rect x="16" y="112" width="16" height="11" rx="2" fill="#16a34a" />
+      <rect x="22.5" y="112" width="3" height="11" fill="#fef2f2" />
+    </svg>
+  );
+}
+
+export function Reindeer({ className = "" }) {
+  const id = sid(useId());
+  return (
+    <svg viewBox="0 0 124 112" className={className} aria-hidden="true">
+      <defs>
+        <linearGradient id={`d${id}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#b07a4c" />
+          <stop offset="1" stopColor="#7a4a26" />
+        </linearGradient>
+      </defs>
+      <ellipse cx="70" cy="106" rx="44" ry="4" fill="#000" fillOpacity="0.14" />
+      {/* gạc */}
+      <g fill="none" stroke="#6b4a2e" strokeWidth="2.6" strokeLinecap="round">
+        <path d="M31 22C30 14 34 8 41 3M34 13 28 7M37 8l-1-6" />
+        <path d="M27 22c-3-7-5-12-3-18M24 12l-6-4" strokeOpacity="0.75" />
+      </g>
+      {/* chân sau (xa) */}
+      <g stroke="#6f4322" strokeWidth="5" strokeLinecap="round">
+        <path d="M90 70 93 100" />
+        <path d="M52 70 50 100" />
+      </g>
+      {/* thân + cổ + đầu */}
+      <path d="M42 54C44 42 84 38 98 48c8 6 7 18-2 23-14 7-42 7-50-1-5-5-6-11-4-16Z" fill={`url(#d${id})`} />
+      <path d="M45 58C41 47 35 39 31 33l10-5c4 8 9 15 14 21Z" fill={`url(#d${id})`} />
+      <path d="M36 25c-6-5-16-3-22 5-4 4-3 9 3 9 7 0 14-3 21-7Z" fill={`url(#d${id})`} />
+      <path d="M33 22c4-6 10-6 8 0Z" fill="#8b5a30" />
+      <ellipse cx="72" cy="69" rx="20" ry="4.5" fill="#f1d9b5" fillOpacity="0.55" />
+      <circle cx="104" cy="50" r="4" fill="#fff7ed" />
+      <circle cx="25" cy="27.5" r="1.7" fill="#1c1006" />
+      <circle cx="13" cy="35" r="2.8" fill="#3b2416" />
+      {/* khăn quàng */}
+      <path d="M33 37c5 4 12 5 17 1l2 5c-6 4-15 3-21-1Z" fill="#dc2626" />
+      <path d="M44 41c1 6 0 11-3 15l5 1c3-5 3-10 2-15Z" fill="#b91c1c" />
+      <path d="M41 50h5.5M42 54h5" stroke="#16a34a" strokeWidth="1.6" />
+      {/* chân trước (gần) */}
+      <g stroke="#7a4a26" strokeWidth="5.4" strokeLinecap="round">
+        <path d="M58 72 57 101" />
+        <path d="M86 72 88 101" />
+      </g>
+      <g fill="#2b1a0e">
+        <rect x="54" y="100" width="7" height="4" rx="1.5" />
+        <rect x="85" y="100" width="7" height="4" rx="1.5" />
+      </g>
+    </svg>
+  );
+}
+
+/** Cảnh tuyết dưới thẻ: cây thông bên trái, tuần lộc bên phải, lời nhắc chạm thẻ ở giữa. */
+export function XmasScene({ children }) {
+  return (
+    <div className="xmas-scene">
+      <svg className="xmas-scene__ground" viewBox="0 0 400 30" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 30V16C40 6 80 4 130 10s110 10 160 2 90-6 110 4v18Z" />
+      </svg>
+      <ChristmasTree className="xmas-scene__tree" />
+      <Reindeer className="xmas-scene__deer" />
+      <div className="xmas-scene__text">{children}</div>
+    </div>
+  );
+}
