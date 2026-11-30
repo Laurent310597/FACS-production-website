@@ -12,6 +12,7 @@ import {
   cleanSettings,
   cleanTemplate,
   emailKind,
+  linkify,
   ensureAdLabel,
   maskEmail,
   parseDate,
@@ -143,4 +144,31 @@ test("đọc file của nhà cung cấp: tự nhận tên cột, đánh dấu l�
   assert.equal(rows[1]._kind, "personal");
   assert.ok(rows[2]._errors.length >= 2);
   assert.equal(normalizeLeadMatrix([["a", "b"], ["1", "2"]]).rows.length, 0);
+});
+
+test("mẫu mặc định: tiếng Anh dịch đủ, cùng cấu trúc tiếng Việt", () => {
+  const { body_vi: vi, body_en: en } = DEFAULT_OUTREACH_TEMPLATE;
+  const shape = (t) => ({
+    paragraphs: t.split(/\n\s*\n/).length,
+    numbered: (t.match(/^\d+\. /gm) || []).length,
+    bullets: (t.match(/^• /gm) || []).length,
+    urls: t.match(/https:\/\/\S+?(?=[\s,]|$)/g),
+    emails: t.match(/[\w.+-]+@[\w-]+\.[\w.]+\w/g),
+    hotline: t.includes("(+84) 972 798 424"),
+    vars: (t.match(/\{\{\w+\}\}/g) || []).sort(),
+  });
+  assert.deepEqual(shape(en), shape(vi));
+  assert.equal(shape(vi).numbered, 4);
+  assert.equal(shape(vi).bullets, 7);
+  assert.ok(vi.includes("Hồ sơ khai thuế ban đầu") && en.includes("Initial tax filings"));
+  assert.ok(vi.includes("bộ máy kế toán") && en.includes("accounting system and function"));
+  assert.ok(vi.includes("Về FACS") && en.includes("About FACS"));
+});
+
+test("link web và email trong nội dung bấm được", () => {
+  assert.equal(
+    linkify("Xem https://facs.vn/services hoặc email contact@facs.vn."),
+    'Xem <a href="https://facs.vn/services" style="font-family:Arial,Helvetica,sans-serif;color:#067a98;text-decoration:underline;">https://facs.vn/services</a> hoặc email <a href="mailto:contact@facs.vn" style="font-family:Arial,Helvetica,sans-serif;color:#067a98;text-decoration:underline;">contact@facs.vn</a>.',
+  );
+  assert.ok(!linkify("không có link").includes("<a"));
 });

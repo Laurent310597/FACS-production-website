@@ -813,7 +813,7 @@ function TemplatesModal({ templates, status, onClose, onChanged, onNotify }) {
             <label className="block"><span className={label}>English content (không bắt buộc)</span><textarea className={`${input} min-h-[160px]! leading-relaxed`} value={form.body_en} onChange={(e) => set("body_en", e.target.value)} /></label>
             <p className="text-xs leading-relaxed text-ink-3">
               Biến: <code>{"{{company_name}}"}</code> <code>{"{{representative}}"}</code> (“Anh/Chị Nguyễn Văn A”, thiếu thì “Ban Giám đốc”) <code>{"{{representative_raw}}"}</code> <code>{"{{tax_code}}"}</code> <code>{"{{founded_date}}"}</code> <code>{"{{province}}"}</code> <code>{"{{industry}}"}</code>.
-              Chữ ký FACS, thông tin công ty và link từ chối nhận được hệ thống tự thêm. Cách đoạn bằng một dòng trống.
+              Chữ ký FACS, thông tin công ty và link từ chối nhận được hệ thống tự thêm. Cách đoạn bằng một dòng trống; địa chỉ web (https://…) và email gõ trong nội dung tự thành link bấm được.
             </p>
             <div className="flex flex-wrap gap-2">
               <button type="button" className={primary} onClick={save} disabled={busy === "save"}>{busy === "save" ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />} {editingId ? "Lưu thay đổi" : "Tạo mẫu"}</button>

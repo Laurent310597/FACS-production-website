@@ -55,14 +55,12 @@ export const DEFAULT_OUTREACH_SETTINGS: OutreachSettings = {
   allow_personal_emails: false,
 };
 
-/** Mẫu mặc định: email "xin phép" kèm giá trị thật (checklist), không chào bán dồn dập. */
+/** Mẫu mặc định: chúc mừng + những việc cần làm sau thành lập + giới thiệu FACS. Phần tiếng Anh dịch đầy đủ, cùng cấu trúc với tiếng Việt. */
 export const DEFAULT_OUTREACH_TEMPLATE: OutreachTemplate = {
-  name: "Chúc mừng thành lập + checklist",
-  subject: "[QC] Chúc mừng {{company_name}} – 7 việc cần làm trong 30 ngày đầu | FACS",
-  body_vi:
-    "Kính gửi {{representative}},\n\nFACS xin chúc mừng {{company_name}} vừa chính thức thành lập. Chúc Quý Công ty khởi đầu thuận lợi!\n\nTháng đầu sau khi có Giấy chứng nhận đăng ký doanh nghiệp thường có nhiều thủ tục dễ bị bỏ sót và bị phạt. FACS tóm tắt nhanh những việc quan trọng nhất:\n\n1. Treo biển hiệu tại trụ sở chính.\n2. Mở tài khoản ngân hàng doanh nghiệp.\n3. Đăng ký chữ ký số và nộp thuế điện tử.\n4. Đăng ký sử dụng hóa đơn điện tử trước khi xuất hóa đơn đầu tiên.\n5. Góp đủ vốn điều lệ trong thời hạn 90 ngày.\n6. Tổ chức sổ sách kế toán và bố trí người làm kế toán theo quy định.\n7. Đăng ký lao động, bảo hiểm xã hội khi tuyển nhân viên đầu tiên.\n\nNếu Quý Công ty cần hỗ trợ về kế toán, thuế, lương – bảo hiểm hoặc pháp lý doanh nghiệp, Anh/Chị có thể phản hồi trực tiếp email này để được tư vấn miễn phí buổi đầu.",
-  body_en:
-    "Dear {{representative}},\n\nCongratulations on the establishment of {{company_name}}! FACS wishes you a successful start.\n\nThe first month after receiving the Enterprise Registration Certificate involves several compliance steps that are easy to miss: putting up the company signboard, opening a corporate bank account, registering a digital signature and e-tax filing, registering e-invoices before issuing the first invoice, contributing charter capital within 90 days, setting up accounting books, and registering social insurance when hiring the first employee.\n\nIf your company needs support with accounting, tax, payroll or corporate legal matters, simply reply to this email for a free initial consultation.",
+  name: "Chúc mừng thành lập + việc cần làm + giới thiệu FACS",
+  subject: "[QC] Chúc mừng {{company_name}} thành lập – Những việc cần làm ban đầu | FACS",
+  body_vi: "Kính gửi {{representative}},\n\nFACS xin chúc mừng {{company_name}} vừa chính thức thành lập. Chúc Quý Công ty có một khởi đầu thuận lợi và phát triển bền vững!\n\nGiai đoạn đầu sau khi nhận Giấy chứng nhận đăng ký doanh nghiệp, Quý Công ty cần hoàn thành một số công việc quan trọng để vận hành đúng quy định và tránh rủi ro bị xử phạt:\n\n1. Hồ sơ khai thuế ban đầu: đăng ký phương pháp tính thuế giá trị gia tăng, xác định kỳ kê khai thuế, đăng ký sử dụng hóa đơn điện tử trước khi xuất hóa đơn đầu tiên và nộp các tờ khai thuế đúng hạn ngay từ kỳ đầu tiên.\n2. Tổ chức hệ thống và bộ máy kế toán: lựa chọn chế độ kế toán và phần mềm kế toán phù hợp; bổ nhiệm kế toán trưởng hoặc người phụ trách kế toán (hoặc thuê dịch vụ kế toán); thiết lập quy trình lập, luân chuyển và lưu trữ chứng từ ngay từ những giao dịch đầu tiên.\n3. Lao động và bảo hiểm: ký hợp đồng lao động, đăng ký bảo hiểm xã hội bắt buộc và khai báo tình hình sử dụng lao động khi tuyển dụng nhân viên đầu tiên.\n4. Các thủ tục hành chính khác: treo biển hiệu tại trụ sở chính, mở tài khoản ngân hàng doanh nghiệp, đăng ký chữ ký số và nộp thuế điện tử, góp đủ vốn điều lệ trong thời hạn 90 ngày kể từ ngày được cấp Giấy chứng nhận đăng ký doanh nghiệp.\n\nVề FACS: FACS là đơn vị tư vấn tài chính, pháp lý và vận hành dành cho doanh nghiệp tại Việt Nam. Chúng tôi đồng hành cùng doanh nghiệp ngay từ ngày đầu thành lập với các dịch vụ:\n• Kế toán và báo cáo tài chính\n• Tuân thủ và tư vấn thuế\n• Tính lương và tuân thủ lao động\n• Tư vấn pháp lý doanh nghiệp\n• Tư vấn quản trị doanh nghiệp và đào tạo nội bộ\n• Kiểm toán và hỗ trợ kiểm toán\n• Tư vấn và triển khai hệ thống ERP\n\nQuý Công ty có thể tham khảo chi tiết các dịch vụ của FACS tại https://facs.vn/services hoặc liên hệ với chúng tôi qua email contact@facs.vn, hotline (+84) 972 798 424. Anh/Chị cũng có thể phản hồi trực tiếp email này, FACS sẽ liên hệ để tư vấn cụ thể cho Quý Công ty.",
+  body_en: "Dear {{representative}},\n\nFACS would like to congratulate {{company_name}} on its official establishment. We wish your company a smooth start and sustainable growth!\n\nIn the early stage after receiving the Enterprise Registration Certificate, your company needs to complete several important tasks to operate in compliance with regulations and avoid the risk of penalties:\n\n1. Initial tax filings: register the value-added tax calculation method, determine the tax filing period, register for e-invoices before issuing the first invoice, and submit tax returns on time from the very first period.\n2. Setting up the accounting system and function: select a suitable accounting regime and accounting software; appoint a chief accountant or a person in charge of accounting (or engage an accounting service provider); establish procedures for preparing, circulating and archiving accounting documents from the very first transactions.\n3. Labor and insurance: sign labor contracts, register for compulsory social insurance and report on labor usage when hiring the first employee.\n4. Other administrative procedures: put up the company signboard at the head office, open a corporate bank account, register a digital signature and electronic tax payment, and fully contribute the charter capital within 90 days from the date of issuance of the Enterprise Registration Certificate.\n\nAbout FACS: FACS is a financial, legal and operational consulting firm serving businesses in Vietnam. We support companies from their very first day of establishment with the following services:\n• Accounting and financial reporting\n• Tax compliance and advisory\n• Payroll and labor compliance\n• Corporate legal advisory\n• Corporate governance advisory and in-house training\n• Audit and audit support\n• ERP consulting and implementation\n\nYou may find more details about FACS's services at https://facs.vn/services or contact us via email at contact@facs.vn or hotline (+84) 972 798 424. You may also reply directly to this email, and FACS will get in touch to provide advice tailored to your company.",
 };
 
 // ───────────── Kiểm tra dữ liệu ─────────────
@@ -253,7 +251,17 @@ export function variables(lead: OutreachLead, lang: "vi" | "en"): Record<string,
 }
 
 const P = 'style="font-family:Arial,Helvetica,sans-serif;text-align:justify;text-justify:inter-word;margin:0 0 16px;white-space:pre-line;"';
-const paragraphs = (body: string) => body.split(/\n\s*\n/).map((p) => `<p align="justify" ${P}>${escapeHtml(p)}</p>`).join("");
+const LINK = 'style="font-family:Arial,Helvetica,sans-serif;color:#067a98;text-decoration:underline;"';
+
+/** Biến địa chỉ web (https://…) và email trong nội dung thành link bấm được. Chạy sau escapeHtml. */
+export function linkify(escaped: string) {
+  return escaped.replace(
+    /(https?:\/\/[^\s<]*[^\s<.,;:!?)])|([A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)/g,
+    (_m, url, email) => (url ? `<a href="${url}" ${LINK}>${url}</a>` : `<a href="mailto:${email}" ${LINK}>${email}</a>`),
+  );
+}
+
+const paragraphs = (body: string) => body.split(/\n\s*\n/).map((p) => `<p align="justify" ${P}>${linkify(escapeHtml(p))}</p>`).join("");
 
 function signature(email: string, signoff: string, website: string, phone: string) {
   const site = website.replace(/^https?:\/\//, "").replace(/\/$/, "");
