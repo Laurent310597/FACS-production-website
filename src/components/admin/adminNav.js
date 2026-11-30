@@ -130,21 +130,22 @@ export function saveNavMode(mode) {
   }
 }
 
-/** Danh sách nhóm đang mở mà người dùng đã chọn; null nếu chưa từng chọn (khi đó chỉ mở nhóm đang dùng). */
+/**
+ * Nhóm đang mở trên thanh bên. Mỗi lần mở CMS (phiên mới) mọi nhóm đều thu gọn; trong cùng phiên thì giữ nguyên
+ * nhóm đã mở khi chuyển trang (mỗi trang dựng lại AdminLayout). Lưu ở sessionStorage, không lưu lâu dài.
+ */
 export function loadOpenGroups() {
   try {
-    const raw = localStorage.getItem(GROUPS_KEY);
-    if (raw === null) return null;
-    const value = JSON.parse(raw);
-    return Array.isArray(value) ? value.filter((v) => typeof v === "string") : null;
+    const value = JSON.parse(sessionStorage.getItem(GROUPS_KEY) || "[]");
+    return Array.isArray(value) ? value.filter((v) => typeof v === "string") : [];
   } catch {
-    return null;
+    return [];
   }
 }
 
 export function saveOpenGroups(ids) {
   try {
-    localStorage.setItem(GROUPS_KEY, JSON.stringify(ids));
+    sessionStorage.setItem(GROUPS_KEY, JSON.stringify(ids));
   } catch {
     // Bỏ qua.
   }
