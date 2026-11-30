@@ -27,6 +27,7 @@ import AdminLegalCalendarEditorPage from "./pages/admin/AdminLegalCalendarEditor
 import AdminLegalSourcesPage from "./pages/admin/AdminLegalSourcesPage";
 import AdminLegalEmailPage from "./pages/admin/AdminLegalEmailPage";
 import AdminARPage from "./pages/admin/AdminARPage";
+import AdminOutreachPage from "./pages/admin/AdminOutreachPage";
 import AdminHubContentPage from "./pages/admin/AdminHubContentPage";
 import AdminHubLibraryPage from "./pages/admin/AdminHubLibraryPage";
 import AdminHubSocialPage from "./pages/admin/AdminHubSocialPage";
@@ -39,6 +40,7 @@ import CareerDetailPage from "./pages/CareerDetailPage";
 import ApplicationPage from "./pages/ApplicationPage";
 import ContactPage from "./pages/ContactPage";
 import LegalPage from "./pages/LegalPage";
+import UnsubscribePage from "./pages/UnsubscribePage";
 import TeamMemberDetailPage from "./pages/TeamMemberDetailPage";
 // Thẻ danh thiếp số tải riêng (kèm thư viện QR) để không làm nặng các trang khác.
 const CardPage = lazy(() => import("./pages/CardPage"));
@@ -169,12 +171,14 @@ function AnimatedRoutes() {
         <Route path="/admin/hub/library" element={<ProtectedAdminRoute><AdminHubLibraryPage /></ProtectedAdminRoute>} />
         <Route path="/admin/ar" element={<ProtectedAdminRoute><AdminARPage /></ProtectedAdminRoute>} />
         <Route path="/admin/ar/customers" element={<Navigate to="/admin/ar" replace />} />
+        <Route path="/admin/outreach" element={<ProtectedAdminRoute><AdminOutreachPage /></ProtectedAdminRoute>} />
         <Route path="/careers" element={<PageTransition><CareersPage /></PageTransition>} />
         <Route path="/careers/apply" element={<PageTransition><ApplicationPage /></PageTransition>} />
         <Route path="/careers/:slug" element={<PageTransition><CareerDetailPage /></PageTransition>} />
         <Route path="/contact" element={<PageTransition><ContactPage /></PageTransition>} />
         <Route path="/privacy" element={<LegalPage type="privacy" />} />
         <Route path="/terms" element={<LegalPage type="terms" />} />
+        <Route path="/unsubscribe" element={<UnsubscribePage />} />
       </Routes>
     </AnimatePresence>
   );

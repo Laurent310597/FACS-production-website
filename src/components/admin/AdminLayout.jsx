@@ -17,44 +17,45 @@ const itemClass = (active) =>
 const iconButton = "facs-ripple-host flex h-10 w-10 items-center justify-center rounded-xl border border-white/[0.1] text-ink-2 transition duration-200 hover:scale-[1.07] hover:border-cyan-300/50 hover:bg-white/[0.06] hover:text-ink-1 active:scale-95";
 const iconButtonSm = "facs-ripple-host flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.1] text-ink-2 transition duration-200 hover:scale-[1.08] hover:border-cyan-300/50 hover:bg-white/[0.06] hover:text-ink-1 active:scale-95";
 
-function NavItem({ item, currentPath, compact = false }) {
+function NavItem({ item, currentPath, compact = false, sub = false }) {
   const Icon = item.icon;
-  const cls = itemClass(item.to && item.to === currentPath) + (compact ? " py-2.5" : "");
+  // sub: mục con trong thanh bên mở rộng — chữ và biểu tượng nhỏ hơn mục chính.
+  const cls = itemClass(item.to && item.to === currentPath) + (compact ? " py-2.5" : "") + (sub ? " gap-2.5 px-3 py-2 text-[13px] font-medium" : "");
+  const iconSize = sub ? 15 : 18;
   if (item.external) {
     return (
       <a href={item.href} target="_blank" rel="noreferrer noopener" className={cls}>
-        <Icon size={18} /> {item.label} <ExternalLink size={14} className="ml-auto opacity-60" />
+        <Icon size={iconSize} /> {item.label} <ExternalLink size={13} className="ml-auto opacity-60" />
       </a>
     );
   }
   return (
     <NavLink to={item.to} end className={() => cls}>
-      <Icon size={18} /> {item.label}
+      <Icon size={iconSize} /> {item.label}
     </NavLink>
   );
 }
 
-/** Thanh bên mở rộng: mỗi nhóm thu gọn / mở ra được; nhóm đang dùng luôn mở. */
+/** Thanh bên mở rộng: mọi nhóm mặc định thu gọn, bấm vào tên nhóm mới xổ ra (mở nhóm này thì nhóm khác tự đóng). */
 function ExpandedNav({ currentPath, activeId, openGroups, toggleGroup }) {
   return (
     <nav className="grid gap-1">
       {ADMIN_NAV.map((group, index) => {
         const GroupIcon = group.icon;
         const isActive = group.id === activeId;
-        const isOpen = isActive || openGroups.includes(group.id);
+        const isOpen = openGroups.includes(group.id);
         return (
           <div key={group.id} className={index ? "border-t border-white/[0.06] pt-1" : ""}>
             <button
               type="button"
               onClick={() => toggleGroup(group.id)}
-              disabled={isActive}
-              className="flex w-full items-center gap-2.5 rounded-xl px-4 py-2.5 text-[13px] font-semibold text-ink-3 transition hover:text-ink-1 disabled:cursor-default disabled:hover:text-ink-3"
+              className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-[15px] font-bold tracking-[-0.01em] transition hover:bg-white/[0.05] ${isActive || isOpen ? "text-ink-1" : "text-ink-2 hover:text-ink-1"}`}
               aria-expanded={isOpen}
             >
-              <GroupIcon size={15} className={isActive ? "text-sunset" : ""} />
-              <span className={isActive ? "text-ink-1" : ""}>{group.label}</span>
-              
-              {!isActive && <ChevronDown size={14} className={`ml-auto transition-transform ${isOpen ? "" : "-rotate-90"}`} />}
+              <GroupIcon size={19} className={isActive ? "text-sunset" : ""} />
+              <span>{group.label}</span>
+              {isActive && !isOpen && <span className="h-1.5 w-1.5 rounded-full bg-sunset" aria-label="Đang ở mục này" />}
+              <ChevronDown size={16} className={`ml-auto shrink-0 text-ink-3 transition-transform duration-200 ${isOpen ? "" : "-rotate-90"}`} />
             </button>
             <AnimatePresence initial={false}>
               {isOpen && (
@@ -66,8 +67,8 @@ function ExpandedNav({ currentPath, activeId, openGroups, toggleGroup }) {
                   transition={{ duration: 0.22, ease: "easeOut" }}
                   className="overflow-hidden"
                 >
-                  <div className="grid gap-1 pb-2">
-                    {group.items.map((item) => <NavItem key={item.to || item.href} item={item} currentPath={currentPath} />)}
+                  <div className="mb-2 ml-[21px] grid gap-0.5 border-l border-white/[0.08] pl-2.5">
+                    {group.items.map((item) => <NavItem key={item.to || item.href} item={item} currentPath={currentPath} sub />)}
                   </div>
                 </motion.div>
               )}
@@ -261,7 +262,7 @@ export default function AdminLayout({ children }) {
   };
   const toggleGroup = (id) =>
     setOpenGroups((list) => {
-      const next = list.includes(id) ? list.filter((g) => g !== id) : [...list, id];
+      const next = list.includes(id) ? [] : [id];
       saveOpenGroups(next);
       return next;
     });
