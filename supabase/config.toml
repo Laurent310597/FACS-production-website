@@ -42,3 +42,6 @@ verify_jwt = false
 
 [functions.card-vcf]
 verify_jwt = false
+
+[functions.outreach-email]
+verify_jwt = false
