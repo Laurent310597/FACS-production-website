@@ -109,7 +109,7 @@ test("biến mẫu: thiếu người đại diện thì xưng Ban Giám đốc",
 test("dựng email: nhãn, thông tin FACS, link hủy, chống chèn HTML", async () => {
   const url = unsubscribeUrl("https://facs.vn", LEAD_ID, await unsubscribeToken(LEAD_ID, "k"));
   const lead = { ...SAMPLE_LEAD, company_name: "ABC <script>alert(1)</script>" };
-  const mail = buildOutreachEmail(lead, DEFAULT_OUTREACH_TEMPLATE, ready, { siteUrl: "https://facs.vn", senderEmail: "infor@facs.vn", unsubscribeUrl: url });
+  const mail = buildOutreachEmail(lead, DEFAULT_OUTREACH_TEMPLATE, ready, { siteUrl: "https://facs.vn", senderEmail: "contact@facs.vn", unsubscribeUrl: url });
   assert.ok(mail.subject.startsWith("[QC] Chúc mừng ABC"));
   assert.ok(!mail.html.includes("<script>"));
   assert.ok(mail.html.includes("&lt;script&gt;"));
@@ -118,9 +118,9 @@ test("dựng email: nhãn, thông tin FACS, link hủy, chống chèn HTML", asy
   assert.ok(mail.html.includes("CÔNG TY TNHH FACS (VIỆT NAM)"));
   assert.ok(mail.html.includes("Anh/Chị Nguyễn Văn A"));
   assert.ok(mail.html.includes("Dear Nguyễn Văn A"));
-  const viOnly = buildOutreachEmail(SAMPLE_LEAD, { ...DEFAULT_OUTREACH_TEMPLATE, body_en: "" }, ready, { siteUrl: "https://facs.vn", senderEmail: "infor@facs.vn", unsubscribeUrl: url });
+  const viOnly = buildOutreachEmail(SAMPLE_LEAD, { ...DEFAULT_OUTREACH_TEMPLATE, body_en: "" }, ready, { siteUrl: "https://facs.vn", senderEmail: "contact@facs.vn", unsubscribeUrl: url });
   assert.ok(!viOnly.html.includes("Best regards"));
-  const confirm = buildUnsubscribeConfirmEmail("ABC", ready, { siteUrl: "https://facs.vn", senderEmail: "infor@facs.vn" });
+  const confirm = buildUnsubscribeConfirmEmail("ABC", ready, { siteUrl: "https://facs.vn", senderEmail: "contact@facs.vn" });
   assert.ok(confirm.html.includes("không gửi thêm"));
 });
 

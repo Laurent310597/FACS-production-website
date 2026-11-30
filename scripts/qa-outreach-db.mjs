@@ -61,7 +61,7 @@ console.log("✓ không khóa trùng dòng đang gửi");
 
 // Mô phỏng gửi xong A; dòng đã liên hệ không bao giờ gửi lại.
 await db.query(`update outreach_leads set status='contacted', contacted_at=now() where id=$1`, [ids.A]);
-await db.query(`insert into outreach_sends(lead_id, sender_email, to_email, subject, status) values($1,'infor@facs.vn','a@a.vn','[QC] x','sent')`, [ids.A]);
+await db.query(`insert into outreach_sends(lead_id, sender_email, to_email, subject, status) values($1,'contact@facs.vn','a@a.vn','[QC] x','sent')`, [ids.A]);
 assert.deepEqual(await claim([ids.A]), []);
 console.log("✓ doanh nghiệp đã nhận email không bị gửi lại");
 
@@ -86,9 +86,9 @@ await db.query(`update outreach_settings set daily_limit=2 where id=1`);
 assert.equal((await one(`select outreach_sent_today() as n`)).n, 1);
 got = await claim([ids["F không MST"], ids["G không MST"]]);
 assert.equal(got.length, 1, "chỉ còn 1 suất hôm nay");
-await db.query(`insert into outreach_sends(sender_email, to_email, subject, status) values('infor@facs.vn','x@x.vn','[QC] x','sent')`);
+await db.query(`insert into outreach_sends(sender_email, to_email, subject, status) values('contact@facs.vn','x@x.vn','[QC] x','sent')`);
 assert.deepEqual(await claim([ids["F không MST"], ids["G không MST"]]), [], "hết hạn mức");
-await db.query(`insert into outreach_sends(sender_email, to_email, subject, status, delivery_type) values('infor@facs.vn','t@facs.vn','[THỬ]','sent','test')`);
+await db.query(`insert into outreach_sends(sender_email, to_email, subject, status, delivery_type) values('contact@facs.vn','t@facs.vn','[THỬ]','sent','test')`);
 assert.equal((await one(`select outreach_sent_today() as n`)).n, 2, "email gửi thử không tính vào hạn mức");
 console.log("✓ giới hạn số email mỗi ngày (không tính email thử)");
 

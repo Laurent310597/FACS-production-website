@@ -6,7 +6,7 @@ Trang `/admin/outreach` dùng để gửi email giới thiệu dịch vụ tới
 1. **Database:** chạy migration `supabase/migrations/20261130090000_facs_outreach.sql`.
 2. **Edge Function:** `supabase functions deploy outreach-email`. `verify_jwt = false` đã có trong `config.toml`; hàm tự kiểm tra đăng nhập.
 3. **Secrets trên Supabase** (không bắt buộc, đã có giá trị mặc định):
-   - `OUTREACH_SENDER`: hộp thư gửi, mặc định `infor@facs.vn`. Đây là hộp thư ứng dụng Graph đã được phép gửi trực tiếp. Muốn dùng hộp thư khác (vd. `sales@facs.vn`) thì phải cấp quyền cho ứng dụng trước.
+   - `OUTREACH_SENDER`: hộp thư gửi, mặc định `contact@facs.vn` (cũng là email liên hệ ghi trong nội dung, nên khách trả lời về cùng một hộp thư). Đây là hộp thư ứng dụng Graph đã được phép gửi trực tiếp. Muốn dùng hộp thư khác (vd. `sales@facs.vn`) thì phải cấp quyền cho ứng dụng trước.
    - `OUTREACH_TEST_RECIPIENT`: nơi nhận bản gửi thử, mặc định `tunguyen@facs.vn`.
    - `OUTREACH_UNSUBSCRIBE_SECRET`: khóa ký link từ chối nhận, nên đặt một chuỗi ngẫu nhiên dài. Nếu không đặt, hệ thống dùng service role key. **Đừng đổi khóa này sau khi đã gửi email**, vì link trong các email cũ sẽ không còn hoạt động.
 4. Website (Vercel) tự có trang công khai `/unsubscribe` sau khi deploy.

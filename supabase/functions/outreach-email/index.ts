@@ -31,8 +31,8 @@ type AdminClient = ReturnType<typeof createClient<any>>;
 type LeadRow = OutreachLead & { id: string; status: string };
 
 const SEND_GAP_MS = 2100; // Exchange Online: tối đa ~30 email/phút mỗi hộp thư
-// Hộp thư chung dùng để gửi. Ứng dụng Graph phải được phép gửi từ hộp thư này (infor@ đã được phép theo cấu hình hiện tại).
-const SENDER = (Deno.env.get("OUTREACH_SENDER") || "infor@facs.vn").trim().toLowerCase();
+// Hộp thư chung dùng để gửi và nhận phản hồi; trùng với email liên hệ trong nội dung email. Ứng dụng Graph đã được phép gửi trực tiếp từ contact@.
+const SENDER = (Deno.env.get("OUTREACH_SENDER") || "contact@facs.vn").trim().toLowerCase();
 // Bản gửi thử luôn đi tới hộp thư nội bộ cố định, không gửi ra ngoài.
 const TEST_RECIPIENT = (Deno.env.get("OUTREACH_TEST_RECIPIENT") || "tunguyen@facs.vn").trim().toLowerCase();
 // Khóa ký link hủy nhận. Nên đặt secret riêng; nếu chưa có thì dùng service role key (không bao giờ lộ ra ngoài).
@@ -314,7 +314,7 @@ Deno.serve(async (req) => {
         await logSend(admin, { delivery_type: "test", template_id: (template as { id?: string }).id || null, to_email: TEST_RECIPIENT, subject, status: "sent", message_id: sent.message_id, sent_by: user.id });
       } catch (testError) {
         const message = testError instanceof Error ? testError.message : String(testError);
-        if (/Mail\.Send failed \(403\)/.test(message)) throw new Error(`Microsoft 365 chưa cho ứng dụng gửi từ ${SENDER}. Đổi secret OUTREACH_SENDER sang hộp thư đã được phép (vd. infor@facs.vn) hoặc nhờ quản trị viên cấp quyền. (${message})`);
+        if (/Mail\.Send failed \(403\)/.test(message)) throw new Error(`Microsoft 365 chưa cho ứng dụng gửi từ ${SENDER}. Đổi secret OUTREACH_SENDER sang hộp thư đã được phép (vd. contact@facs.vn) hoặc nhờ quản trị viên cấp quyền. (${message})`);
         throw testError;
       }
       return json({ sent_to: TEST_RECIPIENT, sender: SENDER });
