@@ -7,9 +7,21 @@
 //   • Điều 19: thông tin người quảng cáo (tên, điện thoại, email, địa chỉ, website) → chân email.
 //   • Điều 20: chức năng từ chối nhận + xác nhận ngay khi nhận yêu cầu → link hủy nhận + email xác nhận.
 
-import { fill, isEmail, splitEmails } from "./ar-reminder.ts";
+const EMAIL_RE = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[A-Za-z]{2,}$/;
 
-export { isEmail, splitEmails };
+export function isEmail(value: unknown): value is string {
+  return typeof value === "string" && value.length <= 254 && EMAIL_RE.test(value);
+}
+
+/** Tách "a@x.com; b@y.com, c@z.com" thành danh sách email (chữ thường, bỏ trùng). */
+export function splitEmails(value: unknown): string[] {
+  const list = Array.isArray(value) ? value : String(value ?? "").split(/[;,\s]+/);
+  return [...new Set(list.map((v) => String(v).trim().toLowerCase()).filter(Boolean))];
+}
+
+export function fill(template: string, vars: Record<string, string>) {
+  return template.replace(/\{\{\s*(\w+)\s*\}\}/g, (match, key) => (key in vars ? vars[key] : match));
+}
 
 // ───────────── Kiểu dữ liệu ─────────────
 
