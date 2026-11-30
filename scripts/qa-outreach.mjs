@@ -159,10 +159,11 @@ test("mẫu mặc định: tiếng Anh dịch đủ, cùng cấu trúc tiếng V
   });
   assert.deepEqual(shape(en), shape(vi));
   assert.equal(shape(vi).numbered, 4);
-  assert.equal(shape(vi).bullets, 7);
+  assert.equal(shape(vi).paragraphs, 6);
   assert.ok(vi.includes("Hồ sơ khai thuế ban đầu") && en.includes("Initial tax filings"));
-  assert.ok(vi.includes("bộ máy kế toán") && en.includes("accounting system and function"));
-  assert.ok(vi.includes("Về FACS") && en.includes("About FACS"));
+  assert.ok(vi.includes("bộ máy kế toán") && en.includes("Accounting function"));
+  assert.ok(vi.includes("FACS là đơn vị tư vấn") && en.includes("FACS is a financial, legal"));
+  assert.ok(vi.length < 1500, `bản tiếng Việt nên gọn (hiện ${vi.length} ký tự)`);
 });
 
 test("link web và email trong nội dung bấm được", () => {
