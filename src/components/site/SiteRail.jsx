@@ -22,27 +22,34 @@ function railItems(isVi) {
   ];
 }
 
-// Hình thanh: chữ nhật bo góc; mép phải phồng lên (sóng neon) tại tâm mục đang được rê, độ phồng = BUMP × amp.
+// Hình thanh: chữ nhật bo góc; mép phải phồng lên (sóng neon) quanh khung chọn.
+// Sóng "ăn theo" khung: khung giãn dài khi trượt → sóng dài và cao hơn; khung dừng → sóng thu gọn lại.
 const R = 24;
-const BUMP = 9;
-const HALF = 34;
-function bumpSeg(w, y, k) {
-  return `V${y - HALF} C${w} ${y - HALF + 16} ${w + k} ${y - 15} ${w + k} ${y} C${w + k} ${y + 15} ${w} ${y + HALF - 16} ${w} ${y + HALF}`;
+const ITEM = 42;
+function bumpGeom(fh, amp) {
+  const s = Math.max(0, fh - ITEM);
+  return { half: 30 + s / 2, k: (9 + Math.min(s, 90) * 0.07) * amp };
 }
-function clampY(c, h, r) {
-  return Math.min(Math.max(c, r + HALF), h - r - HALF);
+function bumpSeg(w, y, half, k) {
+  const c = Math.min(16, half * 0.45);
+  return `V${y - half} C${w} ${y - half + c} ${w + k} ${y - half * 0.42} ${w + k} ${y} C${w + k} ${y + half * 0.42} ${w} ${y + half - c} ${w} ${y + half}`;
 }
-function railPath(w, h, c, amp) {
+function clampY(c, h, r, half) {
+  return Math.min(Math.max(c, r + half), h - r - half);
+}
+function railPath(w, h, c, fh, amp) {
   const r = Math.min(R, w / 2, h / 2);
-  const right = amp > 0.001 ? `${bumpSeg(w, clampY(c, h, r), BUMP * amp)} V${h - r}` : `V${h - r}`;
+  const { half, k } = bumpGeom(fh, amp);
+  const right = amp > 0.001 ? `${bumpSeg(w, clampY(c, h, r, half), half, k)} V${h - r}` : `V${h - r}`;
   return `M${r} 0 H${w - r} A${r} ${r} 0 0 1 ${w} ${r} ${right} A${r} ${r} 0 0 1 ${w - r} ${h} H${r} A${r} ${r} 0 0 1 0 ${h - r} V${r} A${r} ${r} 0 0 1 ${r} 0 Z`;
 }
 // Đoạn viền sáng neon quanh chỗ phồng.
-function glowPath(w, h, c, amp) {
+function glowPath(w, h, c, fh, amp) {
   if (amp <= 0.001) return "";
   const r = Math.min(R, w / 2, h / 2);
-  const y = clampY(c, h, r);
-  return `M${w} ${Math.max(r, y - HALF - 26)} ${bumpSeg(w, y, BUMP * amp)} V${Math.min(h - r, y + HALF + 26)}`;
+  const { half, k } = bumpGeom(fh, amp);
+  const y = clampY(c, h, r, half);
+  return `M${w} ${Math.max(r, y - half - 26)} ${bumpSeg(w, y, half, k)} V${Math.min(h - r, y + half + 26)}`;
 }
 
 const isActive = (pathname, to) => (to === "/" ? pathname === "/" : pathname === to || pathname.startsWith(`${to}/`));
@@ -65,12 +72,12 @@ export default function SiteRail() {
   const h = useMotionValue(420);
   const fTop = useMotionValue(0);
   const fBot = useMotionValue(0);
-  const fH = useTransform([fTop, fBot], ([a, b]) => Math.max(0, b - a));
+  const fH = useTransform([fTop, fBot], ([a, b]) => Math.max(30, b - a));
   const cy = useTransform([fTop, fBot], ([a, b]) => (a + b) / 2);
   const amp = useMotionValue(0);
   const pillOn = useMotionValue(0);
-  const shape = useTransform([w, h, cy, amp], ([ww, hh, c, a]) => railPath(ww, hh, c, a));
-  const glow = useTransform([w, h, cy, amp], ([ww, hh, c, a]) => glowPath(ww, hh, c, a));
+  const shape = useTransform([w, h, cy, fH, amp], ([ww, hh, c, fh, a]) => railPath(ww, hh, c, fh, a));
+  const glow = useTransform([w, h, cy, fH, amp], ([ww, hh, c, fh, a]) => glowPath(ww, hh, c, fh, a));
   const ampCtl = useRef(null);
   const [hoverKey, setHoverKey] = useState(null);
   useEffect(() => {

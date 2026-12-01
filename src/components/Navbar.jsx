@@ -76,8 +76,11 @@ export default function Navbar() {
   const navRef = useRef(null);
   const spotL = useMotionValue(0);
   const spotR = useMotionValue(0);
-  const spotW = useTransform([spotL, spotR], ([l, r]) => Math.max(0, r - l));
+  const spotW = useTransform([spotL, spotR], ([l, r]) => Math.max(40, r - l));
   const spotOn = useMotionValue(0);
+  // "Rót sáng": mỗi lần tới tab mới, dải sáng đổ từ mép trên xuống (giãn theo chiều dọc) rồi ổn định.
+  const spotPour = useMotionValue(1);
+  const lastSpot = useRef(null);
   const moveSpot = useCallback((el) => {
     const nav = navRef.current;
     if (!nav) return;
@@ -89,9 +92,15 @@ export default function Navbar() {
     const n = nav.getBoundingClientRect();
     const r = el.getBoundingClientRect();
     // Lần đầu hiện (đang tắt) → đặt ngay tại tab rồi mới hiện dần, không trượt từ mép trái.
-    slideEdges(spotL, spotR, r.left - n.left, r.right - n.left, { instant: spotOn.get() < 0.05 });
+    const instant = spotOn.get() < 0.05;
+    slideEdges(spotL, spotR, r.left - n.left, r.right - n.left, { instant });
+    if (lastSpot.current !== el && !prefersReducedMotion()) {
+      spotPour.jump(instant ? 0 : 0.3);
+      animate(spotPour, 1, { type: "spring", stiffness: 150, damping: 17, mass: 0.9 });
+    }
+    lastSpot.current = el;
     fade(1);
-  }, [spotL, spotR, spotOn]);
+  }, [spotL, spotR, spotOn, spotPour]);
   const resetSpot = useCallback(() => moveSpot(navRef.current?.querySelector('[data-active="true"]') || null), [moveSpot]);
   useEffect(() => {
     resetSpot();
@@ -136,7 +145,7 @@ export default function Navbar() {
           </Link>
           <div className="hdr-navwrap hidden min-w-0 flex-1 justify-center lg:flex">
           <nav ref={navRef} className="hdr-nav" onMouseLeave={resetSpot} onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && resetSpot()}>
-            <motion.span className="hdr-spot" aria-hidden="true" style={{ x: spotL, width: spotW, opacity: spotOn }} />
+            <motion.span className="hdr-spot" aria-hidden="true" style={{ x: spotL, width: spotW, opacity: spotOn, scaleY: spotPour, originY: 0 }} />
             {navItems.map(([to, label, type]) => {
               if (type === "services") {
                 return (

@@ -4,8 +4,9 @@ import { animate } from "framer-motion";
 // hai mép chạy bằng lò xo riêng – mép phía trước đi nhanh, mép phía sau đuổi theo chậm hơn →
 // chỉ báo giãn ra khi di chuyển rồi co lại êm khi dừng. Lò xo giữ nguyên vận tốc khi đổi hướng giữa chừng,
 // nên rê nhanh qua nhiều tab vẫn liền mạch, không giật.
-const LEAD = { type: "spring", stiffness: 420, damping: 34, mass: 0.7, restDelta: 0.1 };
-const TRAIL = { type: "spring", stiffness: 190, damping: 24, mass: 0.9, restDelta: 0.1 };
+// Mép trước: nhanh, dứt khoát. Mép sau: mềm, hơi nảy (như thạch) → giãn dài khi chạy, co lại rung nhẹ khi tới nơi.
+const LEAD = { type: "spring", stiffness: 700, damping: 42, mass: 0.6, restDelta: 0.1 };
+const TRAIL = { type: "spring", stiffness: 115, damping: 15, mass: 1, restDelta: 0.1 };
 
 export const prefersReducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
