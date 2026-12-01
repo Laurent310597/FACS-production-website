@@ -1,8 +1,11 @@
-/* ═══════════════ INTERACTIVE HERO – thẻ nội dung phản ứng theo hover, cuộn và bấm ═══════════════
-   Chỉ đổi cách thẻ chuyển động, không đổi nội dung hay bố cục. Áp dụng cho .site-card / .site-tile
-   trên website công khai (không áp dụng cho CMS). Biến do src/components/site/useSiteMotion.js ghi:
-   --mx/--my (toạ độ con trỏ trong thẻ), --rx/--ry (độ nghiêng), --px/--py (-0.5…0.5, lệch tâm),
-   --cx/--cy (điểm bấm). Lớp: .ih-press (vừa bấm), .ih-focus (thẻ giữa màn hình trên điện thoại). */
+/* ═══════════════ INTERACTIVE × CINEMATIC HERO – thẻ nội dung ═══════════════
+   Chỉ đổi diện mạo và chuyển động của thẻ, không đổi câu chữ hay bố cục. Áp dụng cho MỌI .site-card / .site-tile
+   của website công khai (không áp dụng cho CMS).
+   - Cinematic: mỗi thẻ là một “cảnh” ánh sáng (đèn chính, đèn phụ, tia sáng, hạt phim), tông màu đổi theo thứ tự thẻ
+     như các cảnh nối nhau; cảnh sáng dần khi thẻ cuộn vào giữa màn hình rồi dịu lại khi đi qua.
+   - Interactive: hover → thẻ trong cùng nghiêng nhẹ, ánh sáng mạnh lên, tia sáng xoay, vệt loé lướt qua, biểu tượng bật sáng;
+     bấm → sóng sáng lan từ điểm bấm; điện thoại → thẻ giữa màn hình tự bật sáng.
+   Lớp trang trí <span class="ih-deco"> do src/components/site/useSiteMotion.js gắn vào cuối mỗi thẻ (aria-hidden). */
 
 @property --ih-r {
   syntax: "<length>";
@@ -10,53 +13,16 @@
   initial-value: 0px;
 }
 
-/* ── Hover: thẻ nghiêng theo con trỏ, nội dung tách lớp (parallax), thẻ bên cạnh lùi lại ── */
-.site-tile {
-  transition:
-    border-color 0.4s,
-    box-shadow 0.45s,
-    background-color 0.4s,
-    filter 0.45s,
-    opacity 0.7s cubic-bezier(0.2, 0.8, 0.2, 1),
-    translate 0.6s cubic-bezier(0.34, 1.4, 0.64, 1),
-    scale 0.6s cubic-bezier(0.34, 1.4, 0.64, 1),
-    transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+/* ── Bảng tông theo thứ tự thẻ (cùng họ xanh của FACS; cam chỉ dành cho nút) ── */
+:is(.site-card, .site-tile) {
+  --ih-a: 34 211 238; /* đèn chính */
+  --ih-b: 59 130 246; /* đèn phụ */
 }
-.site-tile.is-in:hover {
-  translate: 0 -8px;
-  scale: 1.035;
-  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  transition-duration: 0.4s, 0.45s, 0.4s, 0.45s, 0.7s, 0.5s, 0.5s, 0.12s;
-}
+:is(.site-card, .site-tile):nth-child(4n + 2) { --ih-a: 45 212 191; --ih-b: 14 165 233; }
+:is(.site-card, .site-tile):nth-child(4n + 3) { --ih-a: 56 189 248; --ih-b: 99 102 241; }
+:is(.site-card, .site-tile):nth-child(4n + 4) { --ih-a: 96 165 250; --ih-b: 139 92 246; }
 
-/* Nội dung trong thẻ trôi theo con trỏ: phần tử đầu (biểu tượng, số thứ tự) trôi nhiều hơn → cảm giác chiều sâu. */
-.site-tile > :not(img, .absolute, .fixed, .ih-deco, :has(img)) {
-  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.site-tile.is-in:hover > :not(img, .absolute, .fixed, .ih-deco, :has(img)) {
-  transform: translate3d(calc(var(--px, 0) * 7px), calc(var(--py, 0) * 7px), 0);
-  transition-duration: 0.18s;
-}
-.site-tile.is-in:hover > :first-child:not(img, .absolute, .fixed, .ih-deco, :has(img)) {
-  transform: translate3d(calc(var(--px, 0) * 16px), calc(var(--py, 0) * 16px), 0) scale(1.06);
-}
-
-/* Lưới thẻ: khi rê vào một thẻ, các thẻ còn lại lùi nhẹ và viền của chúng bắt ánh sáng từ con trỏ. */
-:has(> .site-tile.is-in:hover) > .site-tile.is-in:not(:hover) {
-  filter: saturate(0.7) opacity(0.62);
-  scale: 0.985;
-}
-:has(> .site-tile.is-in:hover) > .site-tile.is-in:not(:hover)::after {
-  opacity: 0.45;
-}
-
-/* Thẻ lớn (không phải thẻ lưới): nghiêng rất nhẹ theo con trỏ. Bỏ qua thẻ có ô nhập liệu. */
-.site-card.is-in:not(.site-tile):not(:has(input, textarea, select)):hover {
-  transform: perspective(1600px) rotateX(calc(var(--rx, 0deg) * 0.22)) rotateY(calc(var(--ry, 0deg) * 0.22));
-}
-
-/* ── Diện mạo khi đứng yên: vạch sáng trên đỉnh, lưới chấm ở góc, quầng sáng góc phải ──
-   Phần trang trí nằm trong <span class="ih-deco"> do useSiteMotion gắn vào mỗi .site-tile (không đổi nội dung). */
+/* ── Lớp cảnh ── */
 .ih-deco {
   position: absolute;
   inset: 0;
@@ -64,105 +30,187 @@
   border-radius: inherit;
   overflow: hidden;
   pointer-events: none;
-  background: radial-gradient(circle at 100% 0%, rgb(34 211 238 / 0.11), transparent 46%);
-  transition: background 0.5s;
 }
+/* Cảnh: đèn chính góc trên phải, đèn phụ góc dưới trái, dải chân trời mờ; tia sáng (::after) toả từ góc. */
+.ih-scene {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(85% 70% at 100% 0%, rgb(var(--ih-a) / 0.2), transparent 62%),
+    radial-gradient(70% 60% at 0% 100%, rgb(var(--ih-b) / 0.16), transparent 65%),
+    linear-gradient(180deg, transparent 58%, rgb(var(--ih-b) / 0.07) 86%, transparent);
+  opacity: 0.75;
+  transition: opacity 0.6s ease;
+}
+.ih-scene::after {
+  content: "";
+  position: absolute;
+  top: -40%;
+  right: -40%;
+  width: 140%;
+  height: 140%;
+  transform-origin: 100% 0%;
+  background: conic-gradient(
+    from 200deg at 100% 0%,
+    transparent 0deg,
+    rgb(var(--ih-a) / 0.12) 6deg,
+    transparent 13deg,
+    transparent 20deg,
+    rgb(var(--ih-a) / 0.08) 25deg,
+    transparent 31deg,
+    transparent 40deg,
+    rgb(var(--ih-b) / 0.09) 46deg,
+    transparent 54deg
+  );
+  -webkit-mask-image: radial-gradient(circle at 100% 0%, #000 10%, transparent 68%);
+  mask-image: radial-gradient(circle at 100% 0%, #000 10%, transparent 68%);
+  opacity: 0.55;
+  transition: opacity 0.7s ease, transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* Vạch sáng trên đỉnh (::before) và hạt phim (::after). */
 .ih-deco::before {
   content: "";
   position: absolute;
+  z-index: 2;
   top: 0;
   left: 28px;
   width: 52px;
   height: 3px;
   border-radius: 0 0 4px 4px;
-  background: linear-gradient(90deg, #22d3ee, #3b82f6);
-  box-shadow: 0 0 18px 1px rgb(34 211 238 / 0.55);
-  transition: width 0.7s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.5s;
+  background: linear-gradient(90deg, rgb(var(--ih-a)), rgb(var(--ih-b)));
+  box-shadow: 0 0 18px 1px rgb(var(--ih-a) / 0.55);
+  transition: width 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.5s;
 }
 .ih-deco::after {
   content: "";
   position: absolute;
-  top: 0;
-  right: 0;
-  width: 58%;
-  height: 62%;
-  background-image: radial-gradient(rgb(103 232 249 / 0.42) 1.1px, transparent 1.6px);
-  background-size: 15px 15px;
-  -webkit-mask-image: radial-gradient(circle at 100% 0%, #000, transparent 72%);
-  mask-image: radial-gradient(circle at 100% 0%, #000, transparent 72%);
-  opacity: 0.5;
-  transform: translate3d(calc(var(--px, 0) * -18px), calc(var(--py, 0) * -18px), 0);
-  transition: opacity 0.5s, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  inset: 0;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-html.theme-light .ih-deco {
-  background: radial-gradient(circle at 100% 0%, rgb(56 189 248 / 0.16), transparent 46%);
+/* Vệt loé ống kính: lướt chéo qua thẻ khi thẻ xuất hiện và mỗi lần rê chuột vào. */
+.ih-flare {
+  position: absolute;
+  inset: -20% auto -20% 0;
+  width: 38%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.1) 40%, rgb(var(--ih-a) / 0.16) 50%, rgb(255 255 255 / 0.08) 60%, transparent);
+  transform: translateX(-140%) skewX(-12deg);
+  opacity: 0;
 }
-html.theme-light .ih-deco::after {
-  background-image: radial-gradient(rgb(37 99 235 / 0.32) 1.1px, transparent 1.6px);
+.is-in > .ih-deco .ih-flare {
+  animation: ih-flare 1.6s cubic-bezier(0.3, 0.6, 0.2, 1) 0.25s both;
 }
-.site-tile:is(:hover, .ih-focus) > .ih-deco {
-  background: radial-gradient(circle at 100% 0%, rgb(34 211 238 / 0.2), transparent 60%);
+:is(.site-card, .site-tile):not(:has(.site-card)):is(:hover, .ih-focus) > .ih-deco .ih-flare {
+  animation: ih-flare-hover 1.1s cubic-bezier(0.3, 0.6, 0.2, 1) both;
 }
-html.theme-light .site-tile:is(:hover, .ih-focus) > .ih-deco {
-  background: radial-gradient(circle at 100% 0%, rgb(56 189 248 / 0.26), transparent 60%);
+@keyframes ih-flare {
+  0% { transform: translateX(-140%) skewX(-12deg); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translateX(330%) skewX(-12deg); opacity: 0; }
 }
-.site-tile:is(:hover, .ih-focus) > .ih-deco::before {
-  width: calc(100% - 56px);
-  box-shadow: 0 0 26px 2px rgb(34 211 238 / 0.75);
-}
-.site-tile:is(:hover, .ih-focus) > .ih-deco::after {
-  opacity: 1;
-  transition-duration: 0.5s, 0.18s;
+@keyframes ih-flare-hover {
+  0% { transform: translateX(-140%) skewX(-12deg); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translateX(330%) skewX(-12deg); opacity: 0; }
 }
 
-/* Hover / thẻ giữa màn hình: tiêu đề chuyển màu, ô biểu tượng bật sáng đặc. */
-.site-tile :is(h2, h3) {
-  transition: color 0.35s;
+/* Thẻ bọc nhiều thẻ con: cảnh dịu hơn để thẻ con nổi lên. Thẻ ảnh kính/acrylic: giữ ảnh là nhân vật chính. */
+:is(.site-card, .site-tile):has(.site-card) > .ih-deco .ih-scene { opacity: 0.45; }
+:is(.site-card, .site-tile):has(.site-card) > .ih-deco::before { display: none; }
+:is(.site-glass, .site-acrylic) > .ih-deco .ih-scene { opacity: 0.35; }
+
+/* Nền Sáng: cảnh “bình minh” – cùng tông nhưng nhẹ hơn, hạt phim gần như vô hình. */
+html.theme-light .ih-scene {
+  background:
+    radial-gradient(85% 70% at 100% 0%, rgb(var(--ih-a) / 0.18), transparent 62%),
+    radial-gradient(70% 60% at 0% 100%, rgb(var(--ih-b) / 0.12), transparent 65%),
+    linear-gradient(180deg, transparent 58%, rgb(var(--ih-b) / 0.06) 86%, transparent);
 }
-.site-tile:is(:hover, .ih-focus) :is(h2, h3) {
-  color: #a5f3fc;
+html.theme-light .ih-deco::after { opacity: 0.035; }
+html.theme-light .ih-flare {
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.55) 45%, rgb(var(--ih-a) / 0.18) 52%, transparent);
 }
-html.theme-light .site-tile:is(:hover, .ih-focus) :is(h2, h3) {
-  color: #0369a1;
+
+/* ── Hover / thẻ giữa màn hình (điện thoại): cảnh bừng sáng ── */
+:is(.site-card, .site-tile):not(:has(.site-card)):is(:hover, .ih-focus) > .ih-deco .ih-scene { opacity: 1; }
+:is(.site-card, .site-tile):not(:has(.site-card)):is(:hover, .ih-focus) > .ih-deco .ih-scene::after {
+  opacity: 1;
+  transform: rotate(-7deg);
 }
-.site-tile > :first-child:has(> svg) {
-  transition: background 0.4s, box-shadow 0.4s, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+:is(.site-card, .site-tile):not(:has(.site-card)):is(:hover, .ih-focus) > .ih-deco::before {
+  width: calc(100% - 56px);
+  box-shadow: 0 0 26px 2px rgb(var(--ih-a) / 0.75);
 }
-.site-tile > :first-child:has(> svg) > svg,
-.site-tile > svg:first-child {
-  transition: color 0.35s, scale 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), rotate 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+/* Tiêu đề đổi màu, ô biểu tượng bật sáng đặc (chỉ đổi màu/kích thước một lần, không chạy theo con trỏ → không rung). */
+:is(.site-card, .site-tile):not(:has(.site-card)) :is(h2, h3) { transition: color 0.35s; }
+:is(.site-card, .site-tile):not(:has(.site-card)):is(:hover, .ih-focus) :is(h2, h3) { color: #a5f3fc; }
+html.theme-light :is(.site-card, .site-tile):not(:has(.site-card)):is(:hover, .ih-focus) :is(h2, h3) { color: #0369a1; }
+
+:is(.site-card, .site-tile):not(:has(.site-card)) :is(div, span):first-child:has(> svg:only-child):not(a *, button *, .ih-deco *) {
+  transition: background 0.4s, box-shadow 0.4s, color 0.35s;
 }
-.site-tile:is(:hover, .ih-focus) > :first-child:has(> svg) {
-  background: linear-gradient(135deg, #22d3ee, #3b82f6);
-  box-shadow: 0 14px 34px -12px rgb(34 211 238 / 0.8);
+:is(.site-card, .site-tile):not(:has(.site-card)) :is(div, span):first-child:has(> svg:only-child):not(a *, button *, .ih-deco *) > svg,
+:is(.site-card, .site-tile):not(:has(.site-card)) > svg:first-child {
+  transition: color 0.35s, scale 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  backface-visibility: hidden;
 }
-.site-tile:is(:hover, .ih-focus) > :first-child:has(> svg) > svg {
+:is(.site-card, .site-tile):not(:has(.site-card)):is(:hover, .ih-focus) :is(div, span):first-child:has(> svg:only-child):not(a *, button *, .ih-deco *) {
+  background: linear-gradient(135deg, rgb(var(--ih-a)), rgb(var(--ih-b)));
+  box-shadow: 0 14px 34px -12px rgb(var(--ih-a) / 0.8);
+}
+:is(.site-card, .site-tile):not(:has(.site-card)):is(:hover, .ih-focus) :is(div, span):first-child:has(> svg:only-child):not(a *, button *, .ih-deco *) > svg {
   color: #06111f;
-  scale: 1.08;
-  rotate: -6deg;
+  scale: 1.1;
 }
-html.theme-light .site-tile:is(:hover, .ih-focus) > :first-child:has(> svg) > svg {
+html.theme-light :is(.site-card, .site-tile):not(:has(.site-card)):is(:hover, .ih-focus) :is(div, span):first-child:has(> svg:only-child):not(a *, button *, .ih-deco *) > svg {
   color: #fff;
 }
-.site-tile:is(:hover, .ih-focus) > svg:first-child {
-  scale: 1.15;
-  rotate: -8deg;
-  color: #67e8f9;
+:is(.site-card, .site-tile):not(:has(.site-card)):is(:hover, .ih-focus) > svg:first-child {
+  scale: 1.12;
+  color: rgb(var(--ih-a));
 }
 
-/* ── Cuộn: thẻ lật lên từ chiều sâu khi cuộn tới, rồi lớn dần theo vị trí cuộn ── */
+/* ── Hover: thẻ trong cùng nổi lên, nghiêng nhẹ theo con trỏ; thẻ cùng hàng lùi lại ── */
+.site-tile {
+  transition:
+    border-color 0.4s,
+    box-shadow 0.45s,
+    background-color 0.4s,
+    filter 0.45s,
+    opacity 0.7s cubic-bezier(0.2, 0.8, 0.2, 1),
+    translate 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+    scale 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.site-tile.is-in:hover {
+  translate: 0 -8px;
+  scale: 1.025;
+  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) !important; /* thắng transform do framer-motion ghi trực tiếp */
+  will-change: transform;
+}
+/* Thẻ chứa thẻ con không nghiêng (tránh hai lớp cùng nghiêng gây rung). */
+.site-tile.is-in:has(.site-card):hover { transform: none !important; scale: 1.01; }
+.site-card.is-in:not(.site-tile):not(:has(.site-card, input, textarea, select)):hover {
+  transform: perspective(1600px) rotateX(calc(var(--rx, 0deg) * 0.3)) rotateY(calc(var(--ry, 0deg) * 0.3));
+  will-change: transform;
+}
+
+:has(> .site-tile.is-in:hover) > .site-tile.is-in:not(:hover) {
+  filter: saturate(0.7) opacity(0.62);
+  scale: 0.985;
+}
+:has(> .site-tile.is-in:hover) > .site-tile.is-in:not(:hover)::after { opacity: 0.45; }
+
+/* ── Cuộn: thẻ lật lên từ chiều sâu; cảnh sáng dần khi tới giữa màn hình rồi dịu lại ── */
 .site-reveal .site-tile:not(.is-in) {
   opacity: 0;
   translate: 0 56px;
   scale: 0.92;
   transform: perspective(900px) rotateX(14deg);
 }
-.site-reveal .site-tile {
-  transform-origin: 50% 100%;
-}
-.site-tile.is-in:hover {
-  transform-origin: 50% 50%;
-}
+.site-reveal .site-tile { transform-origin: 50% 100%; }
+.site-tile.is-in:hover { transform-origin: 50% 50%; }
 
 @supports (animation-timeline: view()) {
   @keyframes ih-rise {
@@ -174,32 +222,33 @@ html.theme-light .site-tile:is(:hover, .ih-focus) > :first-child:has(> svg) > sv
     animation-timeline: view();
     animation-range: entry 0% cover 38%;
   }
+  /* Cảnh “lên đèn” theo vị trí cuộn (chỉ đổi độ sáng của lớp cảnh, không đụng vị trí thẻ). */
+  @keyframes ih-lights {
+    0% { opacity: 0.2; }
+    45%, 60% { opacity: 0.9; }
+    100% { opacity: 0.45; }
+  }
+  :is(.site-card, .site-tile):not(:has(.site-card)):not(:hover, .ih-focus) > .ih-deco .ih-scene {
+    animation: ih-lights linear both;
+    animation-timeline: view();
+  }
 }
 
-/* ── Bấm: thẻ nhún xuống, sóng sáng lan ra từ điểm bấm, viền loé sáng ── */
+/* ── Bấm: thẻ nhún, sóng sáng lan từ điểm bấm, viền loé ── */
 .site-tile.is-in:active {
-  scale: 0.975;
-  translate: 0 -2px;
+  scale: 0.98;
+  translate: 0 -3px;
   transition-duration: 0.4s, 0.45s, 0.4s, 0.45s, 0.7s, 0.12s, 0.12s, 0.12s;
 }
 .site-card.ih-press:not(.site-glass)::before {
   opacity: 1;
   background:
-    radial-gradient(circle at var(--cx, 50%) var(--cy, 50%), transparent calc(var(--ih-r) - 70px), rgb(103 232 249 / 0.26) calc(var(--ih-r) - 6px), transparent var(--ih-r)),
-    radial-gradient(480px circle at var(--mx, 50%) var(--my, 0%), rgb(34 211 238 / 0.18), transparent 65%);
+    radial-gradient(circle at var(--cx, 50%) var(--cy, 50%), transparent calc(var(--ih-r) - 70px), rgb(var(--ih-a) / 0.28) calc(var(--ih-r) - 6px), transparent var(--ih-r)),
+    radial-gradient(480px circle at var(--mx, 50%) var(--my, 0%), rgb(var(--ih-a) / 0.18), transparent 65%);
   animation: ih-ripple 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
 }
-html.theme-light .site-card.ih-press:not(.site-glass)::before {
-  background:
-    radial-gradient(circle at var(--cx, 50%) var(--cy, 50%), transparent calc(var(--ih-r) - 70px), rgb(14 165 233 / 0.22) calc(var(--ih-r) - 6px), transparent var(--ih-r)),
-    radial-gradient(480px circle at var(--mx, 50%) var(--my, 0%), rgb(56 189 248 / 0.2), transparent 65%);
-}
-.site-card.ih-press::after {
-  opacity: 1;
-}
-.site-card.ih-press {
-  animation: ih-ring 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
+.site-card.ih-press::after { opacity: 1; }
+.site-card.ih-press { animation: ih-ring 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
 @keyframes ih-ripple {
   from { --ih-r: 0px; }
   to { --ih-r: 900px; }
@@ -209,30 +258,18 @@ html.theme-light .site-card.ih-press:not(.site-glass)::before {
   to { outline: 2px solid rgb(34 211 238 / 0); outline-offset: 16px; }
 }
 
-/* ── Điện thoại / màn hình cảm ứng: không có hover → thẻ nằm giữa màn hình tự “bật sáng” khi cuộn ── */
+/* ── Màn hình cảm ứng ── */
 @media (hover: none) {
   .site-tile.is-in.ih-focus {
     translate: 0 -6px;
-    box-shadow: 0 30px 70px -36px rgb(34 211 238 / 0.55);
+    box-shadow: 0 30px 70px -36px rgb(var(--ih-a) / 0.55);
   }
-  html.theme-light .site-tile.is-in.ih-focus {
-    box-shadow: var(--slab-hover);
-  }
+  html.theme-light .site-tile.is-in.ih-focus { box-shadow: var(--slab-hover); }
   .site-card.ih-focus::before,
-  .site-card.ih-focus::after {
-    opacity: 1;
-  }
-  .site-tile.ih-focus > :first-child:not(img, .absolute, .fixed, .ih-deco, :has(img)) {
-    transform: translate3d(0, -4px, 0) scale(1.06);
-  }
-  /* Thẻ lớn: không nghiêng trên màn hình cảm ứng. */
-  .site-card.is-in:not(.site-tile):hover {
-    transform: none;
-  }
-  :has(> .site-tile.is-in:hover) > .site-tile.is-in:not(:hover) {
-    filter: none;
-    scale: none;
-  }
+  .site-card.ih-focus::after { opacity: 1; }
+  .site-card.is-in:not(.site-tile):hover,
+  .site-tile.is-in:hover { transform: none !important; }
+  :has(> .site-tile.is-in:hover) > .site-tile.is-in:not(:hover) { filter: none; scale: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -240,17 +277,18 @@ html.theme-light .site-card.ih-press:not(.site-glass)::before {
   .site-tile.is-in:hover,
   .site-tile.is-in:active,
   .site-tile.is-in.ih-focus,
-  .site-card.is-in:not(.site-tile):hover { translate: none; scale: none; transform: none; }
-  .site-tile > *,
-  .site-tile:hover > *,
-  .ih-deco::after { transform: none !important; }
-  .site-tile:is(:hover, .ih-focus) :is(svg) { scale: none; rotate: none; }
-  .site-reveal .site-tile.is-in { animation: none !important; }
+  .site-card.is-in:not(.site-tile):hover { translate: none; scale: none; transform: none !important; }
+  .site-reveal .site-tile.is-in,
+  .ih-scene,
+  .ih-flare,
   .site-card.ih-press,
-  .site-card.ih-press::before { animation: none; }
+  .site-card.ih-press::before { animation: none !important; }
+  .ih-scene::after { transform: none !important; }
+  :is(.site-card, .site-tile) svg { scale: none !important; }
   :has(> .site-tile.is-in:hover) > .site-tile.is-in:not(:hover) { scale: none; }
 }
 
 @media print {
+  .ih-deco { display: none !important; }
   .site-reveal .site-tile:not(.is-in) { opacity: 1 !important; translate: none !important; scale: none !important; transform: none !important; }
 }

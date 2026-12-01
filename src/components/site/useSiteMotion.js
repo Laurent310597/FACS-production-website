@@ -6,7 +6,7 @@ import { useEffect } from "react";
  * - .site-card hiện dần khi cuộn tới (bỏ qua thẻ đã có hiệu ứng framer-motion riêng);
  * - gợn sóng khi bấm .site-cta / .site-ripple.
  * Interactive Hero (src/styles/interactive-hero.css):
- * - thẻ lưới nghiêng mạnh hơn, nội dung trôi theo con trỏ (--px/--py), viền thẻ bên cạnh bắt ánh sáng;
+ * - mọi thẻ có lớp cảnh ánh sáng điện ảnh (.ih-deco), thẻ trong cùng nghiêng theo con trỏ, viền thẻ bên cạnh bắt ánh sáng;
  * - bấm vào thẻ: sóng sáng lan ra từ điểm bấm (.ih-press, --cx/--cy);
  * - màn hình cảm ứng: thẻ nằm giữa màn hình khi cuộn được bật sáng (.ih-focus).
  * Không áp dụng cho CMS (.facs-cms) – CMS có bộ chuyển động riêng.
@@ -24,8 +24,6 @@ export default function useSiteMotion() {
       el.style.removeProperty("--gx");
       el.style.removeProperty("--rx");
       el.style.removeProperty("--ry");
-      el.style.removeProperty("--px");
-      el.style.removeProperty("--py");
     };
 
     const apply = () => {
@@ -41,9 +39,9 @@ export default function useSiteMotion() {
       // Các thẻ cùng lưới với thẻ đang rê: chỉ cập nhật vị trí ánh sáng cho viền (không nghiêng).
       const lit = chain[0]?.[0];
       const siblings = [];
-      if (lit?.classList.contains("site-tile") && lit.parentElement) {
+      if (lit?.parentElement) {
         for (const sib of lit.parentElement.children)
-          if (sib !== lit && sib.classList.contains("site-tile")) siblings.push([sib, sib.getBoundingClientRect()]);
+          if (sib !== lit && sib.classList.contains("site-card")) siblings.push([sib, sib.getBoundingClientRect()]);
       }
       for (const [sib, r] of siblings) {
         sib.style.setProperty("--mx", `${(last.clientX - r.left).toFixed(0)}px`);
@@ -55,16 +53,12 @@ export default function useSiteMotion() {
         const y = last.clientY - r.top;
         card.style.setProperty("--mx", `${x.toFixed(0)}px`);
         card.style.setProperty("--my", `${y.toFixed(0)}px`);
-        if (!reduce) {
+        // Chỉ thẻ trong cùng (thẻ con nhất dưới con trỏ) được nghiêng: thẻ lồng nhau cùng nghiêng sẽ gây rung.
+        if (!reduce && card === lit) {
           const px = Math.min(Math.max(x / r.width - 0.5, -0.5), 0.5);
           const py = Math.min(Math.max(y / r.height - 0.5, -0.5), 0.5);
-          // Thẻ lưới nghiêng rõ; thẻ lớn dùng cùng biến nhưng CSS thu nhỏ góc nghiêng.
-          card.style.setProperty("--rx", `${(-py * 9).toFixed(2)}deg`);
-          card.style.setProperty("--ry", `${(px * 12).toFixed(2)}deg`);
-          if (card.classList.contains("site-tile")) {
-            card.style.setProperty("--px", px.toFixed(3));
-            card.style.setProperty("--py", py.toFixed(3));
-          }
+          card.style.setProperty("--rx", `${(-py * 7).toFixed(2)}deg`);
+          card.style.setProperty("--ry", `${(px * 9).toFixed(2)}deg`);
         }
         if (card.classList.contains("site-glass")) card.style.setProperty("--gx", `${x.toFixed(0)}px`);
       }
@@ -101,23 +95,27 @@ export default function useSiteMotion() {
     };
     document.addEventListener("pointerdown", onDown);
 
-    // Lớp trang trí của thẻ lưới (vạch sáng, lưới chấm): một <span> rỗng, chỉ để vẽ, không đổi nội dung.
+    // Lớp cảnh của mọi thẻ (ánh sáng, tia sáng, vệt loé, hạt phim): các <span> rỗng, chỉ để vẽ, không đổi nội dung.
+    const SEL = ".site-card, .site-tile";
+    // Thẻ "lá": thẻ không chứa thẻ khác (nhận hiệu ứng bấm và bật sáng khi cuộn).
+    const LEAF = ".site-card:not(:has(.site-card)), .site-tile";
     const decorate = (scope) => {
-      const list = scope.matches?.(".site-tile") ? [scope] : [];
-      scope.querySelectorAll?.(".site-tile").forEach((el) => list.push(el));
-      list.forEach((tile) => {
-        if (tile.closest(".facs-cms") || tile.querySelector(":scope > .ih-deco")) return;
+      const list = scope.matches?.(SEL) ? [scope] : [];
+      scope.querySelectorAll?.(SEL).forEach((el) => list.push(el));
+      list.forEach((card) => {
+        if (card.closest(".facs-cms") || card.querySelector(":scope > .ih-deco")) return;
         const deco = document.createElement("span");
         deco.className = "ih-deco";
         deco.setAttribute("aria-hidden", "true");
-        tile.appendChild(deco);
+        deco.innerHTML = '<span class="ih-scene"></span><span class="ih-flare"></span>';
+        card.appendChild(deco);
       });
     };
     decorate(document.body);
     const dmo = new MutationObserver((records) =>
       records.forEach((rec) => {
-        rec.addedNodes.forEach((n) => n instanceof Element && !n.classList.contains("ih-deco") && decorate(n));
-        if (rec.target instanceof Element && rec.target.matches(".site-tile")) decorate(rec.target);
+        rec.addedNodes.forEach((n) => n instanceof Element && !n.closest(".ih-deco") && decorate(n));
+        if (rec.target instanceof Element && rec.target.matches(SEL)) decorate(rec.target);
       }),
     );
     dmo.observe(document.body, { childList: true, subtree: true });
@@ -126,7 +124,7 @@ export default function useSiteMotion() {
     function pressCard(e) {
       const t = e.target instanceof Element ? e.target : null;
       if (!t || t.closest(".facs-cms, input, textarea, select, label")) return;
-      const card = t.closest(".site-tile") || (t.closest("a, button") && t.closest(".site-card"));
+      const card = t.closest(LEAF) || (t.closest("a, button") && t.closest(".site-card"));
       if (!card) return;
       const r = card.getBoundingClientRect();
       card.style.setProperty("--cx", `${(e.clientX - r.left).toFixed(0)}px`);
@@ -182,8 +180,8 @@ export default function useSiteMotion() {
         { rootMargin: "-25% 0px -25% 0px" },
       );
       const track = (scope) => {
-        if (scope.matches?.(".site-tile") && !scope.closest(".facs-cms")) fio.observe(scope);
-        scope.querySelectorAll?.(".site-tile").forEach((el) => !el.closest(".facs-cms") && fio.observe(el));
+        if (scope.matches?.(LEAF) && !scope.closest(".facs-cms")) fio.observe(scope);
+        scope.querySelectorAll?.(LEAF).forEach((el) => !el.closest(".facs-cms") && fio.observe(el));
       };
       track(document.body);
       fmo = new MutationObserver((records) => records.forEach((rec) => rec.addedNodes.forEach((n) => n instanceof Element && track(n))));
