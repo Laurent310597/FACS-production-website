@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Briefcase, CalendarRange, Factory, Home, Info, Mail, Moon, Newspaper, Search, Sun, Users, Wrench } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
@@ -20,6 +21,20 @@ function railItems(isVi) {
   ];
 }
 
+// Đường sóng hình sin dọc từ y0 tới y1 (toạ độ trong thanh), biên độ nhỏ, dùng cho vệt neon khi chuyển trang.
+function wavePath(y0, y1, x = 4, amp = 3.5, step = 12) {
+  const dir = y1 >= y0 ? 1 : -1;
+  const len = Math.abs(y1 - y0);
+  let d = `M ${x} ${y0}`;
+  let side = 1;
+  for (let t = step; t <= len + 0.01; t += step) {
+    const y = y0 + dir * t;
+    d += ` Q ${x + amp * side} ${y - (dir * step) / 2} ${x} ${y}`;
+    side = -side;
+  }
+  return d;
+}
+
 const isActive = (pathname, to) => (to === "/" ? pathname === "/" : pathname === to || pathname.startsWith(`${to}/`));
 
 /**
@@ -31,6 +46,19 @@ export default function SiteRail() {
   const { language } = useLanguage();
   const theme = useSiteTheme();
   const isVi = language === "vi";
+  // Neon wave: khi đổi trang, một xung neon chạy theo đường sóng từ nút cũ sang nút mới.
+  const navRef = useRef(null);
+  const prevY = useRef(null);
+  const [wave, setWave] = useState(null);
+  useLayoutEffect(() => {
+    const el = navRef.current?.querySelector(".site-rail__item.is-active");
+    if (!el) return;
+    const y = el.offsetTop + el.offsetHeight / 2;
+    if (prevY.current != null && Math.abs(prevY.current - y) > 4) {
+      setWave({ id: Date.now(), d: wavePath(prevY.current, y) });
+    }
+    prevY.current = y;
+  }, [pathname]);
   // CMS và trang thẻ danh thiếp số (/card) không có thanh điều khiển.
   if (pathname.startsWith("/admin") || pathname.startsWith("/card/")) return null;
   const light = theme === "light";
@@ -38,20 +66,13 @@ export default function SiteRail() {
   return (
     <aside className="site-rail" aria-label={isVi ? "Bảng điều khiển" : "Control panel"}>
       <div className="site-rail__panel">
-        {/* Sóng neon chạy dọc thanh (chỉ trang trí). */}
-        <svg className="site-rail__wave" viewBox="0 0 24 400" preserveAspectRatio="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="site-rail-neon" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#22d3ee" stopOpacity="0" />
-              <stop offset="0.3" stopColor="#22d3ee" />
-              <stop offset="0.65" stopColor="#818cf8" />
-              <stop offset="1" stopColor="#22d3ee" stopOpacity="0" />
-            </linearGradient>
-          </defs>
-          <path d="M12 0 C 22 25, 22 25, 12 50 S 2 75, 12 100 S 22 125, 12 150 S 2 175, 12 200 S 22 225, 12 250 S 2 275, 12 300 S 22 325, 12 350 S 2 375, 12 400" />
-          <path d="M12 0 C 22 25, 22 25, 12 50 S 2 75, 12 100 S 22 125, 12 150 S 2 175, 12 200 S 22 225, 12 250 S 2 275, 12 300 S 22 325, 12 350 S 2 375, 12 400" />
-        </svg>
-        <nav className="site-rail__nav">
+        <nav className="site-rail__nav" ref={navRef}>
+          {wave && (
+            <svg key={wave.id} className="site-rail__neon" aria-hidden="true" onAnimationEnd={(e) => e.target.tagName === "svg" && setWave(null)}>
+              <path d={wave.d} pathLength="1" className="site-rail__neon-glow" />
+              <path d={wave.d} pathLength="1" className="site-rail__neon-core" />
+            </svg>
+          )}
           {railItems(isVi).map(([to, label]) => {
             const Icon = ICONS[to];
             const active = isActive(pathname, to);
