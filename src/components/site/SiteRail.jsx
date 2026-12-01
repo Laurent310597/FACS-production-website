@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { animate, motion, useMotionValue, useTransform } from "framer-motion";
 import { Briefcase, CalendarRange, Factory, Home, Info, Mail, Moon, Newspaper, Search, Sun, Users, Wrench } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
@@ -66,6 +66,8 @@ export default function SiteRail() {
   const shape = useTransform([w, h, cy, amp], ([ww, hh, c, a]) => railPath(ww, hh, c, a));
   const glow = useTransform([w, h, cy, amp], ([ww, hh, c, a]) => glowPath(ww, hh, c, a));
   const ctl = useRef({});
+  // Khung chọn (viền xanh) đi theo mục đang rê khi thanh mở; rời thanh → quay về mục đã chọn (trang hiện tại).
+  const [hoverTo, setHoverTo] = useState(null);
   useEffect(() => {
     const panel = panelRef.current;
     if (!panel) return undefined;
@@ -95,6 +97,8 @@ export default function SiteRail() {
     ctl.current.amp = reduce() ? (amp.set(0), null) : animate(amp, 0, { duration: 0.35, ease: [0.4, 0, 0.2, 1] });
   };
 
+  const activeTo = railItems(isVi).find(([to]) => isActive(pathname, to))?.[0] ?? null;
+
   // CMS và trang thẻ danh thiếp số (/card) không có thanh điều khiển.
   if (pathname.startsWith("/admin") || pathname.startsWith("/card/")) return null;
   const light = theme === "light";
@@ -104,9 +108,16 @@ export default function SiteRail() {
       className="site-rail"
       aria-label={isVi ? "Bảng điều khiển" : "Control panel"}
       onPointerOver={(e) => wave(e.target)}
-      onPointerLeave={calm}
+      onPointerLeave={() => {
+        calm();
+        setHoverTo(null);
+      }}
       onFocus={(e) => wave(e.target)}
-      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && calm()}
+      onBlur={(e) => {
+        if (e.currentTarget.contains(e.relatedTarget)) return;
+        calm();
+        setHoverTo(null);
+      }}
     >
       <svg className="site-rail__shape" aria-hidden="true" focusable="false">
         <defs>
@@ -130,9 +141,18 @@ export default function SiteRail() {
           {railItems(isVi).map(([to, label]) => {
             const Icon = ICONS[to];
             const active = isActive(pathname, to);
+            const framed = (hoverTo ?? activeTo) === to;
             return (
-              <Link key={to} to={to} className={`site-rail__item${active ? " is-active" : ""}`} aria-current={active ? "page" : undefined} aria-label={label}>
-                {active && <motion.span layoutId="site-rail-active" className="site-rail__pill" transition={{ type: "spring", stiffness: 420, damping: 36 }} />}
+              <Link
+                key={to}
+                to={to}
+                className={`site-rail__item${active ? " is-active" : ""}${framed ? " is-framed" : ""}`}
+                aria-current={active ? "page" : undefined}
+                aria-label={label}
+                onMouseEnter={() => setHoverTo(to)}
+                onFocus={() => setHoverTo(to)}
+              >
+                {framed && <motion.span layoutId="site-rail-active" className="site-rail__pill" transition={{ type: "spring", stiffness: 380, damping: 30, mass: 0.9 }} />}
                 <span className="site-rail__icon"><Icon size={19} strokeWidth={1.9} /></span>
                 <span className="site-rail__label">{label}</span>
               </Link>
