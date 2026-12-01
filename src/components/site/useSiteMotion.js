@@ -86,8 +86,9 @@ export default function useSiteMotion() {
     window.addEventListener("pointermove", onMove, { passive: true });
 
     const onDown = (e) => {
-      if (reduce || e.button !== 0) return;
-      pressCard(e);
+      if (e.button !== 0) return;
+      pressCard(e); // khi giảm chuyển động: chỉ loé sáng, không có sóng lan
+      if (reduce) return;
       const host = e.target instanceof Element ? e.target.closest(".site-cta, .site-ripple") : null;
       if (!host || host.disabled || host.closest(".facs-cms")) return;
       const r = host.getBoundingClientRect();
@@ -99,6 +100,27 @@ export default function useSiteMotion() {
       setTimeout(() => dot.remove(), 650);
     };
     document.addEventListener("pointerdown", onDown);
+
+    // Lớp trang trí của thẻ lưới (vạch sáng, lưới chấm): một <span> rỗng, chỉ để vẽ, không đổi nội dung.
+    const decorate = (scope) => {
+      const list = scope.matches?.(".site-tile") ? [scope] : [];
+      scope.querySelectorAll?.(".site-tile").forEach((el) => list.push(el));
+      list.forEach((tile) => {
+        if (tile.closest(".facs-cms") || tile.querySelector(":scope > .ih-deco")) return;
+        const deco = document.createElement("span");
+        deco.className = "ih-deco";
+        deco.setAttribute("aria-hidden", "true");
+        tile.appendChild(deco);
+      });
+    };
+    decorate(document.body);
+    const dmo = new MutationObserver((records) =>
+      records.forEach((rec) => {
+        rec.addedNodes.forEach((n) => n instanceof Element && !n.classList.contains("ih-deco") && decorate(n));
+        if (rec.target instanceof Element && rec.target.matches(".site-tile")) decorate(rec.target);
+      }),
+    );
+    dmo.observe(document.body, { childList: true, subtree: true });
 
     // Bấm vào thẻ lưới (hoặc vào liên kết/nút trong thẻ lớn): sóng sáng lan ra từ điểm bấm.
     function pressCard(e) {
@@ -220,6 +242,7 @@ export default function useSiteMotion() {
       cancelAnimationFrame(frame);
       cancelAnimationFrame(sframe);
       fio?.disconnect();
+      dmo.disconnect();
       fmo?.disconnect();
       focused?.classList.remove("ih-focus");
       io?.disconnect();
