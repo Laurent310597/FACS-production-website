@@ -133,7 +133,7 @@ export default function ServiceDetailPage() {
                 </div>
 
                 <h1 className="mt-8 text-5xl font-bold leading-[1.05] tracking-[-3px] lg:text-7xl">{service.title}</h1>
-                <p className="mt-10 text-xl leading-relaxed text-slate-400">{service.desc}</p>
+                <p className="mt-10 text-left text-xl leading-relaxed text-slate-400 [text-wrap:pretty]">{service.desc}</p>
               </motion.div>
 
               <motion.div transition={{ duration: 0.35 }} className="site-card rounded-[40px] border border-white/10 bg-white/[0.045] p-10 backdrop-blur-xl hover:border-cyan-300/25 hover:shadow-[0_30px_90px_rgba(8,145,178,0.13)]">

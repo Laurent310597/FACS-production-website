@@ -164,7 +164,7 @@ export default function ServicesPage() {
 
             </div>
 
-            <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-8 mt-20">
+            <div className="grid auto-rows-fr md:grid-cols-2 xl:grid-cols-3 gap-8 mt-20">
 
               {services.map((service) => {
                 const Icon = service.icon;
