@@ -21,27 +21,27 @@ function railItems(isVi) {
   ];
 }
 
-// Hình thanh: chữ nhật bo góc, mép phải phồng lên (sóng) tại tâm mục đang chọn; c < 0 → không có sóng.
+// Hình thanh: chữ nhật bo góc; mép phải phồng lên (sóng neon) tại tâm mục đang được rê, độ phồng = BUMP × amp.
 const R = 24;
 const BUMP = 9;
-const HALF = 36;
-function railPath(w, h, c) {
+const HALF = 34;
+function bumpSeg(w, y, k) {
+  return `V${y - HALF} C${w} ${y - HALF + 16} ${w + k} ${y - 15} ${w + k} ${y} C${w + k} ${y + 15} ${w} ${y + HALF - 16} ${w} ${y + HALF}`;
+}
+function clampY(c, h, r) {
+  return Math.min(Math.max(c, r + HALF), h - r - HALF);
+}
+function railPath(w, h, c, amp) {
   const r = Math.min(R, w / 2, h / 2);
-  let right = `V${h - r}`;
-  if (c >= 0) {
-    const y = Math.min(Math.max(c, r + HALF), h - r - HALF);
-    right = `V${y - HALF} C${w} ${y - HALF + 16} ${w + BUMP} ${y - 15} ${w + BUMP} ${y} C${w + BUMP} ${y + 15} ${w} ${y + HALF - 16} ${w} ${y + HALF} V${h - r}`;
-  }
+  const right = amp > 0.001 ? `${bumpSeg(w, clampY(c, h, r), BUMP * amp)} V${h - r}` : `V${h - r}`;
   return `M${r} 0 H${w - r} A${r} ${r} 0 0 1 ${w} ${r} ${right} A${r} ${r} 0 0 1 ${w - r} ${h} H${r} A${r} ${r} 0 0 1 0 ${h - r} V${r} A${r} ${r} 0 0 1 ${r} 0 Z`;
 }
 // Đoạn viền sáng neon quanh chỗ phồng.
-function glowPath(w, h, c) {
-  if (c < 0) return "";
+function glowPath(w, h, c, amp) {
+  if (amp <= 0.001) return "";
   const r = Math.min(R, w / 2, h / 2);
-  const y = Math.min(Math.max(c, r + HALF), h - r - HALF);
-  const a = Math.max(r, y - HALF - 26);
-  const b = Math.min(h - r, y + HALF + 26);
-  return `M${w} ${a} V${y - HALF} C${w} ${y - HALF + 16} ${w + BUMP} ${y - 15} ${w + BUMP} ${y} C${w + BUMP} ${y + 15} ${w} ${y + HALF - 16} ${w} ${y + HALF} V${b}`;
+  const y = clampY(c, h, r);
+  return `M${w} ${Math.max(r, y - HALF - 26)} ${bumpSeg(w, y, BUMP * amp)} V${Math.min(h - r, y + HALF + 26)}`;
 }
 
 const isActive = (pathname, to) => (to === "/" ? pathname === "/" : pathname === to || pathname.startsWith(`${to}/`));
@@ -56,13 +56,16 @@ export default function SiteRail() {
   const theme = useSiteTheme();
   const isVi = language === "vi";
 
-  // Neon wave: đo kích thước thanh + vị trí mục đang chọn; chỗ phồng trượt theo (lò xo) khi chuyển trang.
+  // Neon wave: chỉ khi rê chuột / Tab vào thanh. Mép phải phồng lên tại mục đang rê và trượt (lò xo) theo con trỏ;
+  // rời thanh thì chỗ phồng xẹp hẳn (kể cả mục đang chọn).
   const panelRef = useRef(null);
   const w = useMotionValue(62);
   const h = useMotionValue(420);
-  const cy = useMotionValue(-1);
-  const shape = useTransform([w, h, cy], ([ww, hh, c]) => railPath(ww, hh, c));
-  const glow = useTransform([w, h, cy], ([ww, hh, c]) => glowPath(ww, hh, c));
+  const cy = useMotionValue(0);
+  const amp = useMotionValue(0);
+  const shape = useTransform([w, h, cy, amp], ([ww, hh, c, a]) => railPath(ww, hh, c, a));
+  const glow = useTransform([w, h, cy, amp], ([ww, hh, c, a]) => glowPath(ww, hh, c, a));
+  const ctl = useRef({});
   useEffect(() => {
     const panel = panelRef.current;
     if (!panel) return undefined;
@@ -75,25 +78,36 @@ export default function SiteRail() {
     ro.observe(panel);
     return () => ro.disconnect();
   }, [w, h, pathname]);
-  useEffect(() => {
+  const reduce = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const wave = (target) => {
+    const item = target instanceof Element ? target.closest(".site-rail__item") : null;
     const panel = panelRef.current;
-    if (!panel) return undefined;
-    const item = panel.querySelector(".site-rail__item.is-active");
-    const target = item ? item.offsetTop + item.offsetHeight / 2 - panel.scrollTop : -1;
-    if (cy.get() < 0 || target < 0 || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
-      cy.set(target);
-      return undefined;
-    }
-    const ctl = animate(cy, target, { type: "spring", stiffness: 210, damping: 24, mass: 0.9 });
-    return () => ctl.stop();
-  }, [cy, pathname]);
+    if (!item || !panel) return;
+    const y = item.offsetTop + item.offsetHeight / 2 - panel.scrollTop;
+    ctl.current.cy?.stop();
+    if (amp.get() < 0.05 || reduce()) cy.set(y);
+    else ctl.current.cy = animate(cy, y, { type: "spring", stiffness: 300, damping: 28, mass: 0.8 });
+    ctl.current.amp?.stop();
+    ctl.current.amp = reduce() ? (amp.set(1), null) : animate(amp, 1, { type: "spring", stiffness: 320, damping: 24 });
+  };
+  const calm = () => {
+    ctl.current.amp?.stop();
+    ctl.current.amp = reduce() ? (amp.set(0), null) : animate(amp, 0, { duration: 0.35, ease: [0.4, 0, 0.2, 1] });
+  };
 
   // CMS và trang thẻ danh thiếp số (/card) không có thanh điều khiển.
   if (pathname.startsWith("/admin") || pathname.startsWith("/card/")) return null;
   const light = theme === "light";
 
   return (
-    <aside className="site-rail" aria-label={isVi ? "Bảng điều khiển" : "Control panel"}>
+    <aside
+      className="site-rail"
+      aria-label={isVi ? "Bảng điều khiển" : "Control panel"}
+      onPointerOver={(e) => wave(e.target)}
+      onPointerLeave={calm}
+      onFocus={(e) => wave(e.target)}
+      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && calm()}
+    >
       <svg className="site-rail__shape" aria-hidden="true" focusable="false">
         <defs>
           <linearGradient id="site-rail-neon" x1="0" y1="0" x2="0" y2="1">
@@ -109,7 +123,7 @@ export default function SiteRail() {
         </defs>
         <motion.path className="site-rail__fill" d={shape} />
         <motion.path className="site-rail__line" d={shape} />
-        <motion.path className="site-rail__glow" d={glow} />
+        <motion.path className="site-rail__glow" d={glow} style={{ opacity: amp }} />
       </svg>
       <div className="site-rail__panel" ref={panelRef}>
         <nav className="site-rail__nav">

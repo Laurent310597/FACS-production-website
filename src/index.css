@@ -3941,7 +3941,8 @@ html.theme-light :is(.group:hover .site-more, .site-more:hover) { color: #075985
   outline: 2px solid rgb(56 189 248 / 0.7);
   outline-offset: 1px;
 }
-/* Đèn chiếu: vạch đèn mảnh sát mép trên thanh + chùm sáng mờ hắt xuống tab. Trượt theo tab được rê / chọn. */
+/* Vệt sáng highlight: tab được rê / đang chọn được "rọi" một dải sáng xanh đổ thẳng từ mép trên thanh xuống,
+   bề ngang đều bằng tab, đậm ở trên → nhạt dần. Trượt mượt theo tab. Không có vạch đèn, không toả chéo. */
 .hdr-spot {
   position: absolute;
   top: 0;
@@ -3951,6 +3952,13 @@ html.theme-light :is(.group:hover .site-more, .site-more:hover) { color: #075985
   transform: translateX(var(--spot-x, 0px));
   pointer-events: none;
   opacity: 0;
+  background: linear-gradient(180deg,
+    rgb(103 232 249 / 0.34) 0%,
+    rgb(56 189 248 / 0.2) 30%,
+    rgb(56 189 248 / 0.08) 62%,
+    rgb(56 189 248 / 0) 100%);
+  -webkit-mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
   transition:
     transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
     width 0.6s cubic-bezier(0.22, 1, 0.36, 1),
@@ -3958,27 +3966,6 @@ html.theme-light :is(.group:hover .site-more, .site-more:hover) { color: #075985
 }
 .hdr-nav[data-spot="on"] .hdr-spot {
   opacity: 1;
-}
-.hdr-spot::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: -1px;
-  width: 34px;
-  height: 2px;
-  translate: -50% 0;
-  border-radius: 0 0 2px 2px;
-  background: #a5f3fc;
-  box-shadow: 0 0 8px rgb(103 232 249 / 0.9), 0 0 18px 2px rgb(34 211 238 / 0.35);
-}
-.hdr-spot::after {
-  content: "";
-  position: absolute;
-  inset: 1px 2px 10px;
-  clip-path: polygon(calc(50% - 17px) 0, calc(50% + 17px) 0, 100% 100%, 0 100%);
-  background: linear-gradient(180deg, rgb(165 243 252 / 0.2), rgb(165 243 252 / 0.05) 60%, transparent);
-  -webkit-mask: linear-gradient(180deg, #000 30%, transparent);
-  mask: linear-gradient(180deg, #000 30%, transparent);
 }
 @media (min-width: 1024px) and (max-width: 1279px) {
   .hdr-nav { font-size: 13.5px; margin: 0 4px; }
@@ -4007,12 +3994,12 @@ html.theme-light .hdr-bar::before {
 }
 html.theme-light .hdr-link { color: rgb(30 41 64 / 0.72); }
 html.theme-light :is(.hdr-link:hover, .hdr-link[data-active="true"]) { color: #0b1a3a; }
-html.theme-light .hdr-spot::before {
-  background: #0ea5e9;
-  box-shadow: 0 0 8px rgb(14 165 233 / 0.7), 0 0 16px 2px rgb(56 189 248 / 0.3);
-}
-html.theme-light .hdr-spot::after {
-  background: linear-gradient(180deg, rgb(14 165 233 / 0.14), rgb(14 165 233 / 0.04) 60%, transparent);
+html.theme-light .hdr-spot {
+  background: linear-gradient(180deg,
+    rgb(14 165 233 / 0.24) 0%,
+    rgb(14 165 233 / 0.13) 30%,
+    rgb(14 165 233 / 0.05) 62%,
+    rgb(14 165 233 / 0) 100%);
 }
 
 /* ───────── 3. Thanh trái: "neon wave" – viền neon phồng lên tại mục đang chọn, trượt theo khi chuyển trang ───────── */
@@ -4023,8 +4010,9 @@ html.theme-light .site-rail:is(:hover, :focus-within) .site-rail__panel {
   border-color: transparent;
   background: transparent;
   box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+  /* Kính mờ: nội dung trang phía sau thanh bị làm mờ, không lộ chữ. */
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
 }
 .site-rail__panel::before { opacity: 0.6; }
 .site-rail__shape {
