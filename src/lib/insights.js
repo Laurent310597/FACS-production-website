@@ -143,5 +143,5 @@ export function formatPostDate(dateValue, language = "en") {
     day: "2-digit",
     month: "long",
     year: "numeric",
-  }).format(date);
+  }).format(date).replace(/(tháng \d{1,2}), (\d{4})/, "$1 năm $2");  // VI: "02 tháng 12 năm 2026" thay cho "02 tháng 12, 2026"
 }

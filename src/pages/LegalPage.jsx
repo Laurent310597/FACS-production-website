@@ -7,7 +7,7 @@ import { useLanguage } from "../components/LanguageContext";
 const content = {
   privacy: {
     en: {
-      eyebrow: "FACS governance notice",
+      eyebrow: "Legal notice",
       title: "Privacy Policy",
       intro:
         "This Privacy Policy explains how FACS collects, uses, stores and protects personal information when you visit our website, contact our team or engage with our professional services.",
@@ -41,7 +41,7 @@ const content = {
       ],
     },
     vi: {
-      eyebrow: "Thông báo quản trị của FACS",
+      eyebrow: "Thông báo pháp lý",
       title: "Chính sách bảo mật",
       intro:
         "Chính sách bảo mật này giải thích cách FACS thu thập, sử dụng, lưu trữ và bảo vệ thông tin cá nhân khi Quý khách truy cập website, liên hệ với đội ngũ của chúng tôi hoặc sử dụng các dịch vụ chuyên nghiệp của FACS.",

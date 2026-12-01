@@ -114,7 +114,7 @@ export default function CareerDetailPage() {
                 </article>
 
                 <aside className="site-card h-fit rounded-[32px] border border-cyan-200/15 bg-gradient-to-br from-cyan-500/10 to-blue-600/10 p-7 lg:sticky lg:top-28">
-                  <div className="text-sm font-bold uppercase tracking-[0.16em] text-cyan-300">{isVi ? "Ứng tuyển tại FACS" : "Apply To FACS"}</div>
+                  <div className="text-sm font-bold uppercase tracking-[0.16em] text-cyan-300">{isVi ? "Ứng tuyển tại FACS" : "Apply to FACS"}</div>
                   <h2 className="mt-4 text-2xl font-bold">{isVi ? "Sẵn sàng cho bước tiếp theo?" : "Ready for your next step?"}</h2>
                   <p className="mt-4 leading-relaxed text-slate-400">
                     {isVi ? "Gửi hồ sơ để đội ngũ FACS xem xét và liên hệ với bạn về quy trình tuyển dụng." : "Submit your profile for the FACS team to review and contact you regarding the recruitment process."}
@@ -123,7 +123,7 @@ export default function CareerDetailPage() {
                     to={`/careers/apply?job=${encodeURIComponent(job.id)}&position=${encodeURIComponent(localized.title)}`}
                     className="site-cta mt-7 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-cyan-300 px-5 py-3.5 font-bold text-[#071421] transition hover:-translate-y-0.5 hover:bg-cyan-200"
                   >
-                    {isVi ? "Ứng tuyển vị trí này" : "Apply For This Position"} <ArrowRight size={17} />
+                    {isVi ? "Ứng tuyển vị trí này" : "Apply for This Position"} <ArrowRight size={17} />
                   </Link>
                 </aside>
               </div>

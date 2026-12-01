@@ -74,7 +74,7 @@ export default function IndustryDetailPage() {
                 </div>
 
                 <h2 className="mt-10 text-3xl font-bold leading-snug">
-                  {isVi ? "Các vấn đề trọng tâm cần kiểm soát" : "Critical Areas To Control"}
+                  {isVi ? "Các vấn đề trọng tâm cần kiểm soát" : "Critical Areas to Control"}
                 </h2>
 
                 <div className="mt-8 space-y-5">
@@ -97,7 +97,7 @@ export default function IndustryDetailPage() {
                 {isVi ? "Góc nhìn chiến lược" : "Strategic Perspective"}
               </div>
               <h2 className="text-4xl lg:text-6xl font-bold leading-tight tracking-[-2px]">
-                {isVi ? "Vì sao doanh nghiệp cần một đơn vị đồng hành" : "Why A Professional Partner Matters"}
+                {isVi ? "Vì sao doanh nghiệp cần một đơn vị đồng hành" : "Why a Professional Partner Matters"}
               </h2>
               <p className="mt-8 text-slate-300 text-lg leading-relaxed">
                 {isVi
@@ -135,7 +135,7 @@ export default function IndustryDetailPage() {
                   {isVi ? "Giải pháp theo lĩnh vực" : "Industry-Focused Solution"}
                 </div>
                 <h2 className="text-4xl lg:text-6xl font-bold leading-tight">
-                  {isVi ? "Tối ưu thuế, kế toán và vận hành cùng FACS" : "Optimize Tax, Accounting And Operations With FACS"}
+                  {isVi ? "Tối ưu thuế, kế toán và vận hành cùng FACS" : "Optimize Tax, Accounting and Operations with FACS"}
                 </h2>
                 <p className="mt-8 text-slate-300 text-lg leading-relaxed">
                   {isVi

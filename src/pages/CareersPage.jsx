@@ -81,7 +81,7 @@ export default function CareersPage() {
             <div className="max-w-5xl">
               <div className="text-cyan-300 mb-5 text-base lg:text-lg font-bold tracking-[0.03em]">{isVi ? "Tuyển dụng" : "Careers"}</div>
               <h1 className="text-balance text-5xl font-bold leading-[1.05] tracking-[-3px] lg:text-7xl">
-                {isVi ? "Kiến tạo tương lai cùng FACS" : "Build The Future With FACS"}
+                {isVi ? "Kiến tạo tương lai cùng FACS" : "Build the Future with FACS"}
               </h1>
               <p className="mt-10 max-w-4xl text-pretty text-xl leading-relaxed text-slate-400">
                 {isVi
@@ -207,7 +207,7 @@ export default function CareersPage() {
               <div className="max-w-3xl">
                 <div className="text-cyan-300 mb-5 text-base lg:text-lg font-bold tracking-[0.03em]">{isVi ? "Gia nhập đội ngũ" : "Join Our Team"}</div>
                 <h2 className="text-balance text-4xl font-bold leading-tight lg:text-6xl">
-                  {isVi ? "Định hình tương lai của ngành tư vấn doanh nghiệp" : "Shape The Future Of Enterprise Consulting"}
+                  {isVi ? "Định hình tương lai của ngành tư vấn doanh nghiệp" : "Shape the Future of Enterprise Consulting"}
                 </h2>
                 <p className="mt-8 text-pretty text-lg leading-relaxed text-slate-300">
                   {isVi

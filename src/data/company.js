@@ -5,7 +5,7 @@ export const COMPANY = {
   url: "https://facs.vn",
   domain: "facs.vn",
   sloganVi: "Tăng trưởng của bạn bắt đầu từ đây",
-  slogan: "Your Growth Starts With Us",
+  slogan: "Your Growth Starts with Us",
   descriptionVi: "Nền tảng tư vấn chiến lược về tài chính, pháp lý và vận hành dành cho doanh nghiệp hiện đại tại Việt Nam.",
   description: "Strategic financial, legal and operational consulting infrastructure for modern enterprises in Vietnam.",
   hotline: "(+84) 972 798 424",

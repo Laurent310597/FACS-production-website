@@ -15,7 +15,7 @@ export function siteNavItems(isVi) {
 
 export function siteResourceItems(isVi) {
   return [
-    ["/legal-calendar", isVi ? "Lịch pháp lý doanh nghiệp" : "Corporate Legal Calendar", isVi ? "Theo dõi các mốc thuế, kế toán, lao động, bảo hiểm và HSE." : "Track tax, accounting, labour, insurance and HSE deadlines.", CalendarRange],
+    ["/legal-calendar", isVi ? "Lịch pháp lý doanh nghiệp" : "Corporate Legal Calendar", isVi ? "Theo dõi các mốc thuế, kế toán, lao động, bảo hiểm và HSE." : "Track tax, accounting, labor, insurance and HSE deadlines.", CalendarRange],
     ["/tools/gross-net", isVi ? "Tính lương Gross – Net" : "Gross – Net Salary", isVi ? "Ước tính lương thực nhận, bảo hiểm và thuế TNCN." : "Estimate take-home pay, insurance and PIT.", Banknote],
     ["/tools/personal-income-tax", isVi ? "Tính thuế TNCN" : "Personal Income Tax", isVi ? "Tính thuế tiền lương theo biểu lũy tiến 5 bậc." : "Calculate salary tax using the five-band schedule.", Calculator],
     ["/tools/unemployment-benefit", isVi ? "Tính BHTN" : "Unemployment Benefit", isVi ? "Ước tính mức hưởng và thời gian hưởng trợ cấp." : "Estimate benefit amount and entitlement duration.", ShieldCheck],

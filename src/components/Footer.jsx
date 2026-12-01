@@ -63,7 +63,7 @@ export default function Footer() {
           <div>
             <FooterLogo />
             <div className="mt-4">
-              <span className="sig-slogan">{isVi ? "Tăng trưởng của bạn bắt đầu từ đây" : "Your Growth Starts With Us"}</span>
+              <span className="sig-slogan">{isVi ? "Tăng trưởng của bạn bắt đầu từ đây" : "Your Growth Starts with Us"}</span>
             </div>
             <p className="mt-4 max-w-sm text-slate-400 leading-relaxed">
               {isVi
@@ -90,7 +90,7 @@ export default function Footer() {
               ))}
               <a
                 href="mailto:contact@facs.vn"
-                aria-label="Email FACS at contact@facs.vn"
+                aria-label={isVi ? "Gửi email cho FACS: contact@facs.vn" : "Email FACS at contact@facs.vn"}
                 className="group relative flex h-10 w-10 items-center justify-center rounded-full border border-cyan-200/20 bg-white/[0.045] text-slate-300 transition-all duration-300 hover:-translate-y-1 hover:border-cyan-300/60 hover:text-cyan-100 hover:shadow-[0_0_28px_rgba(34,211,238,0.22)]"
               >
                 <span className="absolute inset-0 rounded-full bg-cyan-300/0 blur-xl transition-all duration-300 group-hover:bg-cyan-300/12" />
@@ -152,7 +152,7 @@ export default function Footer() {
             <div className="hidden h-4 w-px bg-cyan-200/25 lg:block" />
             <Link to="/privacy" className="px-6 transition-all hover:text-cyan-300">{isVi ? "Chính sách bảo mật" : "Privacy Policy"}</Link>
             <div className="hidden h-4 w-px bg-cyan-200/25 lg:block" />
-            <Link to="/terms" className="px-6 transition-all hover:text-cyan-300">{isVi ? "Điều khoản sử dụng" : "Terms of Service"}</Link>
+            <Link to="/terms" className="px-6 transition-all hover:text-cyan-300">{isVi ? "Điều khoản sử dụng" : "Terms of Use"}</Link>
           </div>
         </div>
       </div>

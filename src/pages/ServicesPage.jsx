@@ -278,7 +278,7 @@ export default function ServicesPage() {
               <div className="max-w-3xl">
 
                 <div className="text-cyan-300 mb-5 text-base lg:text-lg font-bold tracking-[0.03em]">
-                  Ready To Grow?
+                  Ready to Grow?
                 </div>
 
                 <h2 className="text-4xl lg:text-6xl font-bold leading-tight">

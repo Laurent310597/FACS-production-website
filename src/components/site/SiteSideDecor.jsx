@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
+import { useLanguage } from "../LanguageContext";
 
 const SIZE = 330; // đường kính khung vòng (px)
 const R = 145; // bán kính vòng chặng
@@ -26,7 +27,8 @@ function readSections() {
   return all.map((el, i) => {
     const heading = el.querySelector("h1, h2");
     const text = (heading?.textContent || "").replace(/\s+/g, " ").trim();
-    return { el, label: text.length > 34 ? `${text.slice(0, 32)}…` : text || `Phần ${i + 1}` };
+    const fallback = `${document.documentElement.lang === "en" ? "Section" : "Phần"} ${i + 1}`;
+    return { el, label: text.length > 34 ? `${text.slice(0, 32)}…` : text || fallback };
   });
 }
 
@@ -36,6 +38,7 @@ function readSections() {
  */
 export default function SiteSideDecor() {
   const { pathname } = useLocation();
+  const { language } = useLanguage();
   const hidden = pathname.startsWith("/admin") || pathname.startsWith("/card/");
   const [sections, setSections] = useState([]);
   const [active, setActive] = useState(0);
@@ -65,7 +68,7 @@ export default function SiteSideDecor() {
       mo.disconnect();
       window.removeEventListener("resize", refresh);
     };
-  }, [pathname, hidden]);
+  }, [pathname, hidden, language]);
 
   // Cuộn trang → góc xoay của vòng.
   useEffect(() => {
@@ -129,7 +132,7 @@ export default function SiteSideDecor() {
 
   return (
     <div className="site-side">
-      <nav className="site-ring" aria-label="Các phần của trang">
+      <nav className="site-ring" aria-label={language === "en" ? "Page sections" : "Các phần của trang"}>
         <div className="site-ring__label">
           <span className="site-ring__count">{String(active + 1).padStart(2, "0")}<span>/{String(n).padStart(2, "0")}</span></span>
         </div>

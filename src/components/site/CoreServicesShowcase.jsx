@@ -100,7 +100,7 @@ export default function CoreServicesShowcase({ isVi }) {
         <div className="svc-show__eyebrow">
           <span>{isVi ? "Dịch vụ trọng tâm" : "Core services"}</span>
           <span className="svc-show__dot" aria-hidden="true" />
-          <span className="svc-show__note">{isVi ? "4 dịch vụ thế mạnh FACS cung cấp thường xuyên nhất" : "The 4 strongest services FACS delivers most often"}</span>
+          <span className="svc-show__note">{isVi ? "4 dịch vụ thế mạnh FACS cung cấp thường xuyên nhất" : "Our four most frequently delivered services"}</span>
         </div>
 
         {/* Vùng tiêu đề + mô tả giữ chiều cao của dịch vụ dài nhất (bản ẩn xếp chồng) → nút bên dưới không bị đẩy khi đổi dịch vụ. */}

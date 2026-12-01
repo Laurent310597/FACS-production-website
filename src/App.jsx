@@ -51,10 +51,11 @@ import useSiteMotion from "./components/site/useSiteMotion";
 import SiteThemeManager from "./components/site/SiteThemeManager";
 import SiteRail from "./components/site/SiteRail";
 import SiteSideDecor from "./components/site/SiteSideDecor";
-import { LanguageProvider } from "./components/LanguageContext";
+import { LanguageProvider, useLanguage } from "./components/LanguageContext";
 
 function HomeIntroOverlay() {
   const location = useLocation();
+  const { language } = useLanguage();
   const [visible, setVisible] = useState(location.pathname === "/");
 
   useEffect(() => {
@@ -105,7 +106,11 @@ function HomeIntroOverlay() {
               transition={{ duration: 0.9, delay: 0.9, ease: "easeOut" }}
               className="font-[Cambria,Georgia,serif] text-3xl font-bold tracking-[-0.5px] text-white md:text-5xl"
             >
-              Your Trusted <span className="text-cyan-300">Partner</span>
+              {language === "vi" ? (
+                <>Đối tác <span className="text-cyan-300">tin cậy</span></>
+              ) : (
+                <>Your Trusted <span className="text-cyan-300">Partner</span></>
+              )}
             </motion.div>
           </motion.div>
         </motion.div>

@@ -38,10 +38,10 @@ export default function AboutPage() {
               <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }}>
                 <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full border border-cyan-400/20 bg-cyan-500/10 text-cyan-300 text-base font-bold">
                   <div className="w-2 h-2 rounded-full bg-cyan-400" />
-                  Trusted By 100+ Enterprises
+                  Trusted by 100+ Enterprises
                 </div>
                 <h1 className="mt-8 text-5xl lg:text-7xl font-bold leading-[1.05] tracking-[-3px] text-balance">
-                  Strategic Financial Infrastructure For Modern Enterprises
+                  Strategic Financial Infrastructure for Modern Enterprises
                 </h1>
                 <p className="mt-10 text-slate-400 text-xl leading-relaxed text-pretty max-w-4xl">
                   FACS is a strategic consulting partner delivering accounting, taxation, legal and operational solutions designed for sustainable enterprise growth.

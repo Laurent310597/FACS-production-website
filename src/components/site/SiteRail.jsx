@@ -16,7 +16,7 @@ function railItems(isVi) {
     ["/industries", isVi ? "Lĩnh vực" : "Industries"],
     ["/insights", isVi ? "Góc nhìn" : "Insights"],
     ["/legal-calendar", isVi ? "Lịch pháp lý" : "Legal Calendar"],
-    ["/tools", isVi ? "Tiện ích" : "Tools"],
+    ["/tools", isVi ? "Tiện ích" : "Resources"],
     ["/careers", isVi ? "Tuyển dụng" : "Careers"],
     ["/contact", isVi ? "Liên hệ" : "Contact"],
   ];

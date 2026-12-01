@@ -721,13 +721,11 @@ img {
     translate: 0 -4px;
     box-shadow: 0 34px 80px -40px rgb(34 211 238 / 0.45);
   }
-  /* Thẻ nhỏ trong lưới (dịch vụ, lĩnh vực, bài viết, tin tuyển dụng…): phóng to và nghiêng 3D. */
+  /* Thẻ nhỏ trong lưới (dịch vụ, lĩnh vực, bài viết, tin tuyển dụng…): chỉ nổi lên – không phóng to / nghiêng 3D
+     (nghiêng theo con trỏ làm chữ và biểu tượng rung). */
   .site-tile.is-in:hover {
     z-index: 2;
     translate: 0 -6px;
-    scale: 1.03;
-    transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-    box-shadow: 0 40px 90px -36px rgb(0 0 0 / 0.95), 0 20px 60px -30px rgb(34 211 238 / 0.55);
   }
   .site-tile:hover img {
     scale: 1.06;
@@ -895,10 +893,6 @@ main :has(> table) {
     text-align: justify;
     text-justify: inter-word;
   }
-}
-.site-card p,
-.site-tile p {
-  text-wrap: pretty;
 }
 /* Đoạn mở đầu ở phần đầu trang (thường chỉ 2–3 dòng, chữ lớn): căn trái, không căn đều → không giãn khoảng trắng giữa các chữ. */
 :is(main > :first-child, :has(> .site-backdrop)) p {
@@ -1696,7 +1690,10 @@ html.theme-light {
   .site-tile.is-in:hover { box-shadow: var(--slab); }
 }
 
-/* ═══════════════ Thanh điều khiển bên trái (website) ═══════════════ */
+/* ═══════════════ Thanh điều khiển bên trái (website, ≥ 1280px) ═══════════════
+   Kính lỏng trong suốt + viền xanh mảnh (hình SVG .site-rail__shape do SiteRail.jsx vẽ).
+   Rê chuột / Tab: thanh mở rộng, khung chọn (.site-rail__pill) trượt kiểu chất lỏng theo mục đang rê,
+   mép phải phồng "neon wave" quanh khung; rời thanh → khung về mục của trang hiện tại, sóng xẹp hẳn. */
 .site-rail {
   display: none;
 }
@@ -1708,7 +1705,8 @@ html.theme-light {
     top: 50%;
     z-index: 45;
     translate: 0 -50%;
-    animation: site-rail-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; /* không giữ hiệu ứng sau khi chạy xong → kính mờ của thanh hoạt động */
+    /* backwards: không giữ hiệu ứng (opacity) sau khi chạy xong → kính mờ của thanh hoạt động. */
+    animation: site-rail-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   }
   /* Chừa chỗ cho thanh điều khiển: nội dung lùi sang phải, nền vẫn tràn hết chiều ngang. */
   html.has-site-rail :is(header.sticky, footer),
@@ -1719,6 +1717,49 @@ html.theme-light {
 @keyframes site-rail-in {
   from { opacity: 0; translate: -24px -50%; }
   to { opacity: 1; translate: 0 -50%; }
+}
+/* Kính mờ ở lớp RIÊNG phía sau hình SVG: hình/khung chuyển động phía trên không bắt trình duyệt làm mờ lại mỗi khung hình. */
+.site-rail::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(16px) saturate(1.6);
+  backdrop-filter: blur(16px) saturate(1.6);
+}
+.site-rail__shape {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(100% + 24px);
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.site-rail__fill { fill: url(#site-rail-fill); }
+.site-rail__fill-a { stop-color: rgb(255 255 255); stop-opacity: 0.09; }
+.site-rail__fill-b { stop-color: rgb(120 170 255); stop-opacity: 0.03; }
+.site-rail__line {
+  fill: none;
+  stroke: rgb(103 232 249 / 0.42);
+  stroke-width: 1;
+}
+.site-rail__neon-0 { stop-color: #67e8f9; stop-opacity: 0; }
+.site-rail__neon-1 { stop-color: #67e8f9; stop-opacity: 1; }
+.site-rail__glow {
+  fill: none;
+  stroke: url(#site-rail-neon);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+/* Quầng neon: nét rộng mờ thay cho bộ lọc đổ bóng (bộ lọc trên hình đang chuyển động rất nặng). */
+.site-rail__halo {
+  fill: none;
+  stroke: url(#site-rail-neon);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-opacity: 0.22;
 }
 .site-rail__panel {
   position: relative;
@@ -1732,23 +1773,10 @@ html.theme-light {
   overflow: hidden auto;
   scrollbar-width: none;
   border-radius: 24px;
-  border: 1px solid rgb(148 197 255 / 0.22);
-  /* Tấm acrylic: nền gần đặc, mờ nhẹ, cạnh vát sáng trên/trái, cạnh dày nhiều lớp phía dưới. */
-  background: linear-gradient(165deg, rgb(32 50 82 / 0.96), rgb(17 29 50 / 0.95) 55%, rgb(12 22 40 / 0.96));
-  box-shadow:
-    inset 0 2px 0 rgb(255 255 255 / 0.16),
-    inset 2px 0 0 rgb(255 255 255 / 0.06),
-    inset -1px 0 0 rgb(0 0 0 / 0.25),
-    inset 0 -3px 0 rgb(0 0 0 / 0.3),
-    0 4px 0 -1px rgb(42 66 104),
-    0 8px 0 -2px rgb(28 46 78),
-    0 12px 0 -4px rgb(6 12 26 / 0.9),
-    0 34px 70px -28px rgb(0 0 0 / 0.85);
-  -webkit-backdrop-filter: blur(10px) saturate(1.3);
-  backdrop-filter: blur(10px) saturate(1.3);
-  transition: width 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.45s;
+  box-shadow: 0 22px 44px -26px rgb(0 0 0 / 0.55);
+  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
-/* Vệt bóng loáng như mặt nhựa. */
+/* Vệt bóng loáng mặt kính. */
 .site-rail__panel::before {
   content: "";
   position: absolute;
@@ -1756,21 +1784,12 @@ html.theme-light {
   z-index: -1;
   border-radius: inherit;
   pointer-events: none;
+  opacity: 0.6;
   background: linear-gradient(118deg, rgb(255 255 255 / 0.16) 0%, rgb(255 255 255 / 0.05) 22%, transparent 42%);
 }
 .site-rail__panel::-webkit-scrollbar { display: none; }
 .site-rail:is(:hover, :focus-within) .site-rail__panel {
   width: 226px;
-  box-shadow:
-    inset 0 2px 0 rgb(255 255 255 / 0.2),
-    inset 2px 0 0 rgb(255 255 255 / 0.08),
-    inset -1px 0 0 rgb(0 0 0 / 0.25),
-    inset 0 -3px 0 rgb(0 0 0 / 0.3),
-    0 5px 0 -1px rgb(42 66 104),
-    0 10px 0 -2px rgb(28 46 78),
-    0 15px 0 -4px rgb(6 12 26 / 0.9),
-    0 40px 80px -28px rgb(0 0 0 / 0.9),
-    0 0 40px -10px rgb(34 211 238 / 0.35);
 }
 .site-rail__nav {
   display: flex;
@@ -1794,36 +1813,30 @@ html.theme-light {
   white-space: nowrap;
   text-align: left;
   cursor: pointer;
-  transition: color 0.25s, background-color 0.25s;
+  transition: color 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.site-rail__item:hover {
-  color: #fff;
-  background-color: rgb(103 232 249 / 0.08);
+.site-rail__item:hover,
+.site-rail__item.is-active,
+.site-rail__item.is-framed {
+  color: #ecfeff;
 }
 .site-rail__item:focus-visible {
   outline: 2px solid rgb(56 189 248 / 0.8);
   outline-offset: 1px;
 }
-.site-rail__item.is-active {
-  color: #ecfeff;
-}
-.site-rail__item.is-active::before {
-  content: "";
-  position: absolute;
-  left: -8px;
-  top: 10px;
-  bottom: 10px;
-  width: 3px;
-  border-radius: 3px;
-  background: linear-gradient(#67e8f9, #3b82f6);
-  box-shadow: 0 0 10px rgb(103 232 249 / 0.9);
-}
+/* Khung chọn kính lỏng: nền xanh trong, viền xanh mảnh, ánh sáng mép trên. */
 .site-rail__pill {
   position: absolute;
-  inset: 0;
+  inset: 0 8px auto 8px;
+  z-index: 0;
   border-radius: 14px;
-  background: linear-gradient(135deg, rgb(34 211 238 / 0.2), rgb(59 130 246 / 0.16));
-  box-shadow: inset 0 0 0 1px rgb(103 232 249 / 0.28), 0 8px 24px -10px rgb(34 211 238 / 0.6), 0 0 18px -4px rgb(34 211 238 / 0.5);
+  pointer-events: none;
+  will-change: transform, height;
+  background: linear-gradient(180deg, rgb(125 211 252 / 0.2), rgb(59 130 246 / 0.1));
+  box-shadow:
+    inset 0 0 0 1px rgb(103 232 249 / 0.55),
+    inset 0 1px 0 rgb(255 255 255 / 0.25),
+    0 6px 18px -8px rgb(34 211 238 / 0.55);
 }
 .site-rail__icon {
   position: relative;
@@ -1833,22 +1846,26 @@ html.theme-light {
   place-items: center;
   width: 22px;
   height: 22px;
-  transition: scale 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
+  transition: scale 0.35s cubic-bezier(0.3, 1.5, 0.5, 1), color 0.3s;
 }
 .site-rail__item:hover .site-rail__icon {
-  scale: 1.14;
+  scale: 1.12;
 }
+.site-rail__item.is-framed .site-rail__icon {
+  color: #a5f3fc;
+}
+/* Nhãn hiện lần lượt từ trên xuống khi thanh mở (--i = thứ tự mục). */
 .site-rail__label {
   position: relative;
   z-index: 1;
   opacity: 0;
   translate: -6px 0;
-  transition: opacity 0.2s, translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: opacity 0.25s ease, translate 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .site-rail:is(:hover, :focus-within) .site-rail__label {
   opacity: 1;
   translate: 0 0;
-  transition-delay: 0.08s;
+  transition-delay: calc(0.06s + var(--i, 0) * 0.025s);
 }
 .site-rail__sep {
   height: 1px;
@@ -1888,47 +1905,34 @@ html.theme-light {
   translate: 16px 0;
   background: #e0f2fe;
 }
-/* Tông sáng: kính trắng, chữ xanh than, điểm sáng xanh trời. */
-html.theme-light .site-rail__panel {
-  border-color: rgb(255 255 255 / 1);
-  background: linear-gradient(165deg, rgb(255 255 255 / 0.97), rgb(244 248 255 / 0.96) 55%, rgb(232 241 255 / 0.96));
-  box-shadow:
-    inset 0 2px 0 #ffffff,
-    inset 2px 0 0 rgb(255 255 255 / 0.9),
-    inset -1px 0 0 rgb(37 99 235 / 0.06),
-    inset 0 -3px 0 rgb(37 99 235 / 0.08),
-    0 0 0 1px rgb(37 99 235 / 0.1),
-    0 4px 0 -1px rgb(214 228 251),
-    0 8px 0 -2px rgb(190 211 246),
-    0 12px 0 -4px rgb(150 184 238 / 0.85),
-    0 34px 70px -28px rgb(30 64 175 / 0.4);
-}
+/* Tông sáng. */
+html.theme-light .site-rail__panel { box-shadow: 0 20px 40px -26px rgb(30 64 175 / 0.35); }
 html.theme-light .site-rail__panel::before {
   background: linear-gradient(118deg, rgb(255 255 255 / 0.95) 0%, rgb(255 255 255 / 0.35) 24%, transparent 46%);
 }
-html.theme-light .site-rail:is(:hover, :focus-within) .site-rail__panel {
-  box-shadow:
-    inset 0 2px 0 #ffffff,
-    inset 2px 0 0 rgb(255 255 255 / 0.9),
-    inset -1px 0 0 rgb(37 99 235 / 0.06),
-    inset 0 -3px 0 rgb(37 99 235 / 0.08),
-    0 0 0 1px rgb(59 130 246 / 0.2),
-    0 5px 0 -1px rgb(214 228 251),
-    0 10px 0 -2px rgb(186 208 246),
-    0 15px 0 -4px rgb(150 184 238 / 0.85),
-    0 40px 80px -28px rgb(37 99 235 / 0.45),
-    0 0 40px -10px rgb(56 189 248 / 0.4);
-}
+html.theme-light .site-rail__fill-a { stop-color: #fff; stop-opacity: 0.55; }
+html.theme-light .site-rail__fill-b { stop-color: rgb(225 238 255); stop-opacity: 0.3; }
+html.theme-light .site-rail__line { stroke: rgb(14 165 233 / 0.28); }
+html.theme-light .site-rail__neon-0,
+html.theme-light .site-rail__neon-1 { stop-color: #0ea5e9; }
+html.theme-light .site-rail__halo { stroke-opacity: 0.18; }
 html.theme-light .site-rail__item { color: #34415f; }
-html.theme-light .site-rail__item:hover { color: #0b1a3a; background-color: rgb(37 99 235 / 0.07); }
-html.theme-light .site-rail__item.is-active { color: #0b3a8a; }
-html.theme-light .site-rail__item.is-active::before { background: linear-gradient(#38bdf8, #2563eb); box-shadow: 0 0 10px rgb(56 189 248 / 0.9); }
+html.theme-light :is(.site-rail__item:hover, .site-rail__item.is-active) { color: #0b1a3a; }
+html.theme-light .site-rail__item.is-framed { color: #0b3a8c; }
+html.theme-light .site-rail__item.is-framed .site-rail__icon { color: #1d4ed8; }
 html.theme-light .site-rail__pill {
-  background: linear-gradient(135deg, rgb(56 189 248 / 0.22), rgb(37 99 235 / 0.14));
-  box-shadow: inset 0 0 0 1px rgb(59 130 246 / 0.25), 0 8px 24px -10px rgb(37 99 235 / 0.5), 0 0 18px -4px rgb(56 189 248 / 0.55);
+  background: linear-gradient(180deg, rgb(219 234 254 / 0.85), rgb(191 219 254 / 0.55));
+  box-shadow:
+    inset 0 0 0 1px rgb(59 130 246 / 0.45),
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 6px 16px -8px rgb(37 99 235 / 0.45);
 }
 html.theme-light .site-rail__sep { background: linear-gradient(90deg, transparent, rgb(37 99 235 / 0.2), transparent); }
 html.theme-light .site-rail__track { background: rgb(56 189 248 / 0.45); box-shadow: inset 0 1px 3px rgb(15 23 42 / 0.2); }
+@media (prefers-reduced-motion: reduce) {
+  .site-rail__panel,
+  .site-rail__label { transition-duration: 0.01s; transition-delay: 0s !important; }
+}
 /* Chuyển Sáng/Tối: hoà màu mềm toàn trang (View Transitions). */
 ::view-transition-old(root),
 ::view-transition-new(root) {
@@ -2405,10 +2409,6 @@ html.theme-light .hdr-tool.hdr-tool--danger:hover { border-color: rgb(225 29 72 
   box-shadow: 0 12px 28px -12px rgb(14 165 233 / 0.8);
   transition: scale 0.35s, rotate 0.35s;
 }
-.build-path:hover .build-path__icon {
-  scale: 1.06;
-  rotate: -4deg;
-}
 .build-path__eyebrow {
   font-size: 13px;
   font-weight: 700;
@@ -2450,9 +2450,6 @@ html.theme-light .build-cta__glow {
     radial-gradient(460px circle at 8% 100%, rgb(99 102 241 / 0.1), transparent 70%);
 }
 html.theme-light .build-path__eyebrow { color: #0369a1; }
-@media (prefers-reduced-motion: reduce) {
-  .build-path:hover .build-path__icon { scale: none; rotate: none; }
-}
 
 /* ═══════════════ Rà soát tương phản nền sáng: chữ nhấn cyan đạt chuẩn WCAG AA (≥ 4.5:1) trên nền trắng/kính ═══════════════
    Chỉ đổi màu CHỮ (không đổi nền/viền cyan), và bỏ qua các khối vẫn giữ bảng màu tối: chân trang, lớp phủ ảnh, bảng lịch. */
@@ -3791,24 +3788,12 @@ main :is(.site-card, .site-tile).is-in::after {
   to { --sweep: 140%; }
 }
 
-/* Nổi nhẹ khi rê – KHÔNG phóng to, KHÔNG nghiêng 3D (chữ/biểu tượng không rung). Nhấn → lún xuống. */
-main .site-tile.is-in:hover {
-  translate: 0 -6px;
-  scale: none;
-  transform: none;
-}
-main .site-card.is-in:not(.site-tile):not(:has(input, textarea, select)):hover {
-  translate: 0 -4px;
-}
+/* Nhấn thẻ → lún nhẹ (phản hồi khi bấm). */
 main :is(.site-tile, .site-card:not(:has(input, textarea, select))).is-in:active {
   translate: 0 -1px;
   transition-duration: 0.12s;
 }
 
-/* Chữ mô tả trong thẻ: xuống dòng tự nhiên, không ép dòng ngắn. */
-main :is(.site-card, .site-tile) p {
-  text-wrap: wrap;
-}
 
 /* Biểu tượng trong thẻ: một hiệu ứng, một màu duy nhất cho mọi thẻ. */
 main :is(.site-card, .site-tile) :is(.build-path__icon, :is(div, span)[class*="rounded"][class*="w-1"][class*="h-1"]:has(> svg:only-child)) {
@@ -3959,9 +3944,18 @@ html.theme-light :is(.group:hover .site-more, .site-more:hover) { color: #075985
   -webkit-mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
   mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
 }
+/* Màn hình vừa: thu gọn khoảng đệm tab để menu không chạm cụm công cụ (≥1280px có thêm thanh trái + nút liên hệ). */
 @media (min-width: 1024px) and (max-width: 1279px) {
   .hdr-nav { font-size: 13.5px; margin: 0 4px; }
-  .hdr-link { padding: 8px 10px; }
+  .hdr-link { padding: 8px 9px; }
+}
+@media (min-width: 1280px) and (max-width: 1439px) {
+  .hdr-nav { font-size: 13.5px; margin: 0 8px; }
+  .hdr-link { padding: 8px 7.5px; }
+}
+@media (min-width: 1440px) and (max-width: 1535px) {
+  .hdr-nav { font-size: 14px; margin: 0 8px; }
+  .hdr-link { padding: 8px 11px; }
 }
 @media (max-width: 1023px) {
   .site-header { padding-top: 8px; }
@@ -3994,100 +3988,6 @@ html.theme-light .hdr-spot {
     rgb(14 165 233 / 0) 100%);
 }
 
-/* ───────── 3. Thanh trái: "neon wave" – viền neon phồng lên tại mục đang chọn, trượt theo khi chuyển trang ───────── */
-.site-rail__panel,
-.site-rail:is(:hover, :focus-within) .site-rail__panel,
-html.theme-light .site-rail__panel,
-html.theme-light .site-rail:is(:hover, :focus-within) .site-rail__panel {
-  border-color: transparent;
-  background: transparent;
-  box-shadow: 0 22px 44px -26px rgb(0 0 0 / 0.55);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-/* Kính mờ đặt ở lớp RIÊNG phía sau hình SVG: hình/khung chuyển động phía trên không bắt trình duyệt
-   làm mờ lại mỗi khung hình (nguyên nhân giật khi rê nhanh). */
-.site-rail::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 24px;
-  pointer-events: none;
-  -webkit-backdrop-filter: blur(16px) saturate(1.6);
-  backdrop-filter: blur(16px) saturate(1.6);
-}
-html.theme-light .site-rail__panel { box-shadow: 0 20px 40px -26px rgb(30 64 175 / 0.35); }
-.site-rail__panel::before { opacity: 0.6; }
-.site-rail__shape {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: calc(100% + 24px);
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-}
-.site-rail__fill {
-  fill: url(#site-rail-fill);
-}
-.site-rail__fill-a { stop-color: rgb(255 255 255); stop-opacity: 0.09; }
-.site-rail__fill-b { stop-color: rgb(120 170 255); stop-opacity: 0.03; }
-.site-rail__line {
-  fill: none;
-  stroke: rgb(103 232 249 / 0.42);
-  stroke-width: 1;
-}
-.site-rail__neon-0 { stop-color: #67e8f9; stop-opacity: 0; }
-.site-rail__neon-1 { stop-color: #67e8f9; stop-opacity: 1; }
-html.theme-light .site-rail__neon-0 { stop-color: #0ea5e9; }
-html.theme-light .site-rail__neon-1 { stop-color: #0ea5e9; }
-.site-rail__glow {
-  fill: none;
-  stroke: url(#site-rail-neon);
-  stroke-width: 1.6;
-  stroke-linecap: round;
-}
-/* Quầng neon: nét rộng mờ phía dưới thay cho bộ lọc đổ bóng (bộ lọc trên hình đang chuyển động rất nặng). */
-.site-rail__halo {
-  fill: none;
-  stroke: url(#site-rail-neon);
-  stroke-width: 7;
-  stroke-linecap: round;
-  stroke-opacity: 0.22;
-}
-.site-rail__item.is-active::before { display: none; }
-.site-rail__item .site-rail__icon {
-  transition: scale 0.35s cubic-bezier(0.3, 1.5, 0.5, 1), translate 0.5s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s;
-}
-.site-rail__item.is-framed .site-rail__icon {
-  color: #a5f3fc;
-}
-/* Khung chọn kính lỏng: nền xanh trong, viền xanh mảnh, ánh sáng mép trên. Đi theo mục đang rê. */
-.site-rail__pill {
-  border-radius: 14px;
-  background: linear-gradient(180deg, rgb(125 211 252 / 0.2), rgb(59 130 246 / 0.1));
-  box-shadow:
-    inset 0 0 0 1px rgb(103 232 249 / 0.55),
-    inset 0 1px 0 rgb(255 255 255 / 0.25),
-    0 6px 18px -8px rgb(34 211 238 / 0.55);
-}
-html.theme-light .site-rail__pill {
-  background: linear-gradient(180deg, rgb(219 234 254 / 0.85), rgb(191 219 254 / 0.55));
-  box-shadow:
-    inset 0 0 0 1px rgb(59 130 246 / 0.45),
-    inset 0 1px 0 rgb(255 255 255 / 0.9),
-    0 6px 16px -8px rgb(37 99 235 / 0.45);
-}
-.site-rail__item:hover,
-html.theme-light .site-rail__item:hover { background-color: transparent; }
-.site-rail__item.is-framed { color: #ecfeff; }
-html.theme-light .site-rail__item.is-framed { color: #0b3a8c; }
-html.theme-light .site-rail__item.is-framed .site-rail__icon { color: #1d4ed8; }
-html.theme-light .site-rail__fill-a { stop-color: #fff; stop-opacity: 0.55; }
-html.theme-light .site-rail__fill-b { stop-color: rgb(225 238 255); stop-opacity: 0.3; }
-html.theme-light .site-rail__line { stroke: rgb(14 165 233 / 0.28); }
-html.theme-light .site-rail__halo { stroke-opacity: 0.18; }
-
 /* Nền điện ảnh (nền tối): quầng sáng mềm sau từng khu vực để thẻ kính có ánh màu "bắt sáng". */
 html:not(.theme-light) main > section:not(:first-child) {
   position: relative;
@@ -4102,31 +4002,4 @@ html:not(.theme-light) main > section:not(:first-child)::before {
   background:
     radial-gradient(40rem 24rem at 84% 24%, rgb(34 211 238 / 0.075), transparent 70%),
     radial-gradient(34rem 22rem at 10% 84%, rgb(99 102 241 / 0.08), transparent 70%);
-}
-
-/* ───────── Nhịp chuyển động thanh trái: mở rộng mượt, nhãn hiện lần lượt, khung chọn trượt kiểu chất lỏng ───────── */
-.site-rail__panel {
-  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.site-rail__pill {
-  inset: 0 8px auto 8px;
-  z-index: 0;
-  will-change: transform, height;
-}
-.site-rail__item {
-  transition: color 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.site-rail__label {
-  transition: opacity 0.25s ease, translate 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: 0s;
-}
-.site-rail:is(:hover, :focus-within) .site-rail__label {
-  transition-delay: calc(0.06s + var(--i, 0) * 0.025s);
-}
-.site-rail__item:hover .site-rail__icon {
-  scale: 1.12;
-}
-@media (prefers-reduced-motion: reduce) {
-  .site-rail__panel,
-  .site-rail__label { transition-duration: 0.01s; transition-delay: 0s !important; }
 }

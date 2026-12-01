@@ -60,8 +60,8 @@ export default function ServiceDetailPage() {
     strategicPerspective: isVi ? "Góc nhìn chiến lược" : "Strategic Perspective",
     whyMatters: isVi ? "Vì sao dịch vụ này quan trọng" : "Why This Service Matters",
     whatDelivers: isVi ? "FACS mang lại gì" : "What FACS Delivers",
-    tailoredSolution: isVi ? "Cần một giải pháp thiết kế riêng?" : "Need A Tailored Solution?",
-    discuss: isVi ? "Trao đổi dịch vụ này với FACS" : "Discuss This Service With FACS",
+    tailoredSolution: isVi ? "Cần một giải pháp thiết kế riêng?" : "Need a Tailored Solution?",
+    discuss: isVi ? "Trao đổi dịch vụ này với FACS" : "Discuss This Service with FACS",
     ctaText: isVi
       ? "Đồng hành cùng FACS để thiết kế một mô hình vận hành thực tế, tuân thủ và phù hợp với doanh nghiệp của bạn."
       : "Partner with FACS to design a practical and compliant operating model for your enterprise.",
@@ -187,7 +187,7 @@ export default function ServiceDetailPage() {
             <div className="max-w-4xl">
               <div className="text-cyan-300 mb-5 text-base lg:text-lg font-bold tracking-[0.03em]">{isVi ? "Cấu trúc dịch vụ" : "Service Structure"}</div>
               <h2 className="text-4xl font-bold leading-tight tracking-[-2px] lg:text-6xl">
-                {isVi ? "Từ vấn đề thực tế đến đầu ra có thể sử dụng" : "From Business Need To Practical Deliverables"}
+                {isVi ? "Từ vấn đề thực tế đến đầu ra có thể sử dụng" : "From Business Need to Practical Deliverables"}
               </h2>
             </div>
 

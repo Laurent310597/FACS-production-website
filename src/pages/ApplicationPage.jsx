@@ -79,7 +79,7 @@ export default function ApplicationPage() {
                   <input name="email" required type="email" placeholder={isVi ? "Địa chỉ email *" : "Email Address *"} className="rounded-2xl border border-white/10 bg-white/[0.045] p-5 outline-none transition-all focus:border-cyan-300/50" />
                   <input name="position" defaultValue={selectedPosition} placeholder={isVi ? "Vị trí ứng tuyển" : "Applied Position"} className="rounded-2xl border border-white/10 bg-white/[0.045] p-5 outline-none transition-all focus:border-cyan-300/50" />
                 </div>
-                <textarea name="message" rows="6" placeholder={isVi ? "Lời nhắn đến FACS" : "Message To FACS"} className="w-full rounded-2xl border border-white/10 bg-white/[0.045] p-5 outline-none transition-all focus:border-cyan-300/50" />
+                <textarea name="message" rows="6" placeholder={isVi ? "Lời nhắn đến FACS" : "Message to FACS"} className="w-full rounded-2xl border border-white/10 bg-white/[0.045] p-5 outline-none transition-all focus:border-cyan-300/50" />
                 <div className="site-card rounded-2xl border border-white/10 bg-white/[0.035] p-5">
                   <label className="mb-3 block text-slate-300">{isVi ? "Đính kèm CV *" : "Attach CV *"}</label>
                   <input name="cv" required type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" className="block w-full text-slate-400 file:mr-5 file:rounded-xl file:border-0 file:bg-cyan-500 file:px-5 file:py-3 file:text-white hover:file:bg-cyan-400" />

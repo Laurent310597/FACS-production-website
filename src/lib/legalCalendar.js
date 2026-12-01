@@ -3,7 +3,7 @@ import { supabase, supabaseKey, supabaseUrl } from "./supabaseClient";
 export const legalCalendarCategories = [
   { value: "tax", vi: "Thuế", en: "Tax", color: "#22d3ee" },
   { value: "accounting", vi: "Kế toán", en: "Accounting", color: "#60a5fa" },
-  { value: "labor", vi: "Lao động", en: "Labour", color: "#a78bfa" },
+  { value: "labor", vi: "Lao động", en: "Labor", color: "#a78bfa" },
   { value: "insurance", vi: "Bảo hiểm", en: "Social insurance", color: "#34d399" },
   { value: "hse", vi: "HSE", en: "HSE", color: "#fbbf24" },
   { value: "corporate", vi: "Doanh nghiệp & đầu tư", en: "Corporate & investment", color: "#fb7185" },
@@ -35,7 +35,7 @@ export const fallbackLegalEvents = [
     event_date: "2026-07-04",
     category: "labor",
     title_vi: "Báo cáo sử dụng lao động nước ngoài 6 tháng đầu năm 2026",
-    title_en: "First-half 2026 foreign labour utilisation report",
+    title_en: "First-half 2026 foreign labor utilization report",
     summary_vi: "Mốc tham khảo được tổng hợp từ lịch pháp lý công khai; doanh nghiệp cần kiểm tra đối tượng áp dụng và hướng dẫn của cơ quan quản lý.",
     summary_en: "Reference deadline compiled from a public legal calendar. Enterprises should confirm applicability and the competent authority's instructions.",
     target_audience_vi: "Doanh nghiệp có sử dụng lao động nước ngoài",
@@ -167,7 +167,7 @@ export function formatLegalDate(date, language, options = {}) {
     month: longMonth ? "long" : "2-digit",
     year: "numeric",
     ...intlOptions,
-  }).format(parsed);
+  }).format(parsed).replace(/(tháng \d{1,2}), (\d{4})/, "$1 năm $2");  // VI: "02 tháng 12 năm 2026" thay cho "02 tháng 12, 2026"
 }
 
 export function formatLegalDateTime(value, language) {

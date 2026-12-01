@@ -66,7 +66,7 @@ export default function IndustriesPage() {
                       </p>
 
                       <div className="site-more mt-auto pt-7">
-                        {isVi ? "Xem chi tiết →" : "View industry insight →"}
+                        {isVi ? "Tìm hiểu thêm →" : "Learn More →"}
                       </div>
                     </Link>
                   </motion.div>
@@ -86,7 +86,7 @@ export default function IndustriesPage() {
                 </div>
 
                 <h2 className="text-4xl lg:text-6xl font-bold leading-tight">
-                  {isVi ? "Giải pháp hiện đại cho doanh nghiệp hiện đại" : "Modern Solutions For Modern Enterprises"}
+                  {isVi ? "Giải pháp hiện đại cho doanh nghiệp hiện đại" : "Modern Solutions for Modern Enterprises"}
                 </h2>
 
                 <p className="mt-8 text-slate-300 text-lg leading-relaxed">
@@ -96,7 +96,7 @@ export default function IndustriesPage() {
                 </p>
 
                 <Link to="/contact" className="site-cta inline-flex mt-10 px-8 py-4 rounded-2xl bg-cyan-500 hover:bg-cyan-400 hover:-translate-y-1 transition-all duration-300 text-[#06111f] font-semibold hover:shadow-[0_18px_42px_rgba(6,182,212,0.26)]">
-                  {isVi ? "Trao đổi cùng FACS" : "Talk With FACS"}
+                  {isVi ? "Trao đổi cùng FACS" : "Talk with FACS"}
                 </Link>
               </div>
             </div>

@@ -108,8 +108,11 @@ export default function Navbar() {
     window.addEventListener("resize", resetSpot);
     return () => window.removeEventListener("resize", resetSpot);
   }, [resetSpot, location.pathname, language]);
+  // Tab "Tiện ích" sáng cả khi đang ở các trang tiện ích của nó (vd. Lịch pháp lý).
+  const resourcePaths = siteResourceItems(isVi).map(([to]) => to);
+  const tabActive = (to) => isActive(to) || (to === "/tools" && resourcePaths.some(isActive));
   const spotProps = (to) => ({
-    "data-active": isActive(to) ? "true" : "false",
+    "data-active": tabActive(to) ? "true" : "false",
     onMouseEnter: (e) => moveSpot(e.currentTarget),
     onFocus: (e) => moveSpot(e.currentTarget),
   });
@@ -249,7 +252,7 @@ export default function Navbar() {
             type="button"
             onClick={() => setMobileOpen((current) => !current)}
             className="hdr-tool relative z-20"
-            aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
+            aria-label={mobileOpen ? (isVi ? "Đóng menu" : "Close navigation") : (isVi ? "Mở menu" : "Open navigation")}
           >
             {mobileOpen ? <X size={22} /> : <Menu size={22} />}
           </button>

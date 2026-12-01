@@ -253,7 +253,7 @@ export default function LegalCalendarPage() {
               <p className="mt-7 max-w-3xl text-lg leading-relaxed text-slate-400">
                 {isVi
                   ? "Theo dõi các mốc kê khai, báo cáo và nghĩa vụ định kỳ về thuế, kế toán, lao động, bảo hiểm và HSE — được FACS rà soát trước khi công bố."
-                  : "Track recurring filing, reporting and compliance deadlines across tax, accounting, labour, social insurance and HSE — reviewed by FACS before publication."}
+                  : "Track recurring filing, reporting and compliance deadlines across tax, accounting, labor, social insurance and HSE — reviewed by FACS before publication."}
               </p>
             </div>
 
@@ -420,7 +420,7 @@ export default function LegalCalendarPage() {
                     <CalendarCheck2 size={34} className="mx-auto text-slate-600" />
                     <div className="mt-4 text-xl font-semibold">{isVi ? "Chưa có mốc đã công bố" : "No published deadlines"}</div>
                     <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-slate-500">
-                      {isVi ? "Chọn ngày có dấu màu hoặc thay đổi bộ lọc lĩnh vực." : "Select a date with a coloured marker or adjust the area filters."}
+                      {isVi ? "Chọn ngày có dấu màu hoặc thay đổi bộ lọc lĩnh vực." : "Select a date with a colored marker or adjust the area filters."}
                     </p>
                   </div>
                 )}

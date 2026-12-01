@@ -103,7 +103,7 @@ export default function HomePage() {
               <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 3.2 }}>
                 <div className={labelClass}>{isVi ? "Về FACS" : "About FACS"}</div>
                 <h1 className="text-5xl font-bold leading-[1.05] tracking-[-3px] lg:text-7xl">
-                  {isVi ? "Nền tảng tài chính chiến lược cho doanh nghiệp hiện đại" : "Strategic Financial Infrastructure For Modern Enterprises"}
+                  {isVi ? "Nền tảng tài chính chiến lược cho doanh nghiệp hiện đại" : "Strategic Financial Infrastructure for Modern Enterprises"}
                 </h1>
                 <p className="mt-10 max-w-4xl text-xl leading-relaxed text-slate-400">
                   {isVi
