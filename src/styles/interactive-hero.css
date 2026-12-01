@@ -1,0 +1,159 @@
+/* ═══════════════ INTERACTIVE HERO – thẻ nội dung phản ứng theo hover, cuộn và bấm ═══════════════
+   Chỉ đổi cách thẻ chuyển động, không đổi nội dung hay bố cục. Áp dụng cho .site-card / .site-tile
+   trên website công khai (không áp dụng cho CMS). Biến do src/components/site/useSiteMotion.js ghi:
+   --mx/--my (toạ độ con trỏ trong thẻ), --rx/--ry (độ nghiêng), --px/--py (-0.5…0.5, lệch tâm),
+   --cx/--cy (điểm bấm). Lớp: .ih-press (vừa bấm), .ih-focus (thẻ giữa màn hình trên điện thoại). */
+
+@property --ih-r {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+/* ── Hover: thẻ nghiêng theo con trỏ, nội dung tách lớp (parallax), thẻ bên cạnh lùi lại ── */
+.site-tile {
+  transition:
+    border-color 0.4s,
+    box-shadow 0.45s,
+    background-color 0.4s,
+    filter 0.45s,
+    opacity 0.7s cubic-bezier(0.2, 0.8, 0.2, 1),
+    translate 0.6s cubic-bezier(0.34, 1.4, 0.64, 1),
+    scale 0.6s cubic-bezier(0.34, 1.4, 0.64, 1),
+    transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.site-tile.is-in:hover {
+  translate: 0 -8px;
+  scale: 1.035;
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition-duration: 0.4s, 0.45s, 0.4s, 0.45s, 0.7s, 0.5s, 0.5s, 0.12s;
+}
+
+/* Nội dung trong thẻ trôi theo con trỏ: phần tử đầu (biểu tượng, số thứ tự) trôi nhiều hơn → cảm giác chiều sâu. */
+.site-tile > :not(img, .absolute, .fixed, :has(img)) {
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.site-tile.is-in:hover > :not(img, .absolute, .fixed, :has(img)) {
+  transform: translate3d(calc(var(--px, 0) * 7px), calc(var(--py, 0) * 7px), 0);
+  transition-duration: 0.18s;
+}
+.site-tile.is-in:hover > :first-child:not(img, .absolute, .fixed, :has(img)) {
+  transform: translate3d(calc(var(--px, 0) * 16px), calc(var(--py, 0) * 16px), 0) scale(1.06);
+}
+
+/* Lưới thẻ: khi rê vào một thẻ, các thẻ còn lại lùi nhẹ và viền của chúng bắt ánh sáng từ con trỏ. */
+:has(> .site-tile.is-in:hover) > .site-tile.is-in:not(:hover) {
+  filter: saturate(0.7) opacity(0.62);
+  scale: 0.985;
+}
+:has(> .site-tile.is-in:hover) > .site-tile.is-in:not(:hover)::after {
+  opacity: 0.45;
+}
+
+/* Thẻ lớn (không phải thẻ lưới): nghiêng rất nhẹ theo con trỏ. Bỏ qua thẻ có ô nhập liệu. */
+.site-card.is-in:not(.site-tile):not(:has(input, textarea, select)):hover {
+  transform: perspective(1600px) rotateX(calc(var(--rx, 0deg) * 0.22)) rotateY(calc(var(--ry, 0deg) * 0.22));
+}
+
+/* ── Cuộn: thẻ lật lên từ chiều sâu khi cuộn tới, rồi lớn dần theo vị trí cuộn ── */
+.site-reveal .site-tile:not(.is-in) {
+  opacity: 0;
+  translate: 0 56px;
+  scale: 0.92;
+  transform: perspective(900px) rotateX(14deg);
+}
+.site-reveal .site-tile {
+  transform-origin: 50% 100%;
+}
+.site-tile.is-in:hover {
+  transform-origin: 50% 50%;
+}
+
+@supports (animation-timeline: view()) {
+  @keyframes ih-rise {
+    from { scale: 0.93; }
+    to { scale: 1; }
+  }
+  .site-reveal .site-tile.is-in:not(:hover, :active, .ih-focus) {
+    animation: ih-rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 38%;
+  }
+}
+
+/* ── Bấm: thẻ nhún xuống, sóng sáng lan ra từ điểm bấm, viền loé sáng ── */
+.site-tile.is-in:active {
+  scale: 0.975;
+  translate: 0 -2px;
+  transition-duration: 0.4s, 0.45s, 0.4s, 0.45s, 0.7s, 0.12s, 0.12s, 0.12s;
+}
+.site-card.ih-press:not(.site-glass)::before {
+  opacity: 1;
+  background:
+    radial-gradient(circle at var(--cx, 50%) var(--cy, 50%), transparent calc(var(--ih-r) - 70px), rgb(103 232 249 / 0.26) calc(var(--ih-r) - 6px), transparent var(--ih-r)),
+    radial-gradient(480px circle at var(--mx, 50%) var(--my, 0%), rgb(34 211 238 / 0.18), transparent 65%);
+  animation: ih-ripple 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+html.theme-light .site-card.ih-press:not(.site-glass)::before {
+  background:
+    radial-gradient(circle at var(--cx, 50%) var(--cy, 50%), transparent calc(var(--ih-r) - 70px), rgb(14 165 233 / 0.22) calc(var(--ih-r) - 6px), transparent var(--ih-r)),
+    radial-gradient(480px circle at var(--mx, 50%) var(--my, 0%), rgb(56 189 248 / 0.2), transparent 65%);
+}
+.site-card.ih-press::after {
+  opacity: 1;
+}
+.site-card.ih-press {
+  animation: ih-ring 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes ih-ripple {
+  from { --ih-r: 0px; }
+  to { --ih-r: 900px; }
+}
+@keyframes ih-ring {
+  from { outline: 2px solid rgb(34 211 238 / 0.7); outline-offset: 0px; }
+  to { outline: 2px solid rgb(34 211 238 / 0); outline-offset: 16px; }
+}
+
+/* ── Điện thoại / màn hình cảm ứng: không có hover → thẻ nằm giữa màn hình tự “bật sáng” khi cuộn ── */
+@media (hover: none) {
+  .site-tile.is-in.ih-focus {
+    translate: 0 -6px;
+    box-shadow: 0 30px 70px -36px rgb(34 211 238 / 0.55);
+  }
+  html.theme-light .site-tile.is-in.ih-focus {
+    box-shadow: var(--slab-hover);
+  }
+  .site-card.ih-focus::before,
+  .site-card.ih-focus::after {
+    opacity: 1;
+  }
+  .site-tile.ih-focus > :first-child:not(img, .absolute, .fixed, :has(img)) {
+    transform: translate3d(0, -4px, 0) scale(1.06);
+  }
+  /* Thẻ lớn: không nghiêng trên màn hình cảm ứng. */
+  .site-card.is-in:not(.site-tile):hover {
+    transform: none;
+  }
+  :has(> .site-tile.is-in:hover) > .site-tile.is-in:not(:hover) {
+    filter: none;
+    scale: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-reveal .site-tile:not(.is-in) { opacity: 1; translate: none; scale: none; transform: none; }
+  .site-tile.is-in:hover,
+  .site-tile.is-in:active,
+  .site-tile.is-in.ih-focus,
+  .site-card.is-in:not(.site-tile):hover { translate: none; scale: none; transform: none; }
+  .site-tile > *,
+  .site-tile:hover > * { transform: none !important; }
+  .site-reveal .site-tile.is-in { animation: none !important; }
+  .site-card.ih-press,
+  .site-card.ih-press::before { animation: none; }
+  :has(> .site-tile.is-in:hover) > .site-tile.is-in:not(:hover) { scale: none; }
+}
+
+@media print {
+  .site-reveal .site-tile:not(.is-in) { opacity: 1 !important; translate: none !important; scale: none !important; transform: none !important; }
+}

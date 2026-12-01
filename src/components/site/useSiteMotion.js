@@ -5,6 +5,10 @@ import { useEffect } from "react";
  * - .site-card: ánh sáng theo con trỏ; .site-tile: nghiêng 3D theo con trỏ;
  * - .site-card hiện dần khi cuộn tới (bỏ qua thẻ đã có hiệu ứng framer-motion riêng);
  * - gợn sóng khi bấm .site-cta / .site-ripple.
+ * Interactive Hero (src/styles/interactive-hero.css):
+ * - thẻ lưới nghiêng mạnh hơn, nội dung trôi theo con trỏ (--px/--py), viền thẻ bên cạnh bắt ánh sáng;
+ * - bấm vào thẻ: sóng sáng lan ra từ điểm bấm (.ih-press, --cx/--cy);
+ * - màn hình cảm ứng: thẻ nằm giữa màn hình khi cuộn được bật sáng (.ih-focus).
  * Không áp dụng cho CMS (.facs-cms) – CMS có bộ chuyển động riêng.
  */
 export default function useSiteMotion() {
@@ -20,6 +24,8 @@ export default function useSiteMotion() {
       el.style.removeProperty("--gx");
       el.style.removeProperty("--rx");
       el.style.removeProperty("--ry");
+      el.style.removeProperty("--px");
+      el.style.removeProperty("--py");
     };
 
     const apply = () => {
@@ -32,15 +38,33 @@ export default function useSiteMotion() {
         chain.push([el, el.getBoundingClientRect()]);
         el = el.parentElement?.closest(".site-card, .site-tile") || null;
       }
+      // Các thẻ cùng lưới với thẻ đang rê: chỉ cập nhật vị trí ánh sáng cho viền (không nghiêng).
+      const lit = chain[0]?.[0];
+      const siblings = [];
+      if (lit?.classList.contains("site-tile") && lit.parentElement) {
+        for (const sib of lit.parentElement.children)
+          if (sib !== lit && sib.classList.contains("site-tile")) siblings.push([sib, sib.getBoundingClientRect()]);
+      }
+      for (const [sib, r] of siblings) {
+        sib.style.setProperty("--mx", `${(last.clientX - r.left).toFixed(0)}px`);
+        sib.style.setProperty("--my", `${(last.clientY - r.top).toFixed(0)}px`);
+      }
       for (const [card, r] of chain) {
         now.add(card);
         const x = last.clientX - r.left;
         const y = last.clientY - r.top;
         card.style.setProperty("--mx", `${x.toFixed(0)}px`);
         card.style.setProperty("--my", `${y.toFixed(0)}px`);
-        if (card.classList.contains("site-tile") && !reduce) {
-          card.style.setProperty("--rx", `${((0.5 - y / r.height) * 6).toFixed(2)}deg`);
-          card.style.setProperty("--ry", `${((x / r.width - 0.5) * 8).toFixed(2)}deg`);
+        if (!reduce) {
+          const px = Math.min(Math.max(x / r.width - 0.5, -0.5), 0.5);
+          const py = Math.min(Math.max(y / r.height - 0.5, -0.5), 0.5);
+          // Thẻ lưới nghiêng rõ; thẻ lớn dùng cùng biến nhưng CSS thu nhỏ góc nghiêng.
+          card.style.setProperty("--rx", `${(-py * 9).toFixed(2)}deg`);
+          card.style.setProperty("--ry", `${(px * 12).toFixed(2)}deg`);
+          if (card.classList.contains("site-tile")) {
+            card.style.setProperty("--px", px.toFixed(3));
+            card.style.setProperty("--py", py.toFixed(3));
+          }
         }
         if (card.classList.contains("site-glass")) card.style.setProperty("--gx", `${x.toFixed(0)}px`);
       }
@@ -63,6 +87,7 @@ export default function useSiteMotion() {
 
     const onDown = (e) => {
       if (reduce || e.button !== 0) return;
+      pressCard(e);
       const host = e.target instanceof Element ? e.target.closest(".site-cta, .site-ripple") : null;
       if (!host || host.disabled || host.closest(".facs-cms")) return;
       const r = host.getBoundingClientRect();
@@ -74,6 +99,75 @@ export default function useSiteMotion() {
       setTimeout(() => dot.remove(), 650);
     };
     document.addEventListener("pointerdown", onDown);
+
+    // Bấm vào thẻ lưới (hoặc vào liên kết/nút trong thẻ lớn): sóng sáng lan ra từ điểm bấm.
+    function pressCard(e) {
+      const t = e.target instanceof Element ? e.target : null;
+      if (!t || t.closest(".facs-cms, input, textarea, select, label")) return;
+      const card = t.closest(".site-tile") || (t.closest("a, button") && t.closest(".site-card"));
+      if (!card) return;
+      const r = card.getBoundingClientRect();
+      card.style.setProperty("--cx", `${(e.clientX - r.left).toFixed(0)}px`);
+      card.style.setProperty("--cy", `${(e.clientY - r.top).toFixed(0)}px`);
+      if (e.pointerType === "touch") {
+        card.style.setProperty("--mx", `${(e.clientX - r.left).toFixed(0)}px`);
+        card.style.setProperty("--my", `${(e.clientY - r.top).toFixed(0)}px`);
+      }
+      card.classList.remove("ih-press");
+      void card.offsetWidth; // chạy lại hiệu ứng khi bấm liên tiếp
+      card.classList.add("ih-press");
+      clearTimeout(card._ihPress);
+      card._ihPress = setTimeout(() => card.classList.remove("ih-press"), 800);
+    }
+
+    // Màn hình cảm ứng: thẻ lưới gần giữa màn hình nhất được bật sáng khi cuộn.
+    let fio = null;
+    let fmo = null;
+    let focused = null;
+    let sframe = 0;
+    const visible = new Set();
+    const onScroll = () => {
+      if (sframe) return;
+      sframe = requestAnimationFrame(() => {
+        sframe = 0;
+        const mid = window.innerHeight / 2;
+        let best = null;
+        let bestD = Infinity;
+        visible.forEach((el) => {
+          if (!el.isConnected) return visible.delete(el);
+          if (!el.classList.contains("is-in")) return;
+          const r = el.getBoundingClientRect();
+          const d = Math.abs(r.top + r.height / 2 - mid);
+          if (d < bestD) [best, bestD] = [el, d];
+        });
+        if (best === focused) return;
+        focused?.classList.remove("ih-focus");
+        focused = best;
+        if (best) {
+          const r = best.getBoundingClientRect();
+          best.style.setProperty("--mx", `${(r.width / 2).toFixed(0)}px`);
+          best.style.setProperty("--my", "0px");
+          best.classList.add("ih-focus");
+        }
+      });
+    };
+    if (window.matchMedia?.("(hover: none)").matches && "IntersectionObserver" in window) {
+      fio = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((en) => (en.isIntersecting ? visible.add(en.target) : visible.delete(en.target)));
+          onScroll();
+        },
+        { rootMargin: "-25% 0px -25% 0px" },
+      );
+      const track = (scope) => {
+        if (scope.matches?.(".site-tile") && !scope.closest(".facs-cms")) fio.observe(scope);
+        scope.querySelectorAll?.(".site-tile").forEach((el) => !el.closest(".facs-cms") && fio.observe(el));
+      };
+      track(document.body);
+      fmo = new MutationObserver((records) => records.forEach((rec) => rec.addedNodes.forEach((n) => n instanceof Element && track(n))));
+      fmo.observe(document.body, { childList: true, subtree: true });
+      window.addEventListener("scroll", onScroll, { passive: true });
+    }
 
     let io = null;
     let mo = null;
@@ -122,7 +216,12 @@ export default function useSiteMotion() {
       window.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerleave", onLeaveWindow);
       document.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("scroll", onScroll);
       cancelAnimationFrame(frame);
+      cancelAnimationFrame(sframe);
+      fio?.disconnect();
+      fmo?.disconnect();
+      focused?.classList.remove("ih-focus");
       io?.disconnect();
       mo?.disconnect();
       root.classList.remove("site-reveal");
