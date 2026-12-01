@@ -92,18 +92,26 @@ export default function SiteRail() {
     ro.observe(panel);
     return () => ro.disconnect();
   }, [w, h, pathname]);
+  const ampTarget = useRef(0);
   const setAmp = (v) => {
+    ampTarget.current = v;
     ampCtl.current?.stop();
     if (prefersReducedMotion()) amp.set(v);
-    else ampCtl.current = animate(amp, v, v ? { type: "spring", stiffness: 260, damping: 20, mass: 0.8 } : { duration: 0.45, ease: [0.22, 1, 0.36, 1] });
+    else ampCtl.current = animate(amp, v, v ? { type: "spring", stiffness: 220, damping: 26, mass: 0.9 } : { duration: 0.5, ease: [0.22, 1, 0.36, 1] });
   };
+  // pointerover nổ ra cho từng phần tử con (biểu tượng, nhãn) → chỉ xử lý khi thật sự sang MỤC khác,
+  // tránh khởi động lại lò xo liên tục khi rê nhanh.
+  const hoverRef = useRef(null);
   const onEnterItem = (target) => {
     const item = target instanceof Element ? target.closest(".site-rail__item") : null;
-    if (!item) return;
-    setHoverKey(item.dataset.key || null);
-    setAmp(1);
+    const key = item?.dataset.key;
+    if (!key || key === hoverRef.current) return;
+    hoverRef.current = key;
+    setHoverKey(key);
+    if (ampTarget.current !== 1) setAmp(1);
   };
   const onLeaveRail = () => {
+    hoverRef.current = null;
     setAmp(0);
     setHoverKey(null);
   };
@@ -154,6 +162,7 @@ export default function SiteRail() {
         </defs>
         <motion.path className="site-rail__fill" d={shape} />
         <motion.path className="site-rail__line" d={shape} />
+        <motion.path className="site-rail__halo" d={glow} style={{ opacity: amp }} />
         <motion.path className="site-rail__glow" d={glow} style={{ opacity: amp }} />
       </svg>
       <div className="site-rail__panel" ref={panelRef}>

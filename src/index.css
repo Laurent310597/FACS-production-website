@@ -4001,11 +4001,22 @@ html.theme-light .site-rail__panel,
 html.theme-light .site-rail:is(:hover, :focus-within) .site-rail__panel {
   border-color: transparent;
   background: transparent;
-  box-shadow: none;
-  /* Kính mờ: nội dung trang phía sau thanh bị làm mờ, không lộ chữ. */
+  box-shadow: 0 22px 44px -26px rgb(0 0 0 / 0.55);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* Kính mờ đặt ở lớp RIÊNG phía sau hình SVG: hình/khung chuyển động phía trên không bắt trình duyệt
+   làm mờ lại mỗi khung hình (nguyên nhân giật khi rê nhanh). */
+.site-rail::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  pointer-events: none;
   -webkit-backdrop-filter: blur(16px) saturate(1.6);
   backdrop-filter: blur(16px) saturate(1.6);
 }
+html.theme-light .site-rail__panel { box-shadow: 0 20px 40px -26px rgb(30 64 175 / 0.35); }
 .site-rail__panel::before { opacity: 0.6; }
 .site-rail__shape {
   position: absolute;
@@ -4015,7 +4026,6 @@ html.theme-light .site-rail:is(:hover, :focus-within) .site-rail__panel {
   height: 100%;
   overflow: visible;
   pointer-events: none;
-  filter: drop-shadow(0 18px 24px rgb(0 0 0 / 0.3));
 }
 .site-rail__fill {
   fill: url(#site-rail-fill);
@@ -4036,7 +4046,14 @@ html.theme-light .site-rail__neon-1 { stop-color: #0ea5e9; }
   stroke: url(#site-rail-neon);
   stroke-width: 1.6;
   stroke-linecap: round;
-  filter: drop-shadow(0 0 3px rgb(103 232 249 / 0.95)) drop-shadow(0 0 9px rgb(34 211 238 / 0.55));
+}
+/* Quầng neon: nét rộng mờ phía dưới thay cho bộ lọc đổ bóng (bộ lọc trên hình đang chuyển động rất nặng). */
+.site-rail__halo {
+  fill: none;
+  stroke: url(#site-rail-neon);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-opacity: 0.22;
 }
 .site-rail__item.is-active::before { display: none; }
 .site-rail__item .site-rail__icon {
@@ -4044,7 +4061,6 @@ html.theme-light .site-rail__neon-1 { stop-color: #0ea5e9; }
 }
 .site-rail__item.is-framed .site-rail__icon {
   color: #a5f3fc;
-  filter: drop-shadow(0 0 6px rgb(103 232 249 / 0.7));
 }
 /* Khung chọn kính lỏng: nền xanh trong, viền xanh mảnh, ánh sáng mép trên. Đi theo mục đang rê. */
 .site-rail__pill {
@@ -4067,14 +4083,10 @@ html.theme-light .site-rail__item:hover { background-color: transparent; }
 .site-rail__item.is-framed { color: #ecfeff; }
 html.theme-light .site-rail__item.is-framed { color: #0b3a8c; }
 html.theme-light .site-rail__item.is-framed .site-rail__icon { color: #1d4ed8; }
-html.theme-light .site-rail__shape { filter: drop-shadow(0 20px 24px rgb(30 64 175 / 0.22)); }
 html.theme-light .site-rail__fill-a { stop-color: #fff; stop-opacity: 0.55; }
 html.theme-light .site-rail__fill-b { stop-color: rgb(225 238 255); stop-opacity: 0.3; }
 html.theme-light .site-rail__line { stroke: rgb(14 165 233 / 0.28); }
-html.theme-light .site-rail__glow {
-  filter: drop-shadow(0 0 3px rgb(56 189 248 / 0.8)) drop-shadow(0 0 8px rgb(56 189 248 / 0.4));
-}
-html.theme-light .site-rail__item.is-framed .site-rail__icon { filter: none; }
+html.theme-light .site-rail__halo { stroke-opacity: 0.18; }
 
 /* Nền điện ảnh (nền tối): quầng sáng mềm sau từng khu vực để thẻ kính có ánh màu "bắt sáng". */
 html:not(.theme-light) main > section:not(:first-child) {

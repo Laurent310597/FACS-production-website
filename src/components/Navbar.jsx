@@ -96,7 +96,7 @@ export default function Navbar() {
     slideEdges(spotL, spotR, r.left - n.left, r.right - n.left, { instant });
     if (lastSpot.current !== el && !prefersReducedMotion()) {
       spotPour.jump(instant ? 0 : 0.3);
-      animate(spotPour, 1, { type: "spring", stiffness: 150, damping: 17, mass: 0.9 });
+      animate(spotPour, 1, { type: "spring", stiffness: 170, damping: 22, mass: 0.9 });
     }
     lastSpot.current = el;
     fade(1);
