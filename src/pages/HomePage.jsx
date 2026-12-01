@@ -8,6 +8,7 @@ import { motion } from "framer-motion";
 import { getServiceContent, services } from "../data/services";
 import { useLanguage } from "../components/LanguageContext";
 import { ShieldCheck, BarChart3, Building2, Handshake, BriefcaseBusiness, ArrowRight, UserRoundPlus } from "lucide-react";
+import AmpTitle from "../components/site/AmpTitle";
 
 const labelClass = "text-cyan-300 mb-5 text-base lg:text-lg font-bold tracking-[0.03em]";
 const containerClass = "container mx-auto px-6 lg:px-12";
@@ -215,9 +216,9 @@ export default function HomePage() {
                 return (
                   <motion.div key={service.slug} className="site-card site-tile group h-full rounded-[32px] border border-white/10 bg-white/[0.045] p-8 backdrop-blur-xl transition-all duration-500 hover:border-cyan-400/25 hover:shadow-[0_24px_70px_rgba(34,211,238,0.10)]">
                     <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-cyan-500/10 transition-all group-hover:bg-cyan-400/15"><Icon size={30} className="text-cyan-400" /></div>
-                    <h3 className="mt-8 text-2xl font-semibold">{serviceContent.title}</h3>
+                    <h3 className="mt-8 text-2xl font-semibold"><AmpTitle text={serviceContent.title} /></h3>
                     <p className="mt-5 leading-relaxed text-slate-400">{serviceContent.desc}</p>
-                    <Link to={`/services/${service.slug}`} className="mt-7 inline-flex items-center gap-2 font-semibold text-cyan-300 transition-all duration-300 group-hover:translate-x-1 group-hover:text-cyan-100">
+                    <Link to={`/services/${service.slug}`} className="site-more mt-7">
                       {isVi ? "Tìm hiểu thêm" : "Learn More"}<ArrowRight size={16} />
                     </Link>
                   </motion.div>

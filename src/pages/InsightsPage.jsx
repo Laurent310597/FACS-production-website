@@ -196,7 +196,7 @@ export default function InsightsPage() {
                         </div>
                         <h2 className="mt-4 text-balance text-2xl font-semibold leading-snug">{localized.title}</h2>
                         {localized.excerpt && <p className="mt-4 line-clamp-3 leading-relaxed text-slate-400">{localized.excerpt}</p>}
-                        <span className="mt-auto inline-flex items-center gap-2 pt-8 font-semibold text-cyan-400 transition-all duration-300 group-hover:gap-3 group-hover:text-cyan-200">
+                        <span className="site-more mt-auto pt-8">
                           {isVi ? "Đọc bài viết" : "Read Article"} <ArrowRight size={17} />
                         </span>
                       </div>

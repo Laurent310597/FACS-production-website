@@ -41,7 +41,7 @@ export default function IndustriesPage() {
         {/* GRID */}
         <section className="py-32 border-b border-white/10">
           <div className="container mx-auto px-6 lg:px-12">
-            <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-8">
+            <div className="grid auto-rows-fr md:grid-cols-2 xl:grid-cols-4 gap-8">
               {industries.map((industry) => {
                 const Icon = industry.icon;
 
@@ -51,7 +51,7 @@ export default function IndustriesPage() {
                     transition={{ duration: 0.3 }}
                     className="site-card site-tile group rounded-[32px] border border-white/10 bg-white/[0.045] backdrop-blur-xl p-8 hover:border-cyan-400/25 hover:bg-white/[0.055] hover:shadow-[0_26px_80px_rgba(8,145,178,0.12)] transition-all duration-500"
                   >
-                    <Link to={`/industries/${industry.slug}`} className="block h-full">
+                    <Link to={`/industries/${industry.slug}`} className="flex h-full flex-col">
                       <div className="w-16 h-16 rounded-2xl bg-cyan-500/10 flex items-center justify-center group-hover:bg-cyan-500/15 group-hover:scale-105 transition-all duration-500">
                         <Icon size={30} className="text-cyan-400" />
                       </div>
@@ -64,7 +64,7 @@ export default function IndustriesPage() {
                         {isVi ? industry.descVi : industry.desc}
                       </p>
 
-                      <div className="mt-7 text-cyan-300 font-semibold text-sm opacity-90 group-hover:translate-x-1 transition-all duration-300">
+                      <div className="site-more mt-auto pt-7">
                         {isVi ? "Xem chi tiết →" : "View industry insight →"}
                       </div>
                     </Link>

@@ -38,6 +38,20 @@ export default function SiteRail() {
   return (
     <aside className="site-rail" aria-label={isVi ? "Bảng điều khiển" : "Control panel"}>
       <div className="site-rail__panel">
+        {/* Sóng neon: hai dải sóng sáng chạy dọc thân thanh + viền neon chạy vòng quanh. */}
+        <span className="site-rail__wave" aria-hidden="true">
+          <svg viewBox="0 0 62 800" preserveAspectRatio="xMinYMin slice" focusable="false">
+            <defs>
+              <linearGradient id="site-rail-neon" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#67e8f9" />
+                <stop offset="0.5" stopColor="#3b82f6" />
+                <stop offset="1" stopColor="#67e8f9" />
+              </linearGradient>
+            </defs>
+            <path d="M31 -50 Q44 -25 31 0 T31 50 T31 100 T31 150 T31 200 T31 250 T31 300 T31 350 T31 400 T31 450 T31 500 T31 550 T31 600 T31 650 T31 700 T31 750 T31 800 T31 850 T31 900" />
+            <path d="M31 -25 Q39 0 31 25 T31 75 T31 125 T31 175 T31 225 T31 275 T31 325 T31 375 T31 425 T31 475 T31 525 T31 575 T31 625 T31 675 T31 725 T31 775 T31 825 T31 875 T31 925" />
+          </svg>
+        </span>
         <nav className="site-rail__nav">
           {railItems(isVi).map(([to, label]) => {
             const Icon = ICONS[to];

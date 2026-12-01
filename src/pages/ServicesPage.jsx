@@ -11,6 +11,7 @@ import { Link, useLocation } from "react-router-dom";
 import { useEffect } from "react";
 import { getServiceContent, services } from "../data/services";
 import { useLanguage } from "../components/LanguageContext";
+import AmpTitle from "../components/site/AmpTitle";
 
 export default function ServicesPage() {
   const location = useLocation();
@@ -190,14 +191,14 @@ export default function ServicesPage() {
                     </div>
 
                     <h3 className="mt-8 text-3xl font-semibold leading-snug">
-                      {serviceContent.title}
+                      <AmpTitle text={serviceContent.title} />
                     </h3>
 
                     <p className="mt-6 text-slate-400 leading-relaxed text-lg">
                       {serviceContent.desc}
                     </p>
 
-                    <Link to={`/services/${service.slug}`} className="inline-block mt-10 text-cyan-400 hover:text-cyan-300 hover:translate-x-1 transition-all duration-300">
+                    <Link to={`/services/${service.slug}`} className="site-more mt-10">
 
                       Learn More →
 

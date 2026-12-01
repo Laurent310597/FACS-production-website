@@ -2,7 +2,7 @@ import { useEffect } from "react";
 
 /**
  * Chuyển động chung cho website công khai (gắn một lần ở App):
- * - .site-card: ánh sáng theo con trỏ; .site-tile: nghiêng 3D theo con trỏ;
+ * - .site-card / .site-tile: ánh sáng, chấm sáng và viền kính chạy theo con trỏ (không nghiêng 3D để chữ, biểu tượng không rung);
  * - .site-card hiện dần khi cuộn tới (bỏ qua thẻ đã có hiệu ứng framer-motion riêng);
  * - gợn sóng khi bấm .site-cta / .site-ripple.
  * Không áp dụng cho CMS (.facs-cms) – CMS có bộ chuyển động riêng.
@@ -18,8 +18,6 @@ export default function useSiteMotion() {
     // Thẻ vừa rời chuột: trả vệt phản chiếu / độ nghiêng về vị trí ban đầu.
     const release = (el) => {
       el.style.removeProperty("--gx");
-      el.style.removeProperty("--rx");
-      el.style.removeProperty("--ry");
     };
 
     const apply = () => {
@@ -38,10 +36,6 @@ export default function useSiteMotion() {
         const y = last.clientY - r.top;
         card.style.setProperty("--mx", `${x.toFixed(0)}px`);
         card.style.setProperty("--my", `${y.toFixed(0)}px`);
-        if (card.classList.contains("site-tile") && !reduce) {
-          card.style.setProperty("--rx", `${((0.5 - y / r.height) * 6).toFixed(2)}deg`);
-          card.style.setProperty("--ry", `${((x / r.width - 0.5) * 8).toFixed(2)}deg`);
-        }
         if (card.classList.contains("site-glass")) card.style.setProperty("--gx", `${x.toFixed(0)}px`);
       }
       hovered.forEach((old) => {

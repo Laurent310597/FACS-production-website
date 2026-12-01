@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
@@ -6,12 +6,12 @@ import { ArrowRight, ChevronDown, Menu, Moon, Search, Sun, X } from "lucide-reac
 import { useLanguage } from "./LanguageContext";
 import { getServiceContent, services } from "../data/services";
 import { industries } from "../data/industries";
-import HeaderWave from "./admin/HeaderWave";
 import SiteSearch from "./site/SiteSearch";
 import { setSiteTheme, useSiteTheme } from "./site/siteTheme";
 import { siteNavItems, siteResourceItems } from "./site/siteLinks";
 
-const linkBase = "relative rounded-full px-1 py-2 transition-all duration-300 whitespace-nowrap after:absolute after:left-0 after:-bottom-1 after:h-[2px] after:w-0 after:bg-gradient-to-r after:from-cyan-200 after:to-blue-400 after:transition-all after:duration-300 hover:text-white hover:after:w-full";
+// Tab điều hướng trong thanh kính: đèn chiếu (.hdr-spot) trượt tới tab đang chọn hoặc đang rê chuột.
+const linkBase = "hdr-link";
 const dropdownClass = "site-scroll pointer-events-none absolute left-1/2 top-full z-50 mt-4 max-h-[calc(100vh-7rem)] w-[420px] -translate-x-1/2 translate-y-2 overflow-y-auto rounded-3xl border border-cyan-200/15 bg-[#0d1726]/96 p-3 opacity-0 invisible shadow-[0_26px_90px_rgba(0,0,0,0.48)] backdrop-blur-2xl transition-all duration-300 group-hover:visible group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:pointer-events-auto group-focus-within:translate-y-0 group-focus-within:opacity-100";
 
 function LogoWordmark({ compact = false }) {
@@ -71,6 +71,34 @@ export default function Navbar() {
 
   const isActive = (to) => location.pathname === to || (to !== "/" && location.pathname.startsWith(`${to}/`));
 
+  // Đèn chiếu: đặt vị trí bằng biến CSS (không re-render), trượt tới tab được rê / chọn, rời chuột thì về tab hiện tại.
+  const navRef = useRef(null);
+  const moveSpot = useCallback((el) => {
+    const nav = navRef.current;
+    if (!nav) return;
+    if (!el) {
+      nav.dataset.spot = "off";
+      return;
+    }
+    const n = nav.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    nav.style.setProperty("--spot-x", `${(r.left - n.left).toFixed(1)}px`);
+    nav.style.setProperty("--spot-w", `${r.width.toFixed(1)}px`);
+    nav.dataset.spot = "on";
+  }, []);
+  const resetSpot = useCallback(() => moveSpot(navRef.current?.querySelector('[data-active="true"]') || null), [moveSpot]);
+  useEffect(() => {
+    resetSpot();
+    document.fonts?.ready?.then(resetSpot);
+    window.addEventListener("resize", resetSpot);
+    return () => window.removeEventListener("resize", resetSpot);
+  }, [resetSpot, location.pathname, language]);
+  const spotProps = (to) => ({
+    "data-active": isActive(to) ? "true" : "false",
+    onMouseEnter: (e) => moveSpot(e.currentTarget),
+    onFocus: (e) => moveSpot(e.currentTarget),
+  });
+
   const renderDropdownItem = ({ to, title, desc, Icon }) => (
     <Link
       key={to}
@@ -92,22 +120,22 @@ export default function Navbar() {
       initial={{ y: -40, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.65, ease: "easeOut" }}
-      className="sticky top-0 z-50 bg-[#0d1726]/86 shadow-[0_18px_70px_rgba(0,0,0,0.30)] backdrop-blur-2xl"
+      className="site-header sticky top-0 z-50"
     >
-      <div className="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-r from-transparent via-cyan-400/10 to-transparent blur-xl" />
-      <HeaderWave colors={["#67E8F9", "#3B82F6"]} />
-      <div className="container mx-auto px-5 lg:px-12">
-        <div className="flex h-20 items-center justify-between gap-5">
+      <div className="container mx-auto px-3 sm:px-5 lg:px-8">
+        <div className="hdr-bar flex items-center justify-between gap-4">
           <Link to="/" className="group relative flex items-center rounded-2xl py-2 pr-3" onClick={() => setMobileOpen(false)}>
             <span className="absolute -inset-4 rounded-full bg-cyan-300/18 opacity-80 blur-2xl transition-all duration-500 group-hover:bg-cyan-300/28" />
             <LogoWordmark />
           </Link>
-          <nav className="hidden flex-1 items-center justify-center gap-2 text-[14px] font-bold tracking-[0.01em] text-slate-200 lg:flex xl:gap-5 xl:text-[15px]">
+          <div className="hidden min-w-0 flex-1 justify-center lg:flex">
+          <nav ref={navRef} className="hdr-nav" data-spot="off" onMouseLeave={resetSpot} onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && resetSpot()}>
+            <span className="hdr-spot" aria-hidden="true" />
             {navItems.map(([to, label, type]) => {
               if (type === "services") {
                 return (
                   <div key={to} className="group relative">
-                    <NavLink to={to} className={`${linkBase} flex items-center gap-1.5 ${isActive(to) ? "text-white after:w-full" : ""}`}>
+                    <NavLink to={to} className={linkBase} {...spotProps(to)}>
                       {label}<ChevronDown size={15} className="opacity-70" />
                     </NavLink>
                     <div className={dropdownClass}>
@@ -127,7 +155,7 @@ export default function Navbar() {
               if (type === "industries") {
                 return (
                   <div key={to} className="group relative">
-                    <NavLink to={to} className={`${linkBase} flex items-center gap-1.5 ${isActive(to) ? "text-white after:w-full" : ""}`}>
+                    <NavLink to={to} className={linkBase} {...spotProps(to)}>
                       {label}<ChevronDown size={15} className="opacity-70" />
                     </NavLink>
                     <div className={dropdownClass}>
@@ -147,7 +175,7 @@ export default function Navbar() {
               if (type === "resources") {
                 return (
                   <div key={to} className="group relative">
-                    <NavLink to={to} className={`${linkBase} flex items-center gap-1.5 ${isActive(to) ? "text-white after:w-full" : ""}`}>
+                    <NavLink to={to} className={linkBase} {...spotProps(to)}>
                       {label}<ChevronDown size={15} className="opacity-70" />
                     </NavLink>
                     <div className={`${dropdownClass} w-[360px]`}>
@@ -162,12 +190,13 @@ export default function Navbar() {
               }
 
               return (
-                <NavLink key={to} to={to} className={`${linkBase} ${isActive(to) ? "text-white after:w-full" : ""}`}>
+                <NavLink key={to} to={to} className={linkBase} {...spotProps(to)}>
                   {label}
                 </NavLink>
               );
             })}
           </nav>
+          </div>
 
           {/* Cụm điều khiển: tiện ích (tìm kiếm, giao diện, ngôn ngữ) cùng kích thước 44px → vạch ngăn → nút liên hệ chính ở cuối. */}
           <div className="hdr-tools hidden shrink-0 items-center gap-2 lg:flex">
