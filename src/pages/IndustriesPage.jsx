@@ -5,6 +5,7 @@ import SiteBackdrop from "../components/site/SiteBackdrop";
 import Footer from "../components/Footer";
 import { industries } from "../data/industries";
 import { useLanguage } from "../components/LanguageContext";
+import AmpTitle from "../components/site/AmpTitle";
 
 export default function IndustriesPage() {
   const { language } = useLanguage();
@@ -57,7 +58,7 @@ export default function IndustriesPage() {
                       </div>
 
                       <h3 className="mt-8 text-2xl font-semibold leading-snug">
-                        {isVi ? industry.titleVi : industry.title}
+                        <AmpTitle text={isVi ? industry.titleVi : industry.title} keepWords={isVi} />
                       </h3>
 
                       <p className="mt-5 text-slate-400 leading-relaxed">

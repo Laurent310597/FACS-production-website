@@ -7,6 +7,7 @@ import Footer from "../components/Footer";
 import PageTransition from "../components/PageTransition";
 import { industries } from "../data/industries";
 import { useLanguage } from "../components/LanguageContext";
+import AmpTitle from "../components/site/AmpTitle";
 
 export default function IndustryDetailPage() {
   const { slug } = useParams();
@@ -63,7 +64,7 @@ export default function IndustryDetailPage() {
                   <div className="w-2 h-2 rounded-full bg-cyan-400" /> {isVi ? "Chi tiết lĩnh vực" : "Industry Detail"}
                 </div>
 
-                <h1 className="mt-8 text-5xl lg:text-7xl font-bold leading-[1.05] tracking-[-3px]">{title}</h1>
+                <h1 className="mt-8 text-5xl lg:text-7xl font-bold leading-[1.05] tracking-[-3px]"><AmpTitle text={title} keepWords={isVi} /></h1>
                 <p className="mt-10 text-slate-400 text-xl leading-relaxed">{desc}</p>
               </motion.div>
 

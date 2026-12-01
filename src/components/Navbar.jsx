@@ -128,7 +128,7 @@ export default function Navbar() {
             <span className="absolute -inset-4 rounded-full bg-cyan-300/18 opacity-80 blur-2xl transition-all duration-500 group-hover:bg-cyan-300/28" />
             <LogoWordmark />
           </Link>
-          <div className="hidden min-w-0 flex-1 justify-center lg:flex">
+          <div className="hdr-navwrap hidden min-w-0 flex-1 justify-center lg:flex">
           <nav ref={navRef} className="hdr-nav" data-spot="off" onMouseLeave={resetSpot} onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && resetSpot()}>
             <span className="hdr-spot" aria-hidden="true" />
             {navItems.map(([to, label, type]) => {

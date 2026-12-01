@@ -17,6 +17,7 @@ import Footer from "../components/Footer";
 import PageTransition from "../components/PageTransition";
 import { useLanguage } from "../components/LanguageContext";
 import { getServiceContent, services } from "../data/services";
+import AmpTitle from "../components/site/AmpTitle";
 
 const sectionCardClass =
   "site-card site-tile group rounded-[32px] border border-white/10 bg-white/[0.045] p-8 backdrop-blur-xl transition-all duration-500 hover:-translate-y-1 hover:border-cyan-400/30 hover:bg-white/[0.055] hover:shadow-[0_24px_80px_rgba(8,145,178,0.12)]";
@@ -132,7 +133,7 @@ export default function ServiceDetailPage() {
                   <div className="h-2 w-2 rounded-full bg-cyan-400" /> {labels.serviceDetail}
                 </div>
 
-                <h1 className="mt-8 text-5xl font-bold leading-[1.05] tracking-[-3px] lg:text-7xl">{service.title}</h1>
+                <h1 className="mt-8 text-5xl font-bold leading-[1.05] tracking-[-3px] lg:text-7xl"><AmpTitle text={service.title} /></h1>
                 <p className="mt-10 text-xl leading-relaxed text-slate-400">{service.desc}</p>
               </motion.div>
 
