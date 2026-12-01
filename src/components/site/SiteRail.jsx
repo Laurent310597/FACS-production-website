@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useLayoutEffect, useRef } from "react";
+import { animate, motion } from "framer-motion";
 import { Briefcase, CalendarRange, Factory, Home, Info, Mail, Moon, Newspaper, Search, Sun, Users, Wrench } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { useLanguage } from "../LanguageContext";
@@ -21,18 +21,30 @@ function railItems(isVi) {
   ];
 }
 
-// Đường sóng hình sin dọc từ y0 tới y1 (toạ độ trong thanh), biên độ nhỏ, dùng cho vệt neon khi chuyển trang.
-function wavePath(y0, y1, x = 4, amp = 3.5, step = 12) {
-  const dir = y1 >= y0 ? 1 : -1;
-  const len = Math.abs(y1 - y0);
-  let d = `M ${x} ${y0}`;
-  let side = 1;
-  for (let t = step; t <= len + 0.01; t += step) {
-    const y = y0 + dir * t;
-    d += ` Q ${x + amp * side} ${y - (dir * step) / 2} ${x} ${y}`;
-    side = -side;
-  }
-  return d;
+// Viền neon của thanh: hình chữ nhật bo góc, mép phải phồng lên thành một “sóng” êm quanh nút đang chọn (tâm cy).
+const BUMP_H = 30; // nửa chiều cao vùng phồng
+const BUMP_D = 9; // độ phồng ra ngoài
+function outlinePath(w, h, cy, r = 24) {
+  const x0 = 0.5;
+  const y0 = 0.5;
+  const x1 = w - 0.5;
+  const y1 = h - 0.5;
+  const c = Math.min(Math.max(cy, r + BUMP_H), h - r - BUMP_H);
+  return [
+    `M ${x0 + r} ${y0}`,
+    `H ${x1 - r}`,
+    `A ${r} ${r} 0 0 1 ${x1} ${y0 + r}`,
+    `V ${c - BUMP_H}`,
+    `C ${x1} ${c - BUMP_H / 2} ${x1 + BUMP_D} ${c - BUMP_H / 2} ${x1 + BUMP_D} ${c}`,
+    `C ${x1 + BUMP_D} ${c + BUMP_H / 2} ${x1} ${c + BUMP_H / 2} ${x1} ${c + BUMP_H}`,
+    `V ${y1 - r}`,
+    `A ${r} ${r} 0 0 1 ${x1 - r} ${y1}`,
+    `H ${x0 + r}`,
+    `A ${r} ${r} 0 0 1 ${x0} ${y1 - r}`,
+    `V ${y0 + r}`,
+    `A ${r} ${r} 0 0 1 ${x0 + r} ${y0}`,
+    "Z",
+  ].join(" ");
 }
 
 const isActive = (pathname, to) => (to === "/" ? pathname === "/" : pathname === to || pathname.startsWith(`${to}/`));
@@ -46,33 +58,66 @@ export default function SiteRail() {
   const { language } = useLanguage();
   const theme = useSiteTheme();
   const isVi = language === "vi";
-  // Neon wave: khi đổi trang, một xung neon chạy theo đường sóng từ nút cũ sang nút mới.
+  // Neon wave: viền neon phồng quanh nút đang chọn; khi đổi trang, chỗ phồng trượt mềm (lò xo) sang nút mới.
+  const panelRef = useRef(null);
   const navRef = useRef(null);
-  const prevY = useRef(null);
-  const [wave, setWave] = useState(null);
+  const fillRef = useRef(null);
+  const glowRef = useRef(null);
+  const lineRef = useRef(null);
+  const geo = useRef({ cy: null, anim: null });
+  const draw = () => {
+    const panel = panelRef.current;
+    if (!panel || geo.current.cy == null) return;
+    const d = outlinePath(panel.offsetWidth, panel.offsetHeight, geo.current.cy);
+    for (const el of [fillRef.current, glowRef.current, lineRef.current]) el?.setAttribute("d", d);
+  };
   useLayoutEffect(() => {
+    const panel = panelRef.current;
     const el = navRef.current?.querySelector(".site-rail__item.is-active");
-    if (!el) return;
-    const y = el.offsetTop + el.offsetHeight / 2;
-    if (prevY.current != null && Math.abs(prevY.current - y) > 4) {
-      setWave({ id: Date.now(), d: wavePath(prevY.current, y) });
+    if (!panel) return;
+    if (!el) {
+      geo.current.cy = null;
+      for (const p of [fillRef.current, glowRef.current, lineRef.current]) p?.setAttribute("d", "");
+      return;
     }
-    prevY.current = y;
+    const target = el.getBoundingClientRect().top - panel.getBoundingClientRect().top + el.offsetHeight / 2;
+    const from = geo.current.cy;
+    geo.current.anim?.stop();
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (from == null || reduce) {
+      geo.current.cy = target;
+      draw();
+    } else {
+      geo.current.anim = animate(from, target, {
+        type: "spring",
+        stiffness: 260,
+        damping: 26,
+        onUpdate: (v) => {
+          geo.current.cy = v;
+          draw();
+        },
+      });
+    }
   }, [pathname]);
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!panel || typeof ResizeObserver === "undefined") return undefined;
+    const ro = new ResizeObserver(draw);
+    ro.observe(panel);
+    return () => {
+      ro.disconnect();
+      geo.current.anim?.stop();
+    };
+  }, [pathname.startsWith("/admin") || pathname.startsWith("/card/")]);
   // CMS và trang thẻ danh thiếp số (/card) không có thanh điều khiển.
   if (pathname.startsWith("/admin") || pathname.startsWith("/card/")) return null;
   const light = theme === "light";
 
   return (
     <aside className="site-rail" aria-label={isVi ? "Bảng điều khiển" : "Control panel"}>
-      <div className="site-rail__panel">
+      <svg className="site-rail__shape site-rail__shape--fill" aria-hidden="true"><path ref={fillRef} /></svg>
+      <div className="site-rail__panel" ref={panelRef}>
         <nav className="site-rail__nav" ref={navRef}>
-          {wave && (
-            <svg key={wave.id} className="site-rail__neon" aria-hidden="true" onAnimationEnd={(e) => e.target.tagName === "svg" && setWave(null)}>
-              <path d={wave.d} pathLength="1" className="site-rail__neon-glow" />
-              <path d={wave.d} pathLength="1" className="site-rail__neon-core" />
-            </svg>
-          )}
           {railItems(isVi).map(([to, label]) => {
             const Icon = ICONS[to];
             const active = isActive(pathname, to);
@@ -108,6 +153,10 @@ export default function SiteRail() {
           </span>
         </button>
       </div>
+      <svg className="site-rail__shape site-rail__shape--line" aria-hidden="true">
+        <path ref={glowRef} className="site-rail__neon-glow" />
+        <path ref={lineRef} className="site-rail__neon-core" />
+      </svg>
     </aside>
   );
 }
