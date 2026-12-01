@@ -41,7 +41,7 @@ export default function IndustriesPage() {
         {/* GRID */}
         <section className="py-32 border-b border-white/10">
           <div className="container mx-auto px-6 lg:px-12">
-            <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-8">
+            <div className="grid auto-rows-fr md:grid-cols-2 xl:grid-cols-4 gap-8">
               {industries.map((industry) => {
                 const Icon = industry.icon;
 

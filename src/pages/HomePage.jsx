@@ -208,7 +208,7 @@ export default function HomePage() {
               <div className={labelClass}>{isVi ? "Chúng tôi làm gì" : "What We Do"}</div>
               <h2 className="text-4xl font-bold leading-tight lg:text-5xl">{isVi ? "Giải pháp tư vấn tích hợp" : "Integrated Consulting Solutions"}</h2>
             </div>
-            <div className="mt-20 grid gap-8 md:grid-cols-2 xl:grid-cols-3">
+            <div className="mt-20 grid auto-rows-fr gap-8 md:grid-cols-2 xl:grid-cols-3">
               {services.map((service) => {
                 const Icon = service.icon;
                 const serviceContent = getServiceContent(service, isVi);
@@ -217,7 +217,7 @@ export default function HomePage() {
                     <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-cyan-500/10 transition-all group-hover:bg-cyan-400/15"><Icon size={30} className="text-cyan-400" /></div>
                     <h3 className="mt-8 text-2xl font-semibold">{serviceContent.title}</h3>
                     <p className="mt-5 leading-relaxed text-slate-400">{serviceContent.desc}</p>
-                    <Link to={`/services/${service.slug}`} className="mt-7 inline-flex items-center gap-2 font-semibold text-cyan-300 transition-all duration-300 group-hover:translate-x-1 group-hover:text-cyan-100">
+                    <Link to={`/services/${service.slug}`} className="mt-7 inline-flex items-center gap-2 font-normal text-cyan-300 transition-all duration-300 group-hover:translate-x-1 group-hover:text-cyan-100">
                       {isVi ? "Tìm hiểu thêm" : "Learn More"}<ArrowRight size={16} />
                     </Link>
                   </motion.div>
