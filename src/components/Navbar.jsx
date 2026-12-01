@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "framer-motion";
 import { ArrowRight, ChevronDown, Menu, Moon, Search, Sun, X } from "lucide-react";
 import { useLanguage } from "./LanguageContext";
 import { getServiceContent, services } from "../data/services";
@@ -9,8 +9,9 @@ import { industries } from "../data/industries";
 import SiteSearch from "./site/SiteSearch";
 import { setSiteTheme, useSiteTheme } from "./site/siteTheme";
 import { siteNavItems, siteResourceItems } from "./site/siteLinks";
+import { prefersReducedMotion, slideEdges } from "./site/liquidSlide";
 
-// Tab điều hướng trong thanh kính: đèn chiếu (.hdr-spot) trượt tới tab đang chọn hoặc đang rê chuột.
+// Tab điều hướng trong thanh kính: vệt sáng (.hdr-spot) trượt tới tab đang chọn hoặc đang rê chuột.
 const linkBase = "hdr-link";
 const dropdownClass = "site-scroll pointer-events-none absolute left-1/2 top-full z-50 mt-4 max-h-[calc(100vh-7rem)] w-[420px] -translate-x-1/2 translate-y-2 overflow-y-auto rounded-3xl border border-cyan-200/15 bg-[#0d1726]/96 p-3 opacity-0 invisible shadow-[0_26px_90px_rgba(0,0,0,0.48)] backdrop-blur-2xl transition-all duration-300 group-hover:visible group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:pointer-events-auto group-focus-within:translate-y-0 group-focus-within:opacity-100";
 
@@ -71,21 +72,26 @@ export default function Navbar() {
 
   const isActive = (to) => location.pathname === to || (to !== "/" && location.pathname.startsWith(`${to}/`));
 
-  // Đèn chiếu: đặt vị trí bằng biến CSS (không re-render), trượt tới tab được rê / chọn, rời chuột thì về tab hiện tại.
+  // Vệt sáng: hai mép trượt bằng lò xo (giãn khi chạy, co lại khi dừng), rời chuột thì về tab hiện tại.
   const navRef = useRef(null);
+  const spotL = useMotionValue(0);
+  const spotR = useMotionValue(0);
+  const spotW = useTransform([spotL, spotR], ([l, r]) => Math.max(0, r - l));
+  const spotOn = useMotionValue(0);
   const moveSpot = useCallback((el) => {
     const nav = navRef.current;
     if (!nav) return;
+    const fade = (v) => (prefersReducedMotion() ? spotOn.set(v) : animate(spotOn, v, { duration: 0.35, ease: [0.22, 1, 0.36, 1] }));
     if (!el) {
-      nav.dataset.spot = "off";
+      fade(0);
       return;
     }
     const n = nav.getBoundingClientRect();
     const r = el.getBoundingClientRect();
-    nav.style.setProperty("--spot-x", `${(r.left - n.left).toFixed(1)}px`);
-    nav.style.setProperty("--spot-w", `${r.width.toFixed(1)}px`);
-    nav.dataset.spot = "on";
-  }, []);
+    // Lần đầu hiện (đang tắt) → đặt ngay tại tab rồi mới hiện dần, không trượt từ mép trái.
+    slideEdges(spotL, spotR, r.left - n.left, r.right - n.left, { instant: spotOn.get() < 0.05 });
+    fade(1);
+  }, [spotL, spotR, spotOn]);
   const resetSpot = useCallback(() => moveSpot(navRef.current?.querySelector('[data-active="true"]') || null), [moveSpot]);
   useEffect(() => {
     resetSpot();
@@ -129,8 +135,8 @@ export default function Navbar() {
             <LogoWordmark />
           </Link>
           <div className="hdr-navwrap hidden min-w-0 flex-1 justify-center lg:flex">
-          <nav ref={navRef} className="hdr-nav" data-spot="off" onMouseLeave={resetSpot} onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && resetSpot()}>
-            <span className="hdr-spot" aria-hidden="true" />
+          <nav ref={navRef} className="hdr-nav" onMouseLeave={resetSpot} onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && resetSpot()}>
+            <motion.span className="hdr-spot" aria-hidden="true" style={{ x: spotL, width: spotW, opacity: spotOn }} />
             {navItems.map(([to, label, type]) => {
               if (type === "services") {
                 return (
