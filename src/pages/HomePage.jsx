@@ -93,7 +93,7 @@ export default function HomePage() {
   return (
     <>
       <Navbar />
-      <main className="overflow-hidden bg-[radial-gradient(circle_at_top_right,rgba(0,183,255,0.10),transparent_30%),linear-gradient(135deg,#0d1726_0%,#101b2f_48%,#132238_100%)] text-white">
+      <main className="overflow-clip bg-[radial-gradient(circle_at_top_right,rgba(0,183,255,0.10),transparent_30%),linear-gradient(135deg,#0d1726_0%,#101b2f_48%,#132238_100%)] text-white">
         <section className="relative overflow-hidden border-b border-white/10 py-28 lg:py-32">
           <SiteBackdrop />
           <div className="absolute left-0 top-0 h-[500px] w-[500px] rounded-full bg-cyan-500/10 blur-[120px]" />
@@ -128,6 +128,8 @@ export default function HomePage() {
               </motion.div>
 
               <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8, delay: 3.35 }} className="relative hidden lg:block">
+                {/* Khối kính 3D pastel phía sau khung thống kê (chỉ trang trí). */}
+                <div className="ih-orb" aria-hidden="true"><span /></div>
                 <div className="site-card rounded-[40px] border border-white/10 bg-white/[0.045] p-8 shadow-[0_24px_90px_rgba(0,0,0,0.28)] backdrop-blur-xl xl:p-10">
                   <div className="grid grid-cols-2 gap-6">
                     {visualStats.map(([Icon, value, label]) => (
@@ -155,9 +157,9 @@ export default function HomePage() {
 
         <section className="border-b border-white/10 py-28">
           <div className={containerClass}>
-            <div className="grid gap-8 lg:grid-cols-3">
+            <div className="ih-chapters grid gap-8 lg:grid-cols-3">
               {insightCards.map((card, i) => (
-                <motion.div key={card.title} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.25 }} transition={{ duration: 0.7, delay: i * 0.08 }} className="site-card site-tile h-full rounded-[32px] border border-white/10 bg-white/[0.045] p-8 backdrop-blur-xl transition-all duration-500 hover:-translate-y-1 hover:border-cyan-300/25">
+                <motion.div key={card.title} style={{ "--i": i }} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.25 }} transition={{ duration: 0.7, delay: i * 0.08 }} className="site-card site-tile h-full rounded-[32px] border border-white/10 bg-white/[0.045] p-8 backdrop-blur-xl transition-all duration-500 hover:-translate-y-1 hover:border-cyan-300/25">
                   <div className={labelClass}>{card.no}</div>
                   <h3 className="text-2xl font-bold">{card.title}</h3>
                   <p className="mt-5 leading-relaxed text-slate-400">{card.text}</p>

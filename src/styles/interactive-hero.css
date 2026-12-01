@@ -267,3 +267,142 @@ html.theme-light :is(.site-card, .site-tile):not(:has(.site-card)):is(:hover, .i
   .ih-deco { display: none !important; }
   .site-reveal .site-tile:not(.is-in) { opacity: 1 !important; translate: none !important; scale: none !important; transform: none !important; }
 }
+
+/* ═══════════════ Thử nghiệm từ godly.website (recent.design) ═══════════════ */
+
+/* 1. Tiêu đề khối sáng dần theo cuộn, như phụ đề phim (Podium, Shopify Editions).
+   Chỉ tiêu đề h2 thuần chữ của các khối nội dung; trình duyệt chưa hỗ trợ cuộn-hoạt-ảnh giữ nguyên màu chữ. */
+@property --ih-p {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+@supports (animation-timeline: view()) {
+  @keyframes ih-ink {
+    from { --ih-p: -15%; }
+    to { --ih-p: 100%; }
+  }
+  main section h2:not(:has(*)):not(.site-card *, .site-tile *, .svc-show *, .facs-cms *, footer *) {
+    background-image: linear-gradient(100deg, currentColor var(--ih-p), color-mix(in srgb, currentColor 22%, transparent) calc(var(--ih-p) + 15%));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: ih-ink linear both;
+    animation-timeline: view();
+    animation-range: entry 15% cover 45%;
+  }
+}
+
+/* 2. Ba thẻ “Bối cảnh – Vì sao FACS – Giá trị” thành ba chương xếp chồng khi cuộn (máy tính, từ 1024px). */
+@media (min-width: 1024px) {
+  .ih-chapters {
+    display: block;
+    max-width: 980px;
+    margin-inline: auto;
+    padding-bottom: 4vh;
+  }
+  .ih-chapters > .site-tile {
+    position: sticky;
+    top: calc(130px + var(--i, 0) * 30px);
+    z-index: calc(1 + var(--i, 0)) !important; /* chương sau luôn phủ lên chương trước, kể cả khi rê chuột */
+    min-height: 38vh;
+    margin-bottom: 16vh;
+    padding: 3.5rem 4rem !important;
+    display: grid !important;
+    grid-template-columns: 9rem 1fr;
+    grid-template-rows: auto 1fr;
+    column-gap: 2.5rem;
+    align-content: center;
+    background-color: #111c30 !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: 0 -24px 60px -30px rgb(0 0 0 / 0.7), 0 40px 90px -50px rgb(var(--ih-a) / 0.45) !important;
+    transform-origin: 50% 0%;
+  }
+  .ih-chapters > .site-tile:last-child { margin-bottom: 0; }
+  .ih-chapters > .site-tile > :nth-child(1 of :not(.ih-deco)) {
+    grid-row: 1 / span 2;
+    margin: 0;
+    font-size: 5.5rem;
+    line-height: 1;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    background: linear-gradient(160deg, rgb(var(--ih-a)), rgb(var(--ih-b)));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .ih-chapters > .site-tile h3 { font-size: 2.5rem; line-height: 1.15; }
+  .ih-chapters > .site-tile p { font-size: 1.25rem; max-width: 40rem; }
+  /* Thẻ chương: không nghiêng, không làm mờ thẻ bên cạnh (đã xếp chồng). */
+  .ih-chapters > .site-tile.is-in:hover { transform: none !important; translate: none; scale: none; }
+  .ih-chapters:has(> .site-tile.is-in:hover) > .site-tile.is-in:not(:hover) { filter: none; scale: none; }
+  html.theme-light .ih-chapters > .site-tile {
+    background-color: #f6f9ff !important;
+    box-shadow: 0 -20px 50px -30px rgb(30 64 175 / 0.25), var(--slab) !important;
+  }
+}
+
+/* 3. Khối kính 3D pastel sau khung thống kê đầu trang chủ (Topology, Increase). Chỉ xoay bằng transform → nhẹ máy. */
+.ih-orb {
+  position: absolute;
+  z-index: -1;
+  top: -135px;
+  right: -125px;
+  width: 240px;
+  height: 240px;
+  pointer-events: none;
+  translate: calc(var(--hx, 0) * -36px) calc(var(--hy, 0) * -28px);
+  transition: translate 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ih-orb::before,
+.ih-orb > span {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 46% 54% 60% 40% / 44% 42% 58% 56%;
+  background:
+    radial-gradient(circle at 30% 26%, rgb(255 255 255 / 0.85), transparent 22%),
+    radial-gradient(circle at 70% 78%, rgb(15 23 42 / 0.28), transparent 46%),
+    conic-gradient(from 210deg, #5eead4, #38bdf8, #818cf8, #c4b5fd, #67e8f9, #5eead4);
+  box-shadow: inset -24px -30px 60px rgb(30 64 175 / 0.35), inset 20px 24px 50px rgb(255 255 255 / 0.5), 0 60px 120px -40px rgb(56 189 248 / 0.55);
+  opacity: 0.7;
+  animation: ih-orb-spin 26s linear infinite;
+}
+.ih-orb > span { display: none; }
+html.theme-light .ih-orb::before { opacity: 0.95; }
+html.theme-light .ih-orb > span { opacity: 0.9; }
+@keyframes ih-orb-spin {
+  to { rotate: 360deg; }
+}
+
+/* 4. Chuyển trang kiểu màn che (Podium): lớp màu FACS kéo lên phủ màn hình rồi rút đi. */
+.ih-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  pointer-events: none;
+  transform: scaleY(0);
+  background:
+    radial-gradient(60% 50% at 80% 10%, rgb(34 211 238 / 0.35), transparent 70%),
+    linear-gradient(160deg, #0b1a3a 0%, #0d2547 55%, #0b3a5c 100%);
+}
+.ih-curtain::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #22d3ee, #3b82f6, transparent);
+  box-shadow: 0 0 24px 2px rgb(34 211 238 / 0.7);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ih-curtain { display: none; }
+  .ih-orb, .ih-orb > span { translate: none; }
+  .ih-orb::before, .ih-orb > span { animation: none; }
+  main section h2 { animation: none !important; background: none !important; -webkit-text-fill-color: currentColor !important; }
+}
+@media print {
+  .ih-curtain, .ih-orb { display: none !important; }
+  .ih-chapters > .site-tile { position: static !important; }
+}
