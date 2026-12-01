@@ -108,7 +108,7 @@ export default function useSiteMotion() {
         deco.className = "ih-deco";
         deco.setAttribute("aria-hidden", "true");
         deco.innerHTML = '<span class="ih-scene"></span><span class="ih-flare"></span>';
-        card.appendChild(deco);
+        card.prepend(deco); // đặt đầu tiên để không làm lệch các quy tắc “con cuối” (khoảng cách, nút sát đáy)
       });
     };
     decorate(document.body);

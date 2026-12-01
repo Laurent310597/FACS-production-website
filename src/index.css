@@ -890,7 +890,7 @@ main :has(> table) {
 /* Căn đều hai bên cho đoạn văn dài của website (giới thiệu, sứ mệnh, nội dung bài viết…).
    Trong thẻ hẹp giữ căn trái + ngắt dòng cân đối để không tạo khoảng trắng lớn giữa các chữ. */
 @media (min-width: 640px) {
-  main p:not(.facs-cms *):not(:where(.text-center, .text-center *, .text-right, .text-right *, .site-card *, .site-tile *, footer *)),
+  main p:not(.facs-cms *):not(:where(.text-left, .text-center, .text-center *, .text-right, .text-right *, .site-card *, .site-tile *, footer *)),
   .facs-article :is(p, li) {
     text-align: justify;
     text-justify: inter-word;
@@ -907,19 +907,20 @@ main :has(> table) {
     flex-direction: column;
   }
 }
-.site-tile:not(.flex):not(.grid):not(.inline-flex) > :only-child:is(a, div):not(.flex):not(.grid) {
+/* Bỏ qua lớp trang trí .ih-deco (Interactive Hero) khi xét “con duy nhất / con cuối”. */
+.site-tile:not(.flex):not(.grid):not(.inline-flex) > :is(a, div):not(.flex):not(.grid):not(.ih-deco):nth-child(1 of :not(.ih-deco)):nth-last-child(1 of :not(.ih-deco)) {
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
 }
-:is(.site-tile:not(.flex):not(.grid):not(.inline-flex), .site-tile > :only-child) > :last-child:not(:first-child):is(a, button, [class*="text-cyan"]) {
+:is(.site-tile:not(.flex):not(.grid):not(.inline-flex), .site-tile > :nth-child(1 of :not(.ih-deco)):nth-last-child(1 of :not(.ih-deco))) > :nth-last-child(1 of :not(.ih-deco)):not(:nth-child(1 of :not(.ih-deco))):is(a, button, [class*="text-cyan"]) {
   margin-top: auto !important;
   padding-top: 1.75rem;
   align-self: flex-start;
 }
 /* Tiếng Anh: cho phép ngắt âm tiết để đoạn căn đều không bị hở (tiếng Việt không cần). */
 @media (min-width: 640px) {
-  html:lang(en) main p:not(.facs-cms *):not(:where(.text-center, .text-center *, .text-right, .text-right *, .site-card *, .site-tile *, footer *)) {
+  html:lang(en) main p:not(.facs-cms *):not(:where(.text-left, .text-center, .text-center *, .text-right, .text-right *, .site-card *, .site-tile *, footer *)) {
     hyphens: auto;
   }
 }
