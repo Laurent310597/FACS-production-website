@@ -23,33 +23,52 @@ function railItems(isVi) {
 }
 
 // Hình thanh: chữ nhật bo góc; mép phải phồng lên (sóng neon) quanh khung chọn.
-// Sóng "ăn theo" khung: khung giãn dài khi trượt → sóng dài và cao hơn; khung dừng → sóng thu gọn lại.
+// Mép phải được dựng theo một "đường chuông" mượt x(y) = w + k·bell((y − c)/half): liên tục ở mọi vị trí,
+// nên ở mục đầu / cuối, sóng dồn vào góc bo và làm góc "phồng" theo một cách tự nhiên, không bị lệch hay gãy.
+// Sóng ăn theo khung: khung giãn khi trượt → sóng dài và cao hơn; dừng → thu gọn.
 const R = 24;
 const ITEM = 42;
+const STEP = 3;
 function bumpGeom(fh, amp) {
   const s = Math.max(0, fh - ITEM);
-  return { half: 30 + s / 2, k: (9 + Math.min(s, 90) * 0.07) * amp };
+  return { half: 34 + s / 2, k: (9 + Math.min(s, 90) * 0.07) * amp };
 }
-function bumpSeg(w, y, half, k) {
-  const c = Math.min(16, half * 0.45);
-  return `V${y - half} C${w} ${y - half + c} ${w + k} ${y - half * 0.42} ${w + k} ${y} C${w + k} ${y + half * 0.42} ${w} ${y + half - c} ${w} ${y + half}`;
-}
-function clampY(c, h, r, half) {
-  return Math.min(Math.max(c, r + half), h - r - half);
+const bell = (u) => (Math.abs(u) >= 1 ? 0 : Math.cos((Math.PI * u) / 2) ** 2);
+const f1 = (n) => Math.round(n * 10) / 10;
+// Các điểm của mép phải từ y0 → y1 (đã gồm độ phồng).
+function edgePoints(w, y0, y1, c, half, k) {
+  const pts = [];
+  const n = Math.max(1, Math.ceil((y1 - y0) / STEP));
+  for (let i = 0; i <= n; i++) {
+    const y = y0 + ((y1 - y0) * i) / n;
+    pts.push(`${f1(w + k * bell((y - c) / half))} ${f1(y)}`);
+  }
+  return pts;
 }
 function railPath(w, h, c, fh, amp) {
   const r = Math.min(R, w / 2, h / 2);
+  if (amp <= 0.001) {
+    return `M${r} 0 H${w - r} A${r} ${r} 0 0 1 ${w} ${r} V${h - r} A${r} ${r} 0 0 1 ${w - r} ${h} H${r} A${r} ${r} 0 0 1 0 ${h - r} V${r} A${r} ${r} 0 0 1 ${r} 0 Z`;
+  }
   const { half, k } = bumpGeom(fh, amp);
-  const right = amp > 0.001 ? `${bumpSeg(w, clampY(c, h, r, half), half, k)} V${h - r}` : `V${h - r}`;
-  return `M${r} 0 H${w - r} A${r} ${r} 0 0 1 ${w} ${r} ${right} A${r} ${r} 0 0 1 ${w - r} ${h} H${r} A${r} ${r} 0 0 1 0 ${h - r} V${r} A${r} ${r} 0 0 1 ${r} 0 Z`;
+  const ot = k * bell((r - c) / half); // góc trên phải dịch ra theo sóng
+  const ob = k * bell((h - r - c) / half); // góc dưới phải
+  const edge = edgePoints(w, r, h - r, c, half, k);
+  return `M${r} 0 H${f1(w + ot - r)} A${r} ${r} 0 0 1 ${f1(w + ot)} ${r} L${edge.join(" L")} A${r} ${r} 0 0 1 ${f1(w + ob - r)} ${h} H${r} A${r} ${r} 0 0 1 0 ${h - r} V${r} A${r} ${r} 0 0 1 ${r} 0 Z`;
 }
-// Đoạn viền sáng neon quanh chỗ phồng.
+// Đoạn viền sáng neon quanh chỗ phồng (ôm sang góc khi sóng ở mục đầu / cuối).
 function glowPath(w, h, c, fh, amp) {
   if (amp <= 0.001) return "";
   const r = Math.min(R, w / 2, h / 2);
   const { half, k } = bumpGeom(fh, amp);
-  const y = clampY(c, h, r, half);
-  return `M${w} ${Math.max(r, y - half - 26)} ${bumpSeg(w, y, half, k)} V${Math.min(h - r, y + half + 26)}`;
+  const y0 = Math.max(r, c - half - 22);
+  const y1 = Math.min(h - r, c + half + 22);
+  const edge = edgePoints(w, y0, y1, c, half, k);
+  const ot = k * bell((r - c) / half);
+  const ob = k * bell((h - r - c) / half);
+  const head = y0 <= r ? `M${f1(w + ot - r)} 0 A${r} ${r} 0 0 1 ${edge[0]} L` : "M";
+  const tail = y1 >= h - r ? ` A${r} ${r} 0 0 1 ${f1(w + ob - r)} ${h}` : "";
+  return `${head}${edge.join(" L")}${tail}`;
 }
 
 const isActive = (pathname, to) => (to === "/" ? pathname === "/" : pathname === to || pathname.startsWith(`${to}/`));
