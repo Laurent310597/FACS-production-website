@@ -26,18 +26,8 @@ export default function useSiteMotion() {
       el.style.removeProperty("--ry");
     };
 
-    const orbs = document.getElementsByClassName("ih-orb");
     const apply = () => {
       frame = 0;
-      // Khối kính 3D đầu trang: lệch nhẹ theo vị trí con trỏ trong cửa sổ.
-      if (orbs.length && last && !reduce) {
-        const hx = (last.clientX / window.innerWidth - 0.5).toFixed(3);
-        const hy = (last.clientY / window.innerHeight - 0.5).toFixed(3);
-        for (const orb of orbs) {
-          orb.style.setProperty("--hx", hx);
-          orb.style.setProperty("--hy", hy);
-        }
-      }
       const now = new Set();
       // Đọc hết vị trí trước rồi mới ghi (tránh bắt trình duyệt tính lại bố cục giữa các lần ghi).
       const chain = [];
