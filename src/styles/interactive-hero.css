@@ -1,4 +1,4 @@
-/* ═══════════════ INTERACTIVE × CINEMATIC HERO – thẻ nội dung ═══════════════
+/* ═══════════════ INTERACTIVE HERO × LIQUID GLASS – thẻ nội dung, thanh bên, thanh điều hướng ═══════════════
    Chỉ đổi diện mạo và chuyển động của thẻ, không đổi câu chữ hay bố cục. Áp dụng cho MỌI .site-card / .site-tile
    của website công khai (không áp dụng cho CMS).
    - Cinematic: mỗi thẻ là một “cảnh” ánh sáng (đèn chính, đèn phụ, tia sáng, hạt phim), tông màu đổi theo thứ tự thẻ
@@ -266,4 +266,273 @@ html.theme-light :is(.site-card, .site-tile):not(:has(.site-card)):is(:hover, .i
 @media print {
   .ih-deco { display: none !important; }
   .site-reveal .site-tile:not(.is-in) { opacity: 1 !important; translate: none !important; scale: none !important; transform: none !important; }
+}
+
+
+/* ═══════════════ LIQUID GLASS ═══════════════
+   Thẻ như một tấm kính lỏng: nền trong, thấy mờ phía sau, viền sáng như mép kính, vệt phản chiếu góc trên trái.
+   Làm mờ nền (backdrop-filter) chỉ dùng cho thẻ “lá” không chứa thẻ con; thẻ bọc lớn dùng kính giả (không làm mờ)
+   theo quy tắc hiệu năng của dự án (không làm mờ nền trên thẻ lớn nằm trên nền chuyển động). */
+:root {
+  --lg-bg: linear-gradient(135deg, rgb(255 255 255 / 0.11), rgb(255 255 255 / 0.035) 45%, rgb(255 255 255 / 0.06));
+  --lg-rim: rgb(255 255 255 / 0.2);
+  --lg-shadow: inset 0 1px 0 rgb(255 255 255 / 0.32), inset 0 -1px 0 rgb(255 255 255 / 0.06), inset 1px 0 0 rgb(255 255 255 / 0.1), inset -1px 0 0 rgb(255 255 255 / 0.04), 0 18px 50px -22px rgb(0 0 0 / 0.65);
+  --lg-shadow-hover: inset 0 1px 0 rgb(255 255 255 / 0.45), inset 0 -1px 0 rgb(255 255 255 / 0.08), inset 1px 0 0 rgb(255 255 255 / 0.14), 0 30px 70px -28px rgb(0 0 0 / 0.75), 0 0 0 1px rgb(103 232 249 / 0.25), 0 20px 60px -30px rgb(34 211 238 / 0.6);
+}
+html.theme-light {
+  --lg-bg: linear-gradient(135deg, rgb(255 255 255 / 0.62), rgb(255 255 255 / 0.32) 50%, rgb(240 248 255 / 0.45));
+  --lg-rim: rgb(255 255 255 / 0.9);
+  --lg-shadow: inset 0 1px 0 rgb(255 255 255 / 1), inset 0 -1px 0 rgb(37 99 235 / 0.06), inset 1px 0 0 rgb(255 255 255 / 0.7), 0 16px 44px -22px rgb(30 64 175 / 0.32), 0 2px 6px -2px rgb(30 64 175 / 0.08);
+  --lg-shadow-hover: inset 0 1px 0 rgb(255 255 255 / 1), inset 1px 0 0 rgb(255 255 255 / 0.8), 0 28px 60px -26px rgb(30 64 175 / 0.42), 0 0 0 1px rgb(56 189 248 / 0.35), 0 18px 50px -28px rgb(14 165 233 / 0.55);
+}
+html main :is(.site-card, .site-tile):not(.site-glass, .site-acrylic, .build-cta),
+html.theme-light main :is(.site-card, .site-tile):not(.site-glass, .site-acrylic, .build-cta),
+html.theme-light main :is(.site-card, .site-tile):not(.site-glass, .site-acrylic, .build-cta) :is(.site-card, .site-tile) {
+  background-color: transparent !important;
+  background-image: var(--lg-bg) !important;
+  border-color: var(--lg-rim) !important;
+  box-shadow: var(--lg-shadow) !important;
+}
+/* Kính lỏng thật (làm mờ + tăng bão hoà phía sau) cho thẻ lá. */
+main :is(.site-card, .site-tile):not(:has(.site-card)):not(.site-glass, .site-acrylic) {
+  -webkit-backdrop-filter: blur(14px) saturate(180%) !important;
+  backdrop-filter: blur(14px) saturate(180%) !important;
+}
+main :is(.site-card, .site-tile):has(.site-card) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html main :is(.site-card, .site-tile):not(:has(.site-card)):not(.site-glass, .site-acrylic, .build-cta):is(:hover, .ih-focus) {
+  box-shadow: var(--lg-shadow-hover) !important;
+}
+/* Lớp cảnh → lớp phản chiếu của kính: vệt sáng góc trên trái, quầng mép dưới, ánh màu rất nhẹ theo thứ tự thẻ. */
+.ih-scene {
+  background:
+    radial-gradient(120% 60% at 0% 0%, rgb(255 255 255 / 0.16), transparent 50%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.07), transparent 30%, transparent 75%, rgb(255 255 255 / 0.05)),
+    radial-gradient(80% 60% at 100% 100%, rgb(var(--ih-a) / 0.12), transparent 65%) !important;
+}
+html.theme-light .ih-scene {
+  background:
+    radial-gradient(120% 60% at 0% 0%, rgb(255 255 255 / 0.85), transparent 50%),
+    radial-gradient(80% 60% at 100% 100%, rgb(var(--ih-a) / 0.14), transparent 65%) !important;
+}
+.ih-scene::after,
+.ih-deco::after { display: none; }
+/* Mép kính khúc xạ: viền sáng mảnh chạy quanh thẻ, đậm ở góc trên trái và dưới phải. */
+.ih-deco::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.08) 30%, transparent 55%, rgb(var(--ih-a) / 0.35) 85%, rgb(255 255 255 / 0.4));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0.7;
+  transition: opacity 0.4s;
+}
+:is(.site-card, .site-tile):is(:hover, .ih-focus) > .ih-deco::before { opacity: 1; }
+
+/* ═══════════════ THANH BÊN TRÁI – SÓNG NEON ═══════════════ */
+@property --rail-ang {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+/* Vòng sáng neon chạy quanh mép thanh. */
+.site-rail__panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  background: conic-gradient(from var(--rail-ang), transparent 0deg, transparent 220deg, #22d3ee 280deg, #818cf8 320deg, transparent 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: rail-orbit 6s linear infinite;
+}
+@keyframes rail-orbit {
+  to { --rail-ang: 360deg; }
+}
+/* Quầng neon phía sau thanh, nhịp thở chậm. */
+.site-rail::before {
+  content: "";
+  position: absolute;
+  inset: 10% -6px;
+  z-index: -1;
+  border-radius: 30px;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgb(34 211 238 / 0.35), rgb(129 140 248 / 0.3), transparent);
+  filter: blur(14px);
+  opacity: 0.55;
+  animation: rail-breathe 4.5s ease-in-out infinite;
+}
+@keyframes rail-breathe {
+  50% { opacity: 0.95; }
+}
+.site-rail { isolation: isolate; }
+/* Đường sóng neon dọc mép phải, xung sáng chạy từ trên xuống. */
+.site-rail__wave {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 2px;
+  z-index: 0;
+  width: 12px;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+.site-rail__wave path {
+  fill: none;
+  stroke: url(#site-rail-neon);
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 90 150;
+  animation: rail-wave 3.2s linear infinite;
+}
+.site-rail__wave path:first-of-type {
+  stroke-width: 6;
+  opacity: 0.22;
+}
+.site-rail__wave path:last-of-type {
+  stroke-width: 1.6;
+}
+@keyframes rail-wave {
+  to { stroke-dashoffset: -240; }
+}
+.site-rail__item.is-active::before {
+  box-shadow: 0 0 10px rgb(103 232 249 / 0.95), 0 0 22px rgb(103 232 249 / 0.6);
+  animation: rail-pulse 2.4s ease-in-out infinite;
+}
+@keyframes rail-pulse {
+  50% { box-shadow: 0 0 14px rgb(103 232 249 / 1), 0 0 32px rgb(129 140 248 / 0.8); }
+}
+.site-rail__item:hover .site-rail__icon { filter: drop-shadow(0 0 6px rgb(103 232 249 / 0.8)); }
+html.theme-light .site-rail__wave path:first-of-type { opacity: 0.3; }
+html.theme-light .site-rail::before { opacity: 0.4; }
+
+/* ═══════════════ THANH ĐIỀU HƯỚNG – KÍNH LỎNG TRONG SUỐT + ĐÈN CHIẾU ═══════════════ */
+header.hdr-glass,
+html.theme-light header.hdr-glass {
+  background: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+header.hdr-glass > .absolute,
+header.hdr-glass > svg { display: none; }
+/* Thanh nổi trên nội dung: trang trượt lên dưới thanh (thanh cao 80px), không còn dải nền riêng. */
+header.hdr-glass { margin-bottom: -80px; }
+.hdr-glass .hdr-logo { flex-shrink: 0; }
+/* Các khối nổi trên thanh: logo, dãy tab, cụm nút – mỗi khối một mảnh kính lỏng. */
+.hdr-glass :is(.hdr-logo, .hdr-nav, .hdr-tools) {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--lg-rim);
+  border-radius: 999px;
+  background: var(--lg-bg);
+  box-shadow: var(--lg-shadow);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+}
+.hdr-glass .hdr-logo { padding: 6px 16px 6px 10px; }
+.hdr-glass .hdr-logo > span:first-child { display: none; } /* bỏ quầng mờ lớn sau logo */
+.hdr-glass .hdr-tools { padding: 5px; }
+.hdr-glass .hdr-nav {
+  flex: 0 1 auto;
+  gap: 2px;
+  margin-inline: auto;
+  padding: 5px;
+}
+/* Vệt phản chiếu trên mặt kính. */
+.hdr-glass :is(.hdr-logo, .hdr-nav, .hdr-tools)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(120% 90% at 20% -30%, rgb(255 255 255 / 0.22), transparent 55%);
+}
+.hdr-glass .hdr-nav a {
+  isolation: isolate;
+  padding: 8px 12px !important;
+  border-radius: 999px;
+}
+.hdr-glass .hdr-nav a::after { content: none !important; }
+html.theme-light .hdr-glass .hdr-nav { color: #22304f; }
+/* Đèn chiếu: mảnh kính sáng dưới tab, kèm luồng sáng hắt từ trên xuống và bóng đèn nhỏ ở mép trên. */
+.hdr-spot {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 999px;
+  background:
+    radial-gradient(120% 160% at 50% -50%, rgb(165 243 252 / 0.6), rgb(34 211 238 / 0.18) 45%, transparent 75%),
+    rgb(255 255 255 / 0.08);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), inset 0 0 0 1px rgb(103 232 249 / 0.35), 0 0 22px -4px rgb(34 211 238 / 0.7);
+}
+.hdr-spot::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -34px;
+  width: 150%;
+  height: 46px;
+  translate: -50% 0;
+  pointer-events: none;
+  background: radial-gradient(50% 100% at 50% 0%, rgb(165 243 252 / 0.55), rgb(34 211 238 / 0.15) 55%, transparent 80%);
+  clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%);
+}
+.hdr-spot::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -6px;
+  width: 36%;
+  height: 2px;
+  translate: -50% 0;
+  border-radius: 2px;
+  background: #a5f3fc;
+  box-shadow: 0 0 8px 1px rgb(103 232 249 / 0.95), 0 0 20px 4px rgb(34 211 238 / 0.5);
+}
+html.theme-light .hdr-spot {
+  background:
+    radial-gradient(120% 160% at 50% -50%, rgb(186 230 253 / 0.95), rgb(125 211 252 / 0.35) 45%, transparent 75%),
+    rgb(255 255 255 / 0.6);
+  box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgb(56 189 248 / 0.45), 0 6px 20px -6px rgb(14 165 233 / 0.55);
+}
+html.theme-light .hdr-spot::before {
+  background: radial-gradient(50% 100% at 50% 0%, rgb(56 189 248 / 0.45), rgb(56 189 248 / 0.12) 55%, transparent 80%);
+}
+html.theme-light .hdr-spot::after { background: #0ea5e9; box-shadow: 0 0 8px 1px rgb(14 165 233 / 0.8), 0 0 18px 3px rgb(56 189 248 / 0.45); }
+.hdr-glass .hdr-nav a:has(.hdr-spot) { color: #fff; }
+html.theme-light .hdr-glass .hdr-nav a:has(.hdr-spot) { color: #0b3a8a; }
+/* Điện thoại/máy tính bảng: thanh gọn, chỉ logo và cụm nút là kính. */
+@media (max-width: 1023px) {
+  .hdr-glass .hdr-logo { padding: 4px 12px 4px 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-rail__panel::after,
+  .site-rail::before,
+  .site-rail__wave path,
+  .site-rail__item.is-active::before { animation: none; }
+}
+/* Màn hình hẹp hơn 1536px: thu gọn khoảng đệm để thanh kính vừa một hàng. */
+@media (max-width: 1535px) {
+  .hdr-glass .hdr-nav a { padding: 7px 8px !important; }
+  .hdr-glass .hdr-nav { padding: 4px; }
+  .hdr-glass .hdr-logo { padding: 4px 12px 4px 8px; }
+  .hdr-glass .hdr-tools { padding: 3px; gap: 4px; }
+}
+@media (max-width: 1279px) {
+  .hdr-glass .hdr-nav { font-size: 13px; }
+  .hdr-glass .hdr-nav a { padding: 6px 6px !important; }
 }

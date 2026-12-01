@@ -37,6 +37,8 @@ export default function Navbar() {
   const themeLabel = theme === "light" ? (isVi ? "Chuyển sang chế độ tối" : "Switch to dark mode") : (isVi ? "Chuyển sang chế độ sáng" : "Switch to light mode");
   const toggleTheme = () => setSiteTheme(theme === "light" ? "dark" : "light");
   const [openSection, setOpenSection] = useState(null);
+  // Đèn chiếu trên thanh điều hướng: theo tab đang rê chuột, nếu không thì nằm ở tab của trang hiện tại.
+  const [spotTo, setSpotTo] = useState(null);
 
   // Ctrl/⌘ + K mở ô Tìm nhanh.
   useEffect(() => {
@@ -70,6 +72,9 @@ export default function Navbar() {
 
 
   const isActive = (to) => location.pathname === to || (to !== "/" && location.pathname.startsWith(`${to}/`));
+  const spotTarget = spotTo ?? navItems.find(([to]) => isActive(to))?.[0] ?? null;
+  const spot = (to) =>
+    spotTarget === to ? <motion.span layoutId="hdr-spot" className="hdr-spot" aria-hidden="true" transition={{ type: "spring", stiffness: 380, damping: 32 }} /> : null;
 
   const renderDropdownItem = ({ to, title, desc, Icon }) => (
     <Link
@@ -92,23 +97,23 @@ export default function Navbar() {
       initial={{ y: -40, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.65, ease: "easeOut" }}
-      className="sticky top-0 z-50 bg-[#0d1726]/86 shadow-[0_18px_70px_rgba(0,0,0,0.30)] backdrop-blur-2xl"
+      className="hdr-glass sticky top-0 z-50"
     >
       <div className="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-r from-transparent via-cyan-400/10 to-transparent blur-xl" />
       <HeaderWave colors={["#67E8F9", "#3B82F6"]} />
       <div className="container mx-auto px-5 lg:px-12">
         <div className="flex h-20 items-center justify-between gap-5">
-          <Link to="/" className="group relative flex items-center rounded-2xl py-2 pr-3" onClick={() => setMobileOpen(false)}>
+          <Link to="/" className="hdr-logo group relative flex items-center rounded-2xl py-2 pr-3" onClick={() => setMobileOpen(false)}>
             <span className="absolute -inset-4 rounded-full bg-cyan-300/18 opacity-80 blur-2xl transition-all duration-500 group-hover:bg-cyan-300/28" />
             <LogoWordmark />
           </Link>
-          <nav className="hidden flex-1 items-center justify-center gap-2 text-[14px] font-bold tracking-[0.01em] text-slate-200 lg:flex xl:gap-5 xl:text-[15px]">
+          <nav className="hdr-nav hidden flex-1 items-center justify-center gap-2 text-[14px] font-bold tracking-[0.01em] text-slate-200 lg:flex xl:gap-5 xl:text-[15px]" onMouseLeave={() => setSpotTo(null)} onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setSpotTo(null)}>
             {navItems.map(([to, label, type]) => {
               if (type === "services") {
                 return (
-                  <div key={to} className="group relative">
+                  <div key={to} className="group relative" onMouseEnter={() => setSpotTo(to)} onFocus={() => setSpotTo(to)}>
                     <NavLink to={to} className={`${linkBase} flex items-center gap-1.5 ${isActive(to) ? "text-white after:w-full" : ""}`}>
-                      {label}<ChevronDown size={15} className="opacity-70" />
+                      {spot(to)}{label}<ChevronDown size={15} className="opacity-70" />
                     </NavLink>
                     <div className={dropdownClass}>
                       <div className="absolute -top-4 left-0 right-0 h-4" />
@@ -126,9 +131,9 @@ export default function Navbar() {
 
               if (type === "industries") {
                 return (
-                  <div key={to} className="group relative">
+                  <div key={to} className="group relative" onMouseEnter={() => setSpotTo(to)} onFocus={() => setSpotTo(to)}>
                     <NavLink to={to} className={`${linkBase} flex items-center gap-1.5 ${isActive(to) ? "text-white after:w-full" : ""}`}>
-                      {label}<ChevronDown size={15} className="opacity-70" />
+                      {spot(to)}{label}<ChevronDown size={15} className="opacity-70" />
                     </NavLink>
                     <div className={dropdownClass}>
                       <div className="absolute -top-4 left-0 right-0 h-4" />
@@ -146,9 +151,9 @@ export default function Navbar() {
 
               if (type === "resources") {
                 return (
-                  <div key={to} className="group relative">
+                  <div key={to} className="group relative" onMouseEnter={() => setSpotTo(to)} onFocus={() => setSpotTo(to)}>
                     <NavLink to={to} className={`${linkBase} flex items-center gap-1.5 ${isActive(to) ? "text-white after:w-full" : ""}`}>
-                      {label}<ChevronDown size={15} className="opacity-70" />
+                      {spot(to)}{label}<ChevronDown size={15} className="opacity-70" />
                     </NavLink>
                     <div className={`${dropdownClass} w-[360px]`}>
                       <div className="absolute -top-4 left-0 right-0 h-4" />
@@ -162,8 +167,8 @@ export default function Navbar() {
               }
 
               return (
-                <NavLink key={to} to={to} className={`${linkBase} ${isActive(to) ? "text-white after:w-full" : ""}`}>
-                  {label}
+                <NavLink key={to} to={to} className={`${linkBase} ${isActive(to) ? "text-white after:w-full" : ""}`} onMouseEnter={() => setSpotTo(to)} onFocus={() => setSpotTo(to)}>
+                  {spot(to)}{label}
                 </NavLink>
               );
             })}
