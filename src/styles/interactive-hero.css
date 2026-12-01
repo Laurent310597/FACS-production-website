@@ -274,16 +274,17 @@ html.theme-light :is(.site-card, .site-tile):not(:has(.site-card)):is(:hover, .i
    Làm mờ nền (backdrop-filter) chỉ dùng cho thẻ “lá” không chứa thẻ con; thẻ bọc lớn dùng kính giả (không làm mờ)
    theo quy tắc hiệu năng của dự án (không làm mờ nền trên thẻ lớn nằm trên nền chuyển động). */
 :root {
-  --lg-bg: linear-gradient(135deg, rgb(255 255 255 / 0.11), rgb(255 255 255 / 0.035) 45%, rgb(255 255 255 / 0.06));
-  --lg-rim: rgb(255 255 255 / 0.2);
-  --lg-shadow: inset 0 1px 0 rgb(255 255 255 / 0.32), inset 0 -1px 0 rgb(255 255 255 / 0.06), inset 1px 0 0 rgb(255 255 255 / 0.1), inset -1px 0 0 rgb(255 255 255 / 0.04), 0 18px 50px -22px rgb(0 0 0 / 0.65);
-  --lg-shadow-hover: inset 0 1px 0 rgb(255 255 255 / 0.45), inset 0 -1px 0 rgb(255 255 255 / 0.08), inset 1px 0 0 rgb(255 255 255 / 0.14), 0 30px 70px -28px rgb(0 0 0 / 0.75), 0 0 0 1px rgb(103 232 249 / 0.25), 0 20px 60px -30px rgb(34 211 238 / 0.6);
+  /* Kính mờ trong như mẫu “Blur, light edges, depth”: lớp trắng trong suốt, mép sáng mảnh, bóng đổ mềm tạo chiều sâu. */
+  --lg-bg: linear-gradient(160deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.045) 60%, rgb(255 255 255 / 0.06));
+  --lg-rim: rgb(255 255 255 / 0.18);
+  --lg-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 -1px 0 rgb(255 255 255 / 0.05), 0 24px 48px -24px rgb(0 0 0 / 0.6), 0 4px 12px -6px rgb(0 0 0 / 0.3);
+  --lg-shadow-hover: inset 0 1px 0 rgb(255 255 255 / 0.4), inset 0 -1px 0 rgb(255 255 255 / 0.07), 0 34px 64px -28px rgb(0 0 0 / 0.7), 0 8px 18px -8px rgb(0 0 0 / 0.35), 0 0 0 1px rgb(255 255 255 / 0.12);
 }
 html.theme-light {
-  --lg-bg: linear-gradient(135deg, rgb(255 255 255 / 0.62), rgb(255 255 255 / 0.32) 50%, rgb(240 248 255 / 0.45));
-  --lg-rim: rgb(255 255 255 / 0.9);
-  --lg-shadow: inset 0 1px 0 rgb(255 255 255 / 1), inset 0 -1px 0 rgb(37 99 235 / 0.06), inset 1px 0 0 rgb(255 255 255 / 0.7), 0 16px 44px -22px rgb(30 64 175 / 0.32), 0 2px 6px -2px rgb(30 64 175 / 0.08);
-  --lg-shadow-hover: inset 0 1px 0 rgb(255 255 255 / 1), inset 1px 0 0 rgb(255 255 255 / 0.8), 0 28px 60px -26px rgb(30 64 175 / 0.42), 0 0 0 1px rgb(56 189 248 / 0.35), 0 18px 50px -28px rgb(14 165 233 / 0.55);
+  --lg-bg: linear-gradient(160deg, rgb(255 255 255 / 0.72), rgb(255 255 255 / 0.48) 60%, rgb(255 255 255 / 0.58));
+  --lg-rim: rgb(255 255 255 / 0.95);
+  --lg-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgb(15 23 42 / 0.04), 0 22px 44px -26px rgb(15 35 80 / 0.3), 0 3px 10px -4px rgb(15 35 80 / 0.08), 0 0 0 1px rgb(15 35 80 / 0.04);
+  --lg-shadow-hover: inset 0 1px 0 #fff, 0 32px 60px -28px rgb(15 35 80 / 0.38), 0 6px 16px -6px rgb(15 35 80 / 0.12), 0 0 0 1px rgb(15 35 80 / 0.06);
 }
 html main :is(.site-card, .site-tile):not(.site-glass, .site-acrylic, .build-cta),
 html.theme-light main :is(.site-card, .site-tile):not(.site-glass, .site-acrylic, .build-cta),
@@ -295,8 +296,8 @@ html.theme-light main :is(.site-card, .site-tile):not(.site-glass, .site-acrylic
 }
 /* Kính lỏng thật (làm mờ + tăng bão hoà phía sau) cho thẻ lá. */
 main :is(.site-card, .site-tile):not(:has(.site-card)):not(.site-glass, .site-acrylic) {
-  -webkit-backdrop-filter: blur(14px) saturate(180%) !important;
-  backdrop-filter: blur(14px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
+  backdrop-filter: blur(20px) saturate(160%) !important;
 }
 main :is(.site-card, .site-tile):has(.site-card) {
   -webkit-backdrop-filter: none !important;
@@ -305,33 +306,33 @@ main :is(.site-card, .site-tile):has(.site-card) {
 html main :is(.site-card, .site-tile):not(:has(.site-card)):not(.site-glass, .site-acrylic, .build-cta):is(:hover, .ih-focus) {
   box-shadow: var(--lg-shadow-hover) !important;
 }
-/* Lớp cảnh → lớp phản chiếu của kính: vệt sáng góc trên trái, quầng mép dưới, ánh màu rất nhẹ theo thứ tự thẻ. */
+/* Lớp cảnh → mặt kính: chỉ một vệt sáng trắng mềm ở góc trên trái, không pha màu. */
 .ih-scene {
   background:
-    radial-gradient(120% 60% at 0% 0%, rgb(255 255 255 / 0.16), transparent 50%),
-    linear-gradient(180deg, rgb(255 255 255 / 0.07), transparent 30%, transparent 75%, rgb(255 255 255 / 0.05)),
-    radial-gradient(80% 60% at 100% 100%, rgb(var(--ih-a) / 0.12), transparent 65%) !important;
+    radial-gradient(110% 70% at 0% 0%, rgb(255 255 255 / 0.1), transparent 55%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.05), transparent 35%) !important;
 }
 html.theme-light .ih-scene {
-  background:
-    radial-gradient(120% 60% at 0% 0%, rgb(255 255 255 / 0.85), transparent 50%),
-    radial-gradient(80% 60% at 100% 100%, rgb(var(--ih-a) / 0.14), transparent 65%) !important;
+  background: radial-gradient(110% 70% at 0% 0%, rgb(255 255 255 / 0.75), transparent 55%) !important;
 }
 .ih-scene::after,
 .ih-deco::after { display: none; }
-/* Mép kính khúc xạ: viền sáng mảnh chạy quanh thẻ, đậm ở góc trên trái và dưới phải. */
+/* Mép kính: viền trắng mảnh, sáng nhất ở cạnh trên trái, nhạt dần về phía dưới phải. */
 .ih-deco::before {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(135deg, rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.08) 30%, transparent 55%, rgb(var(--ih-a) / 0.35) 85%, rgb(255 255 255 / 0.4));
+  background: linear-gradient(140deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.14) 35%, rgb(255 255 255 / 0.04) 65%, rgb(255 255 255 / 0.22));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  opacity: 0.7;
+  opacity: 0.8;
   transition: opacity 0.4s;
+}
+html.theme-light .ih-deco::before {
+  background: linear-gradient(140deg, #fff, rgb(255 255 255 / 0.7) 40%, rgb(255 255 255 / 0.3) 70%, rgb(255 255 255 / 0.9));
 }
 :is(.site-card, .site-tile):is(:hover, .ih-focus) > .ih-deco::before { opacity: 1; }
 
@@ -460,59 +461,55 @@ html.theme-light .hdr-glass :is(.hdr-logo, .hdr-nav, .hdr-tools) {
 }
 .hdr-glass .hdr-nav a::after { content: none !important; }
 html.theme-light .hdr-glass .hdr-nav { color: #22304f; }
-/* Đèn chiếu: mảnh kính sáng dưới tab, kèm luồng sáng hắt từ trên xuống và bóng đèn nhỏ ở mép trên. */
+/* Đèn chiếu: một bóng đèn mảnh nằm trên mép thanh kính, hắt xuống một luồng sáng mỏng, mờ dần và toả nhẹ ra hai bên tab. */
 .hdr-spot {
   position: absolute;
   inset: 0;
   z-index: -1;
   border-radius: 999px;
   background:
-    radial-gradient(120% 160% at 50% -50%, rgb(165 243 252 / 0.6), rgb(34 211 238 / 0.18) 45%, transparent 75%),
-    rgb(255 255 255 / 0.08);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), inset 0 0 0 1px rgb(103 232 249 / 0.35), 0 0 22px -4px rgb(34 211 238 / 0.7);
+    radial-gradient(90% 120% at 50% -20%, rgb(165 243 252 / 0.22), transparent 70%),
+    rgb(255 255 255 / 0.05);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 0 0 1px rgb(165 243 252 / 0.16);
 }
-/* Luồng sáng: hình nón hắt từ bóng đèn phía trên xuống, phủ lên nút và toả rộng ra hai bên. */
+/* Luồng sáng hình nón: hẹp ở bóng đèn, toả ra hai bên, rất trong và tắt dần trước đáy nút. */
 .hdr-spot::before {
   content: "";
   position: absolute;
   left: 50%;
-  top: -16px;
-  width: calc(100% + 56px);
-  height: calc(100% + 26px);
+  top: -5px;
+  width: calc(100% + 20px);
+  height: calc(100% + 8px);
   translate: -50% 0;
   pointer-events: none;
-  clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
-  background:
-    radial-gradient(70% 55% at 50% 100%, rgb(103 232 249 / 0.35), transparent 70%),
-    linear-gradient(180deg, rgb(207 250 254 / 0.85), rgb(103 232 249 / 0.38) 40%, rgb(34 211 238 / 0.1) 85%, transparent);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent);
+  clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%);
+  background: linear-gradient(180deg, rgb(207 250 254 / 0.42), rgb(103 232 249 / 0.14) 45%, transparent 90%);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
 }
-/* Bóng đèn nhỏ phía trên. */
+/* Bóng đèn: vạch sáng mảnh ngay trên mép thanh. */
 .hdr-spot::after {
   content: "";
   position: absolute;
   left: 50%;
-  top: -18px;
-  width: 16px;
-  height: 5px;
+  top: -5px;
+  width: 22px;
+  height: 2px;
   translate: -50% 0;
   border-radius: 999px;
   background: #ecfeff;
-  box-shadow: 0 0 6px 2px rgb(165 243 252 / 0.95), 0 0 18px 6px rgb(34 211 238 / 0.55), 0 0 40px 10px rgb(34 211 238 / 0.25);
+  box-shadow: 0 0 4px 1px rgb(165 243 252 / 0.8), 0 0 12px 2px rgb(34 211 238 / 0.35);
 }
 html.theme-light .hdr-spot {
   background:
-    radial-gradient(120% 160% at 50% -50%, rgb(186 230 253 / 0.95), rgb(125 211 252 / 0.35) 45%, transparent 75%),
-    rgb(255 255 255 / 0.6);
-  box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgb(56 189 248 / 0.45), 0 6px 20px -6px rgb(14 165 233 / 0.55);
+    radial-gradient(90% 120% at 50% -20%, rgb(186 230 253 / 0.55), transparent 70%),
+    rgb(255 255 255 / 0.55);
+  box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgb(56 189 248 / 0.22), 0 4px 12px -6px rgb(14 165 233 / 0.35);
 }
 html.theme-light .hdr-spot::before {
-  background:
-    radial-gradient(70% 55% at 50% 100%, rgb(56 189 248 / 0.35), transparent 70%),
-    linear-gradient(180deg, rgb(14 165 233 / 0.55), rgb(56 189 248 / 0.28) 40%, rgb(56 189 248 / 0.08) 85%, transparent);
+  background: linear-gradient(180deg, rgb(56 189 248 / 0.32), rgb(125 211 252 / 0.12) 45%, transparent 90%);
 }
-html.theme-light .hdr-spot::after { background: #e0f7ff; box-shadow: 0 0 6px 2px rgb(14 165 233 / 0.9), 0 0 18px 6px rgb(56 189 248 / 0.5); }
+html.theme-light .hdr-spot::after { background: #0ea5e9; box-shadow: 0 0 4px 1px rgb(56 189 248 / 0.7), 0 0 10px 2px rgb(56 189 248 / 0.3); }
 .hdr-glass .hdr-nav a:has(.hdr-spot) { color: #fff; }
 html.theme-light .hdr-glass .hdr-nav a:has(.hdr-spot) { color: #0b3a8a; }
 /* Điện thoại/máy tính bảng: thanh gọn, chỉ logo và cụm nút là kính. */
@@ -530,4 +527,53 @@ html.theme-light .hdr-glass .hdr-nav a:has(.hdr-spot) { color: #0b3a8a; }
 @media (max-width: 1279px) {
   .hdr-glass .hdr-nav { font-size: 13px; }
   .hdr-glass .hdr-nav a { padding: 6px 6px !important; }
+}
+
+/* ═══════════════ CHÂN THANH TRÁI – GỌN MỘT NỬA ═══════════════ */
+.site-rail__panel { padding-bottom: 4px; }
+.site-rail__sep { margin: 3px 8px; }
+.site-rail__sep ~ .site-rail__item { height: 22px; }
+.site-rail__sep ~ .site-rail__item .site-rail__icon svg { width: 16px; height: 16px; }
+.site-rail__sep ~ .site-rail__item .site-rail__label { font-size: 12px; }
+.site-rail__switch { gap: 6px; font-size: 11px; }
+.site-rail__track { width: 28px; height: 16px; }
+.site-rail__knob { top: 2px; left: 2px; width: 12px; height: 12px; }
+.site-rail__track.is-dark .site-rail__knob { translate: 12px 0; }
+
+/* ═══════════════ HEADER – BA MẢNH KÍNH CÙNG CHIỀU CAO 46px ═══════════════ */
+@media (min-width: 1024px) {
+  .hdr-glass :is(.hdr-logo, .hdr-nav, .hdr-tools) {
+    box-sizing: border-box;
+    height: 46px;
+    align-items: center;
+  }
+  .hdr-glass .hdr-nav { padding: 0 4px !important; }
+  .hdr-glass .hdr-nav a { height: 36px; display: inline-flex; align-items: center; padding-top: 0 !important; padding-bottom: 0 !important; }
+}
+/* Logo: chữ và biểu tượng vừa với mảnh kính, đệm hai bên đều nhau. */
+.hdr-glass .hdr-logo { height: 46px; padding: 0 17px 0 14px !important; display: flex; align-items: center; }
+.hdr-glass .hdr-logo > span:last-child { font-size: 25px; }
+.hdr-glass .hdr-logo .facs-mark { height: 26px; }
+.hdr-glass .hdr-logo .inline-flex { gap: 8px; }
+/* Cụm chức năng: nút tròn 36px nằm trong mảnh kính tròn, đệm đều 4px, không viền lồng viền. */
+.hdr-glass .hdr-tools { gap: 4px; padding: 0 4px !important; }
+.hdr-glass .hdr-tools :is(.hdr-tool, .hdr-lang, .hdr-cta) { height: 36px; border-radius: 999px; }
+.hdr-glass .hdr-tools .hdr-tool {
+  box-shadow: none;
+  width: 36px;
+  border-color: transparent;
+  background: transparent;
+}
+.hdr-glass .hdr-tools .hdr-tool:hover { translate: none; background: rgb(255 255 255 / 0.1); border-color: transparent; }
+.hdr-glass .hdr-tools .hdr-lang { padding: 3px; border-color: transparent; background: rgb(255 255 255 / 0.06); }
+.hdr-glass .hdr-tools .hdr-lang button { height: 30px; min-width: 34px; border-radius: 999px; font-size: 12px; }
+.hdr-glass .hdr-tools .hdr-sep { height: 18px; margin: 0 2px; }
+.hdr-glass .hdr-tools .hdr-cta { padding: 0 16px; font-size: 14px; }
+html.theme-light .hdr-glass .hdr-tools .hdr-tool { background: transparent; border-color: transparent; box-shadow: none; }
+html.theme-light .hdr-glass .hdr-tools .hdr-tool:hover { background: rgb(37 99 235 / 0.07); }
+html.theme-light .hdr-glass .hdr-tools .hdr-lang { background: rgb(37 99 235 / 0.05); border-color: transparent; }
+@media (max-width: 1023px) {
+  .hdr-glass .hdr-logo { height: 42px; padding: 0 14px 0 10px !important; }
+  .hdr-glass .hdr-logo > span:last-child { font-size: 22px; }
+  .hdr-glass .hdr-logo .facs-mark { height: 23px; }
 }
