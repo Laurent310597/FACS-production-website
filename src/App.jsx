@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 
@@ -53,20 +53,32 @@ import SiteRail from "./components/site/SiteRail";
 import SiteSideDecor from "./components/site/SiteSideDecor";
 import { LanguageProvider, useLanguage } from "./components/LanguageContext";
 
-function HomeIntroOverlay() {
+// Intro trang chủ: phủ kín (nền đặc theo tông Sáng/Tối) → trang chủ phía sau không lộ ra.
+// Khi intro kết thúc, trang chủ được dựng lại (key mới) để hiệu ứng xuất hiện chạy NGAY lúc intro mờ đi,
+// thay vì đã chạy xong ngầm bên dưới.
+const IntroContext = createContext(0);
+
+function HomeIntroOverlay({ onDone }) {
   const location = useLocation();
   const { language } = useLanguage();
   const [visible, setVisible] = useState(location.pathname === "/");
 
   useEffect(() => {
     const showTimer = window.setTimeout(() => setVisible(location.pathname === "/"), 0);
-    const hideTimer = location.pathname === "/" ? window.setTimeout(() => setVisible(false), 3600) : undefined;
+    const hideTimer =
+      location.pathname === "/"
+        ? window.setTimeout(() => {
+            setVisible(false);
+            window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+            onDone();
+          }, 3600)
+        : undefined;
 
     return () => {
       window.clearTimeout(showTimer);
       if (hideTimer) window.clearTimeout(hideTimer);
     };
-  }, [location.pathname]);
+  }, [location.pathname, onDone]);
 
   return (
     <AnimatePresence>
@@ -76,7 +88,7 @@ function HomeIntroOverlay() {
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.85, ease: "easeInOut" }}
-          className="fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden bg-[#0d1726]"
+          className="site-intro fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden"
         >
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(34,211,238,0.22),transparent_34%)]" />
           <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(6,182,212,0.09),transparent_42%,rgba(59,130,246,0.09))]" />
@@ -84,13 +96,13 @@ function HomeIntroOverlay() {
             initial={{ scale: 0.92, opacity: 0, y: 18, filter: "blur(16px)" }}
             animate={{ scale: 1, opacity: 1, y: 0, filter: "blur(0px)" }}
             transition={{ duration: 0.9, ease: "easeOut" }}
-            className="relative mx-6 flex flex-col items-center gap-5 rounded-[34px] border border-cyan-200/18 bg-white/[0.035] px-8 py-8 text-center shadow-[0_0_110px_rgba(34,211,238,0.20)] backdrop-blur-xl md:flex-row md:gap-8 md:px-12"
+            className="site-intro__card relative mx-6 flex flex-col items-center gap-5 rounded-[34px] px-8 py-8 text-center md:flex-row md:gap-8 md:px-12"
           >
             <motion.div
               initial={{ rotate: -4, scale: 0.88 }}
               animate={{ rotate: 0, scale: 1 }}
               transition={{ duration: 0.85, ease: "easeOut" }}
-              className="select-none font-serif text-6xl font-black leading-none tracking-[-0.06em] text-white drop-shadow-[0_0_40px_rgba(34,211,238,0.34)] md:text-7xl"
+              className="site-intro__logo select-none font-serif text-6xl font-black leading-none tracking-[-0.06em] md:text-7xl"
             >
               FACS<span className="text-facs-logo">.</span>
             </motion.div>
@@ -98,18 +110,18 @@ function HomeIntroOverlay() {
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: 72, opacity: 1 }}
               transition={{ duration: 0.55, delay: 0.55, ease: "easeOut" }}
-              className="hidden w-px bg-cyan-200/25 md:block"
+              className="site-intro__rule hidden w-px md:block"
             />
             <motion.div
               initial={{ x: -18, opacity: 0, filter: "blur(8px)" }}
               animate={{ x: 0, opacity: 1, filter: "blur(0px)" }}
               transition={{ duration: 0.9, delay: 0.9, ease: "easeOut" }}
-              className="font-[Cambria,Georgia,serif] text-3xl font-bold tracking-[-0.5px] text-white md:text-5xl"
+              className="site-intro__tag font-[Cambria,Georgia,serif] text-3xl font-bold tracking-[-0.5px] md:text-5xl"
             >
               {language === "vi" ? (
-                <>Đối tác <span className="text-cyan-300">tin cậy</span></>
+                <>Đối tác <span className="site-intro__accent">tin cậy</span></>
               ) : (
-                <>Your Trusted <span className="text-cyan-300">Partner</span></>
+                <>Your Trusted <span className="site-intro__accent">Partner</span></>
               )}
             </motion.div>
           </motion.div>
@@ -127,6 +139,7 @@ function SiteMotion() {
 
 function AnimatedRoutes() {
   const location = useLocation();
+  const introRun = useContext(IntroContext);
 
   return (
     <AnimatePresence
@@ -138,7 +151,7 @@ function AnimatedRoutes() {
       }}
     >
       <Routes location={location} key={location.pathname}>
-        <Route path="/" element={<PageTransition><HomePage /></PageTransition>} />
+        <Route path="/" element={<PageTransition><HomePage key={introRun} /></PageTransition>} />
         <Route path="/about" element={<PageTransition><AboutPage /></PageTransition>} />
         <Route path="/about/team/:slug" element={<PageTransition><TeamMemberDetailPage /></PageTransition>} />
         <Route path="/card/:slug" element={<PageTransition><Suspense fallback={null}><CardPage /></Suspense></PageTransition>} />
@@ -190,6 +203,9 @@ function AnimatedRoutes() {
 }
 
 export default function App() {
+  // Tăng mỗi lần intro kết thúc → trang chủ dựng lại để hiệu ứng xuất hiện chạy sau intro.
+  const [introRun, setIntroRun] = useState(0);
+  const bumpIntro = useCallback(() => setIntroRun((n) => n + 1), []);
   return (
     <BrowserRouter>
       <MotionConfig reducedMotion="user">
@@ -200,13 +216,15 @@ export default function App() {
         <SiteThemeManager />
         <SiteRail />
         <SiteSideDecor />
-        <HomeIntroOverlay />
+        <HomeIntroOverlay onDone={bumpIntro} />
         {/* Thông báo dạng toast cho CMS; giữ qua các lần chuyển trang */}
-        <ToastProvider>
-          <ConfirmProvider>
-            <AnimatedRoutes />
-          </ConfirmProvider>
-        </ToastProvider>
+        <IntroContext.Provider value={introRun}>
+          <ToastProvider>
+            <ConfirmProvider>
+              <AnimatedRoutes />
+            </ConfirmProvider>
+          </ToastProvider>
+        </IntroContext.Provider>
       </LanguageProvider>
       </MotionConfig>
     </BrowserRouter>
