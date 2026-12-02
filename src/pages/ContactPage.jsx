@@ -101,8 +101,8 @@ export default function ContactPage() {
                     {[
                       [Phone, isVi ? "Điện thoại" : "Hotline", "(+84) 972 798 424"],
                       [Mail, "Email", "contact@facs.vn"],
-                      [MapPin, isVi ? "Văn phòng chính" : "Head Office", isVi ? "31/3A Nguyễn Văn Lạc, Phường 21, Quận Bình Thạnh, Thành phố Hồ Chí Minh" : "31/3A Nguyen Van Lac Street, Ward 21, Binh Thanh District, Ho Chi Minh City, Vietnam"],
-                      [MapPin, isVi ? "Văn phòng chi nhánh" : "Branch Office", isVi ? "309 Bạch Đằng, Phường 2, Quận Bình Thạnh, Thành phố Hồ Chí Minh" : "309 Bach Dang Street, Ward 2, Binh Thanh District, Ho Chi Minh City, Vietnam"],
+                      [MapPin, isVi ? "Văn phòng chính" : "Head Office", isVi ? "31/3A Nguyễn Văn Lạc, Phường Thạnh Mỹ Tây, Thành phố Hồ Chí Minh" : "31/3A Nguyen Van Lac Street, Thanh My Tay Ward, Ho Chi Minh City, Vietnam"],
+                      [MapPin, isVi ? "Văn phòng chi nhánh" : "Branch Office", isVi ? "309 Bạch Đằng, Phường Gia Định, Thành phố Hồ Chí Minh" : "309 Bach Dang Street, Gia Dinh Ward, Ho Chi Minh City, Vietnam"],
                     ].map(([Icon, label, value]) => (
                       <div key={`${label}-${value}`} className="site-card site-tile flex gap-4 rounded-3xl border border-white/10 bg-[#111827]/60 p-5 transition-all hover:border-cyan-300/25 hover:bg-white/[0.055]">
                         <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-cyan-500/10 text-cyan-300"><Icon size={22} /></div>

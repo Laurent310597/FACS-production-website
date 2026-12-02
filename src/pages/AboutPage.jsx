@@ -41,7 +41,7 @@ export default function AboutPage() {
                   Trusted by 100+ Enterprises
                 </div>
                 <h1 className="mt-8 text-5xl lg:text-7xl font-bold leading-[1.05] tracking-[-3px] text-balance">
-                  Strategic Financial Infrastructure for Modern Enterprises
+                  {isVi ? "Đồng hành cùng doanh nghiệp trên mọi chặng phát triển" : "Partnering with Enterprises at Every Stage of Growth"}
                 </h1>
                 <p className="mt-10 text-slate-400 text-xl leading-relaxed text-pretty max-w-4xl">
                   FACS is a strategic consulting partner delivering accounting, taxation, legal and operational solutions designed for sustainable enterprise growth.

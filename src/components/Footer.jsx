@@ -45,11 +45,11 @@ export default function Footer() {
   const { language } = useLanguage();
   const isVi = language === "vi";
   const headOffice = isVi
-    ? "31/3A Nguyễn Văn Lạc, Phường 21, Quận Bình Thạnh, Thành phố Hồ Chí Minh"
-    : "31/3A Nguyen Van Lac Street, Ward 21, Binh Thanh District, Ho Chi Minh City, Vietnam";
+    ? "31/3A Nguyễn Văn Lạc, Phường Thạnh Mỹ Tây, Thành phố Hồ Chí Minh"
+    : "31/3A Nguyen Van Lac Street, Thanh My Tay Ward, Ho Chi Minh City, Vietnam";
   const branchOffice = isVi
-    ? "309 Bạch Đằng, Phường 2, Quận Bình Thạnh, Thành phố Hồ Chí Minh"
-    : "309 Bach Dang Street, Ward 2, Binh Thanh District, Ho Chi Minh City, Vietnam";
+    ? "309 Bạch Đằng, Phường Gia Định, Thành phố Hồ Chí Minh"
+    : "309 Bach Dang Street, Gia Dinh Ward, Ho Chi Minh City, Vietnam";
 
   return (
     <footer className="relative overflow-hidden border-t border-cyan-200/20 bg-[radial-gradient(circle_at_top_left,rgba(0,183,255,0.13),transparent_30%),linear-gradient(135deg,#0b1422_0%,#0d1726_52%,#101b2f_100%)] py-20 text-white">
