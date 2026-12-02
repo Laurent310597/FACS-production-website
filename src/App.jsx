@@ -53,6 +53,7 @@ import SiteRail from "./components/site/SiteRail";
 import { LanguageProvider, useLanguage } from "./components/LanguageContext";
 
 // Intro trang chủ: phủ kín (nền đặc theo tông Sáng/Tối) → trang chủ phía sau không lộ ra.
+// Chỉ hiện khi tải trang đầy đủ tại Trang chủ (lần đầu mở link hoặc refresh / F5).
 // Khi intro kết thúc, trang chủ được dựng lại (key mới) để hiệu ứng xuất hiện chạy NGAY lúc intro mờ đi,
 // thay vì đã chạy xong ngầm bên dưới.
 const IntroContext = createContext(0);
@@ -60,24 +61,19 @@ const IntroContext = createContext(0);
 function HomeIntroOverlay({ onDone }) {
   const location = useLocation();
   const { language } = useLanguage();
-  const [visible, setVisible] = useState(location.pathname === "/");
+  // Intro chỉ chạy một lần cho mỗi lần tải trang đầy đủ (mở link, refresh / F5) khi trang đầu tiên là Trang chủ.
+  // Chuyển trang bên trong website (bấm tab Trang chủ, logo...) không chạy lại intro.
+  const [visible, setVisible] = useState(() => typeof window !== "undefined" && window.location.pathname === "/");
 
   useEffect(() => {
-    const showTimer = window.setTimeout(() => setVisible(location.pathname === "/"), 0);
-    const hideTimer =
-      location.pathname === "/"
-        ? window.setTimeout(() => {
-            setVisible(false);
-            window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-            onDone();
-          }, 3600)
-        : undefined;
-
-    return () => {
-      window.clearTimeout(showTimer);
-      if (hideTimer) window.clearTimeout(hideTimer);
-    };
-  }, [location.pathname, onDone]);
+    if (!visible) return undefined;
+    const hideTimer = window.setTimeout(() => {
+      setVisible(false);
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      onDone();
+    }, 3600);
+    return () => window.clearTimeout(hideTimer);
+  }, [visible, onDone]);
 
   return (
     <AnimatePresence>

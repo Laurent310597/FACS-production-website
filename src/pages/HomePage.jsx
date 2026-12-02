@@ -137,11 +137,11 @@ export default function HomePage() {
 
         <CoreServicesShowcase isVi={isVi} />
 
-        <section className="border-b border-white/10 py-32">
+        <section className="border-b border-white/10 py-20 lg:py-24">
           <div className={containerClass}>
             <div className="max-w-4xl">
               <h2 className="text-4xl font-bold leading-tight lg:text-5xl">{isVi ? "Giải pháp tư vấn tích hợp" : "Integrated Consulting Solutions"}</h2>
-              <p className="mt-6 text-lg leading-relaxed text-slate-400">{isVi ? "Chọn một thẻ để xem dịch vụ phù hợp với nhu cầu của doanh nghiệp." : "Pick a card to see the service that fits your business."}</p>
+              <p className="mt-4 text-lg leading-relaxed text-slate-400">{isVi ? "Chọn một thẻ để xem dịch vụ phù hợp với nhu cầu của doanh nghiệp." : "Pick a card to see the service that fits your business."}</p>
             </div>
             <ServiceFan isVi={isVi} />
           </div>

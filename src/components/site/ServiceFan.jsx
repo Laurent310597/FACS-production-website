@@ -14,8 +14,8 @@ const N = services.length;
 
 function layout(width, active) {
   const compact = width < 560;
-  const cardW = Math.round(Math.min(212, Math.max(compact ? 118 : 170, width * 0.27)));
-  const cardH = Math.round(cardW * 1.42);
+  const cardW = Math.round(Math.min(208, Math.max(compact ? 118 : 165, width * 0.265)));
+  const cardH = Math.round(cardW * (compact ? 1.42 : 1.55));
   // Chế độ "mở": thẻ được chọn lộ trọn mặt, các thẻ khác chỉ lộ gáy (cần gáy rộng tối thiểu 40px).
   const last = active === N - 1;
   const strip = last ? (width - cardW) / (N - 1) : (width - 2 * cardW) / (N - 2);

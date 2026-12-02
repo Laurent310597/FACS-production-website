@@ -208,8 +208,9 @@ export default function CareersPage() {
 
         <section className="py-32">
           <div className="container mx-auto px-6 lg:px-12">
-            <div className="site-card rounded-[48px] border border-white/10 bg-gradient-to-br from-cyan-500/10 to-blue-600/10 p-12 backdrop-blur-xl lg:p-24">
-              <div className="max-w-3xl">
+            <div className="site-card overflow-hidden rounded-[48px] border border-white/10 bg-gradient-to-br from-cyan-500/10 to-blue-600/10 p-8 backdrop-blur-xl sm:p-12 lg:p-14 xl:p-16">
+              <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.92fr)] xl:gap-14">
+              <div className="max-w-2xl">
                 <h2 className="text-balance text-4xl font-bold leading-tight lg:text-6xl">
                   {isVi ? "Định hình tương lai của ngành tư vấn doanh nghiệp" : "Shape the Future of Enterprise Consulting"}
                 </h2>
@@ -221,6 +222,8 @@ export default function CareersPage() {
                 <Link to="/careers/apply" className="site-cta mt-10 inline-flex rounded-2xl bg-cyan-500 px-8 py-4 transition-all hover:-translate-y-1 hover:bg-cyan-400 hover:shadow-[0_0_30px_rgba(34,211,238,0.20)]">
                   {isVi ? "Gửi CV của bạn" : "Submit Your CV"}
                 </Link>
+              </div>
+              <SitePhoto photo={photos.careersCta} alt={isVi ? photos.careersCta.altVi : photos.careersCta.alt} className="aspect-[4/3] lg:aspect-[5/4]" sizes="(min-width: 1024px) 40vw, 100vw" />
               </div>
             </div>
           </div>

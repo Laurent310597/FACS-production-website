@@ -68,11 +68,6 @@ export default function HomeInsights({ isVi }) {
           decoding="async"
         />
         <span className="home-feature__shade" aria-hidden="true" />
-        <svg className="home-feature__lines" viewBox="0 0 600 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <path d="M60 40 C 260 -20, 520 60, 560 200 S 420 430, 230 380 S -20 220, 60 40 Z" />
-          <path d="M120 70 C 290 20, 500 100, 520 210 S 400 400, 250 360 S 40 230, 120 70 Z" />
-          <path d="M175 105 C 310 70, 470 130, 480 220 S 380 370, 265 335 S 95 240, 175 105 Z" />
-        </svg>
 
         <div className="container relative z-10 mx-auto px-6 lg:px-12">
           <motion.div
@@ -92,16 +87,32 @@ export default function HomeInsights({ isVi }) {
                   <ArrowRight size={17} />
                 </Link>
               </>
-            ) : (
+            ) : posts === null ? (
               <div className="home-feature__loading" aria-hidden="true">
                 <span className="site-skeleton" />
                 <span className="site-skeleton" />
               </div>
+            ) : (
+              // Chưa có bài viết nào: banner giới thiệu chung, dẫn tới trang Góc nhìn.
+              <>
+                <span className="home-feature__chip">{isVi ? "Góc nhìn" : "Insights"}</span>
+                <h2 className="home-feature__title">{isVi ? "Tri thức kinh doanh chiến lược" : "Strategic Business Intelligence"}</h2>
+                <p className="home-feature__excerpt">
+                  {isVi
+                    ? "Phân tích thực tiễn về kế toán, thuế, tài chính, pháp lý và quản trị dành cho doanh nghiệp tại Việt Nam."
+                    : "Practical perspectives on accounting, tax, finance, legal compliance and governance for enterprises in Vietnam."}
+                </p>
+                <Link to="/insights" className="home-feature__btn">
+                  {isVi ? "Xem các bài viết" : "Browse insights"}
+                  <ArrowRight size={17} />
+                </Link>
+              </>
             )}
           </motion.div>
         </div>
       </section>
 
+      {(posts === null || featured.length > 0) && (
       <section className="border-b border-white/10 py-24 lg:py-28">
         <div className="container mx-auto px-6 lg:px-12">
           <div className="flex flex-wrap items-end justify-between gap-6">
@@ -133,6 +144,7 @@ export default function HomeInsights({ isVi }) {
           </div>
         </div>
       </section>
+      )}
     </>
   );
 }

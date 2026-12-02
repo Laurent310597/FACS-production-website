@@ -34,6 +34,13 @@ export const photos = {
     alt: "Modern office building in a business park",
     altVi: "Tòa nhà văn phòng hiện đại trong khu thương mại",
   },
+  // Đầu trang Dịch vụ: tòa nhà nhiều ban công tại TP. Hồ Chí Minh.
+  servicesHero: {
+    id: "photo-1681136845721-6b868c92a936",
+    credit: "Huong Do / Unsplash",
+    alt: "A tall building with rows of balconies in Ho Chi Minh City",
+    altVi: "Tòa nhà cao tầng với những dãy ban công tại TP. Hồ Chí Minh",
+  },
   servicesCta: {
     id: "photo-1773126378915-793b5c48fb38",
     credit: "雙 film / Unsplash",
@@ -79,10 +86,17 @@ export const photos = {
     altVi: "Cánh đồng hoa hướng dương trước đường chân trời TP. Hồ Chí Minh nhìn từ Thủ Thiêm",
   },
   careersHero: {
+    id: "photo-1764258777856-723351e71a17",
+    credit: "Juan Pablo / Unsplash",
+    alt: "A construction crane on a rising building under a blue sky",
+    altVi: "Cần cẩu trên công trình cao tầng đang xây dựng dưới bầu trời xanh",
+  },
+  // Thẻ cuối trang Tuyển dụng: mầm cây xanh đang lớn.
+  careersCta: {
     id: "photo-1712342109846-a8fcb1c883ba",
     credit: "Fahim mohammed jaseem / Unsplash",
     alt: "A small green sprout growing from the soil",
-    altVi: "Mầm cây xanh vừa nhú lên từ đất",
+    altVi: "Mầm cây xanh đang lớn lên từ đất",
   },
 };
 

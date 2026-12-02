@@ -44,7 +44,7 @@ export default function ServicesPage() {
 
           <div className="container mx-auto px-6 lg:px-12 relative z-10">
 
-            <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,28.5rem)] gap-14 xl:gap-20 items-center">
+            <div className="grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] gap-14 xl:gap-20 items-center">
 
               {/* LEFT */}
               <motion.div
@@ -123,33 +123,38 @@ export default function ServicesPage() {
                 className="relative"
               >
 
-                <nav className="svc-map site-card" aria-label={isVi ? "Bản đồ dịch vụ" : "Service map"}>
-                  {serviceGroups.map((group) => (
-                    <div key={group.key} className="svc-map__group">
-                      <div className="svc-map__title">{isVi ? group.titleVi : group.title}</div>
-                      <ul className="svc-map__list">
-                        {group.slugs.map((slug) => {
-                          const service = services.find((item) => item.slug === slug);
-                          if (!service) return null;
-                          const Icon = service.icon;
-                          return (
-                            <li key={slug}>
-                              <Link to={{ hash: slug }} className="svc-map__item">
-                                <span className="svc-map__icon"><Icon size={18} strokeWidth={1.9} /></span>
-                                <span className="svc-map__name">{getServiceContent(service, isVi).title}</span>
-                                <ArrowRight size={16} className="svc-map__arrow" aria-hidden="true" />
-                              </Link>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    </div>
-                  ))}
-                </nav>
+                <SitePhoto photo={photos.servicesHero} alt={isVi ? photos.servicesHero.altVi : photos.servicesHero.alt} priority className="site-photo--hero aspect-[16/10] lg:aspect-[4/5] xl:aspect-[5/6]" sizes="(min-width: 1280px) 520px, (min-width: 1024px) 44vw, 100vw" />
 
               </motion.div>
 
             </div>
+
+            {/* Bản đồ 9 dịch vụ theo 3 nhóm, nằm dưới tiêu đề và số liệu. */}
+            <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.25 }} className="mt-16">
+            <nav className="svc-map svc-map--wide site-card" aria-label={isVi ? "Bản đồ dịch vụ" : "Service map"}>
+              {serviceGroups.map((group) => (
+                <div key={group.key} className="svc-map__group">
+                  <div className="svc-map__title">{isVi ? group.titleVi : group.title}</div>
+                  <ul className="svc-map__list">
+                    {group.slugs.map((slug) => {
+                      const service = services.find((item) => item.slug === slug);
+                      if (!service) return null;
+                      const Icon = service.icon;
+                      return (
+                        <li key={slug}>
+                          <Link to={{ hash: slug }} className="svc-map__item">
+                            <span className="svc-map__icon"><Icon size={18} strokeWidth={1.9} /></span>
+                            <span className="svc-map__name">{getServiceContent(service, isVi).title}</span>
+                            <ArrowRight size={16} className="svc-map__arrow" aria-hidden="true" />
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ))}
+            </nav>
+            </motion.div>
 
           </div>
 
