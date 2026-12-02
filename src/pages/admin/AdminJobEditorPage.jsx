@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import DOMPurify from "dompurify";
+import { cleanArticleHtml } from "../../lib/articleHtml";
 import { ArrowLeft, CalendarClock, Eye, Loader2, Save, Send } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import AdminLayout from "../../components/admin/AdminLayout";
@@ -81,7 +81,7 @@ export default function AdminJobEditorPage() {
   const activeContent = form[`content_${activeLanguage}`] || form.content_vi || form.content_en || "";
   const activeDepartment = form[`department_${activeLanguage}`] || form.department_vi || form.department_en || "";
   const activeLocation = form[`location_${activeLanguage}`] || form.location_vi || form.location_en || "";
-  const safePreview = useMemo(() => DOMPurify.sanitize(activeContent), [activeContent]);
+  const safePreview = useMemo(() => cleanArticleHtml(activeContent), [activeContent]);
 
   const handleTitleChange = (value) => {
     const field = `title_${activeLanguage}`;

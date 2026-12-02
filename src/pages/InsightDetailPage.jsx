@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import DOMPurify from "dompurify";
+import { cleanArticleHtml } from "../lib/articleHtml";
 import { ArrowLeft, CalendarDays, Check, Clock3, Copy, UserRound } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import Footer from "../components/Footer";
@@ -71,7 +71,7 @@ export default function InsightDetailPage() {
   }, [slug]);
 
   const localized = useMemo(() => (post ? getLocalizedPost(post, language) : null), [post, language]);
-  const safeContent = useMemo(() => DOMPurify.sanitize(localized?.content || ""), [localized?.content]);
+  const safeContent = useMemo(() => cleanArticleHtml(localized?.content), [localized?.content]);
 
   useEffect(() => {
     if (!localized?.slug || localized.slug === slug) return;

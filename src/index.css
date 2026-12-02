@@ -96,7 +96,8 @@ img {
 
 /* Insights article typography */
 .facs-article {
-  color: rgb(203 213 225);
+  /* Dùng biến màu để chữ tự đổi theo giao diện sáng / tối (trước đây gán cứng màu sáng → chìm trên nền trắng). */
+  color: var(--color-slate-300);
   font-size: 1.075rem;
   line-height: 1.95;
 }
@@ -109,7 +110,7 @@ img {
 .facs-article h2,
 .facs-article h3,
 .facs-article h4 {
-  color: white;
+  color: var(--color-white);
   font-weight: 700;
   line-height: 1.3;
   margin-top: 2.4rem;
@@ -120,13 +121,13 @@ img {
 .facs-article h2 { font-size: 1.65rem; }
 .facs-article h3 { font-size: 1.3rem; }
 
-.facs-article strong {
-  color: rgb(240 249 255);
+.facs-article :is(strong, b) {
+  color: var(--color-slate-100);
   font-weight: 700;
 }
 
 .facs-article a {
-  color: rgb(103 232 249);
+  color: var(--color-cyan-300);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -142,12 +143,14 @@ img {
 .facs-article li + li {
   margin-top: 0.5rem;
 }
+.facs-article li::marker { color: var(--color-cyan-300); }
+.facs-article li > p { margin: 0; }
 
 .facs-article blockquote {
   border-left: 3px solid rgba(103, 232, 249, 0.7);
   background: rgba(34, 211, 238, 0.055);
   border-radius: 0 1rem 1rem 0;
-  color: rgb(224 242 254);
+  color: var(--color-slate-200);
   font-style: italic;
   margin: 2rem 0;
   padding: 1.15rem 1.4rem;
@@ -164,6 +167,9 @@ img {
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   margin: 2.4rem 0;
 }
+html.theme-light .facs-article img { border-color: rgb(15 23 42 / 0.1); }
+html.theme-light .facs-article hr { border-top-color: rgb(15 23 42 / 0.12); }
+html.theme-light .facs-article blockquote { background: rgb(14 165 233 / 0.07); border-left-color: rgb(8 145 178 / 0.7); }
 
 .admin-rich-editor:empty::before {
   color: rgb(71 85 105);
@@ -908,7 +914,7 @@ main p:not(.facs-cms *):not(:is(.site-card, .site-tile) *) {
   flex-direction: column;
   flex: 1 1 auto;
 }
-:is(.site-tile:not(.flex):not(.grid):not(.inline-flex), .site-tile > :only-child) > :last-child:not(:first-child):is(a, button, [class*="text-cyan"]) {
+:is(.site-tile:not(.flex):not(.grid):not(.inline-flex), .site-tile > :only-child) > :last-child:not(:first-child):is(a, button, [class*="text-cyan"]):not(.site-btn) {
   margin-top: auto !important;
   padding-top: 1.75rem;
   align-self: flex-start;
@@ -5508,3 +5514,63 @@ html.theme-light .home-contact__faces img {
   border-color: #fff;
   box-shadow: 0 10px 22px -12px rgb(30 64 175 / 0.5);
 }
+
+/* ═══════════════ Tuyển dụng – hàng lọc vị trí theo lĩnh vực, kèm số JD đang mở ═══════════════ */
+.job-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.job-filter__chip {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 10px 0 18px;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 16px;
+  background: rgb(255 255 255 / 0.03);
+  color: var(--color-slate-300);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color 0.3s, border-color 0.3s, background-color 0.3s;
+}
+.job-filter__chip:hover { border-color: rgb(165 243 252 / 0.28); color: var(--color-white); }
+.job-filter__chip:focus-visible { outline: 2px solid var(--color-cyan-300); outline-offset: 2px; }
+.job-filter__chip.is-on { border-color: transparent; color: #071421; }
+.job-filter__pill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: rgb(103 232 249);
+  box-shadow: 0 10px 28px -12px rgb(34 211 238 / 0.6);
+}
+.job-filter__count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.07);
+  color: var(--color-cyan-200);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 0.3s, color 0.3s;
+}
+.job-filter__chip.is-on .job-filter__count { background: rgb(7 20 33 / 0.14); color: #071421; }
+@media (max-width: 639px) {
+  .job-filter { flex-wrap: nowrap; overflow-x: auto; margin-inline: -24px; padding: 2px 24px 6px; scrollbar-width: none; }
+  .job-filter::-webkit-scrollbar { display: none; }
+}
+html.theme-light .job-filter__chip { background: rgb(255 255 255 / 0.72); border-color: rgb(37 99 235 / 0.14); }
+html.theme-light .job-filter__chip:hover { border-color: rgb(14 165 233 / 0.4); }
+html.theme-light .job-filter__chip.is-on { border-color: transparent; color: #fff; }
+html.theme-light .job-filter__pill { background: var(--color-cyan-300); box-shadow: 0 12px 26px -14px rgb(3 105 161 / 0.7); }
+html.theme-light .job-filter__count { background: rgb(14 165 233 / 0.1); color: #0369a1; }
+html.theme-light .job-filter__chip.is-on .job-filter__count { background: rgb(255 255 255 / 0.22); color: #fff; }

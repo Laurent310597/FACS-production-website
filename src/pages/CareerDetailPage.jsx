@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import DOMPurify from "dompurify";
+import { cleanArticleHtml } from "../lib/articleHtml";
 import { ArrowLeft, ArrowRight, Briefcase, CalendarDays, Loader2, MapPin } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import Navbar from "../components/Navbar";
@@ -51,7 +51,7 @@ export default function CareerDetailPage() {
   }, [slug]);
 
   const localized = useMemo(() => (job ? getLocalizedJob(job, language) : null), [job, language]);
-  const safeContent = useMemo(() => DOMPurify.sanitize(localized?.content || ""), [localized?.content]);
+  const safeContent = useMemo(() => cleanArticleHtml(localized?.content), [localized?.content]);
   const deadline = formatApplicationDeadline(job?.application_deadline, language);
 
   useEffect(() => {

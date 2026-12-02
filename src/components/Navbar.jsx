@@ -203,12 +203,14 @@ export default function Navbar() {
                     <NavLink to={to} className={linkBase} {...spotProps(to)}>
                       {label}<ChevronDown size={15} className="opacity-70" />
                     </NavLink>
-                    <div className={`${dropdownClass} w-[360px]`}>
+                    <div className={`${dropdownClass} w-[min(660px,calc(100vw-2.5rem))]`}>
                       <div className="absolute -top-4 left-0 right-0 h-4" />
                       <div className="px-4 pb-2 pt-1 text-xs font-bold uppercase tracking-[0.18em] text-cyan-300/80">
                         {isVi ? "Tiện ích tuân thủ" : "Compliance resources"}
                       </div>
-                      {siteResourceItems(isVi).map(([itemTo, title, desc, Icon]) => renderDropdownItem({ to: itemTo, title, desc, Icon }))}
+                      <div className="grid grid-cols-2 gap-x-1">
+                        {siteResourceItems(isVi).map(([itemTo, title, desc, Icon]) => renderDropdownItem({ to: itemTo, title, desc, Icon }))}
+                      </div>
                     </div>
                   </div>
                 );

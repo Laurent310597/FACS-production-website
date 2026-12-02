@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import DOMPurify from "dompurify";
+import { cleanArticleHtml } from "../../lib/articleHtml";
 import {
   ArrowLeft,
   CalendarClock,
@@ -119,7 +119,7 @@ export default function AdminPostEditorPage() {
   const activeSlug = form[`slug_${activeLanguage}`] || form.slug || "";
   const activeLanguageLabel = activeLanguage === "vi" ? "Tiếng Việt" : "English";
 
-  const safePreview = useMemo(() => DOMPurify.sanitize(activeContent), [activeContent]);
+  const safePreview = useMemo(() => cleanArticleHtml(activeContent), [activeContent]);
 
   const handleTitleChange = (value) => {
     const titleField = `title_${activeLanguage}`;
