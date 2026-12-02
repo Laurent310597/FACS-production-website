@@ -12,11 +12,17 @@ export const photos = {
     alt: "Aerial view of a container port",
     altVi: "Toàn cảnh cảng container nhìn từ trên cao",
   },
+  // Ảnh Unsplash (Ilja Nedilko – Unsplash License, dùng thương mại miễn phí), cắt khung dọc tại CDN,
+  // chỉnh màu bằng CSS (`tone`). Ảnh cũ trong /public dùng dự phòng nếu không tải được.
   aboutHero: {
-    src: "/images/site/about-hero",
-    widths: [480, 768, 1080, 1440],
-    alt: "Wind turbines across green hills",
-    altVi: "Cánh đồng điện gió trên những ngọn đồi xanh",
+    id: "photo-1623088098214-ce82ffa8f251",
+    ratio: 1.2,
+    crop: "entropy",
+    tone: true,
+    credit: "Ilja Nedilko / Unsplash",
+    alt: "White wind turbine on green grass under a blue sky",
+    altVi: "Tua-bin điện gió trên đồng cỏ xanh dưới bầu trời trong",
+    fallback: { src: "/images/site/about-hero", widths: [480, 768, 1080, 1440] },
   },
 };
 

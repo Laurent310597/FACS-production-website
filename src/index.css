@@ -4583,3 +4583,19 @@ html.theme-light .site-consent input.site-check {
 html.theme-light .site-consent input.site-check:hover { border-color: #0891b2; }
 html.theme-light .site-consent input.site-check:focus-visible { box-shadow: 0 0 0 4px rgb(8 145 178 / 0.2); }
 html.theme-light .site-consent input.site-check:checked { border-color: #0891b2; background: linear-gradient(145deg, #06b6d4, #0e7490); }
+
+/* Chỉnh màu ảnh theo tông thương hiệu ngay trên trình duyệt (ảnh lấy từ CDN, không qua xử lý trước):
+   giảm bão hòa nhẹ, phủ lớp soft-light xanh nhạt → navy để vùng sáng mát hơn, vùng tối ngả navy. */
+.site-photo--tone img {
+  filter: saturate(0.84) contrast(1.04) brightness(1.04);
+}
+.site-photo--tone::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgb(125 211 252 / 0.3), rgb(56 130 220 / 0.16) 45%, rgb(10 28 70 / 0.42));
+  mix-blend-mode: soft-light;
+}
