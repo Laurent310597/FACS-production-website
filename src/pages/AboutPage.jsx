@@ -51,7 +51,7 @@ export default function AboutPage() {
               </motion.div>
 
               <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8 }} className="relative">
-                <SitePhoto photo={photos.aboutHero} alt={isVi ? photos.aboutHero.altVi : photos.aboutHero.alt} priority frost className="site-photo--hero aspect-[4/5] xl:aspect-[5/6]" sizes="(min-width: 1280px) 560px, (min-width: 1024px) 46vw, 100vw" />
+                <SitePhoto photo={photos.aboutHero} alt={isVi ? photos.aboutHero.altVi : photos.aboutHero.alt} priority className="site-photo--hero aspect-[4/5] xl:aspect-[5/6]" sizes="(min-width: 1280px) 560px, (min-width: 1024px) 46vw, 100vw" />
               </motion.div>
             </div>
           </div>

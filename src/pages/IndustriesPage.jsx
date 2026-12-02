@@ -38,7 +38,7 @@ export default function IndustriesPage() {
               </p>
             </div>
               <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8, delay: 0.15 }}>
-                <SitePhoto photo={photos.industriesHero} alt={isVi ? photos.industriesHero.altVi : photos.industriesHero.alt} priority frost className="site-photo--hero aspect-[16/10] lg:aspect-[4/3]" sizes="(min-width: 1280px) 540px, (min-width: 1024px) 44vw, 100vw" />
+                <SitePhoto photo={photos.industriesHero} alt={isVi ? photos.industriesHero.altVi : photos.industriesHero.alt} priority className="site-photo--hero aspect-[16/10] lg:aspect-[4/3]" sizes="(min-width: 1280px) 540px, (min-width: 1024px) 44vw, 100vw" />
               </motion.div>
             </div>
           </div>
@@ -91,8 +91,9 @@ export default function IndustriesPage() {
         {/* CTA */}
         <section className="py-32">
           <div className="container mx-auto px-6 lg:px-12">
-            <div className="site-card rounded-[48px] border border-white/10 bg-gradient-to-br from-cyan-500/10 to-blue-600/10 p-12 lg:p-24 backdrop-blur-xl">
-              <div className="max-w-3xl">
+            <div className="site-card overflow-hidden rounded-[48px] border border-white/10 bg-gradient-to-br from-cyan-500/10 to-blue-600/10 p-8 backdrop-blur-xl sm:p-12 lg:p-14 xl:p-16">
+              <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.92fr)] xl:gap-14">
+              <div className="max-w-2xl">
 
                 <h2 className="text-4xl lg:text-6xl font-bold leading-tight">
                   {isVi ? "Giải pháp hiện đại cho doanh nghiệp hiện đại" : "Modern Solutions for Modern Enterprises"}
@@ -107,6 +108,8 @@ export default function IndustriesPage() {
                 <Link to="/contact" className="site-cta inline-flex mt-10 px-8 py-4 rounded-2xl bg-cyan-500 hover:bg-cyan-400 hover:-translate-y-1 transition-all duration-300 text-[#06111f] font-semibold hover:shadow-[0_18px_42px_rgba(6,182,212,0.26)]">
                   {isVi ? "Trao đổi cùng FACS" : "Talk with FACS"}
                 </Link>
+              </div>
+              <SitePhoto photo={photos.industriesCta} alt={isVi ? photos.industriesCta.altVi : photos.industriesCta.alt} className="aspect-[4/3] lg:aspect-[5/4]" sizes="(min-width: 1024px) 40vw, 100vw" />
               </div>
             </div>
           </div>

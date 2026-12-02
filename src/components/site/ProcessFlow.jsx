@@ -34,7 +34,7 @@ const STEPS = [
     outputsVi: ["Báo cáo định kỳ", "Theo dõi hiệu quả", "Cải tiến liên tục"],
   },
 ];
-const STEP_MS = 6500;
+const STEP_MS = 2500;
 
 // Hình minh họa động cho từng bước (SVG + CSS, cùng bảng màu website).
 function Illustration({ index }) {
@@ -86,7 +86,7 @@ export default function ProcessFlow({ isVi }) {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const [inView, setInView] = useState(false);
-  const [cycle, setCycle] = useState(0); // số lần quay về bước 1 (xoay biểu tượng vòng lặp)
+  const [cycle, setCycle] = useState(0); // số lần quay về bước 1 (để vòng đếm giờ chạy lại từ đầu)
   const tabRefs = useRef([]);
   const running = inView && !paused && !reduce;
 
@@ -149,9 +149,6 @@ export default function ProcessFlow({ isVi }) {
             <span className="pf-tab__label">{isVi ? s.titleVi : s.title}</span>
           </button>
         ))}
-        <span className="pf-rail__loop" aria-hidden="true" style={{ "--turns": cycle }}>
-          <RefreshCw size={16} />
-        </span>
       </div>
 
       <div className="pf-stage site-card" role="tabpanel" aria-live="polite">

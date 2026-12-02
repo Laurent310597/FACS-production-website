@@ -72,7 +72,7 @@ export default function ContactPage() {
               </p>
             </div>
               <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8, delay: 0.15 }}>
-                <SitePhoto photo={photos.contactHero} alt={isVi ? photos.contactHero.altVi : photos.contactHero.alt} priority frost className="site-photo--hero aspect-[16/10] lg:aspect-[4/3]" sizes="(min-width: 1280px) 540px, (min-width: 1024px) 44vw, 100vw" />
+                <SitePhoto photo={photos.contactHero} alt={isVi ? photos.contactHero.altVi : photos.contactHero.alt} priority className="site-photo--hero aspect-[16/10] lg:aspect-[4/3]" sizes="(min-width: 1280px) 540px, (min-width: 1024px) 44vw, 100vw" />
               </motion.div>
             </div>
           </div>

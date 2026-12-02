@@ -115,7 +115,7 @@ export default function HomePage() {
               </motion.div>
 
               <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.9, delay: 0.3 }} className="relative hidden lg:block">
-                <SitePhoto photo={photos.homeHero} alt={isVi ? photos.homeHero.altVi : photos.homeHero.alt} priority frost className="site-photo--hero aspect-[4/5] xl:aspect-[5/6]" sizes="(min-width: 1280px) 560px, (min-width: 1024px) 46vw, 100vw" />
+                <SitePhoto photo={photos.homeHero} alt={isVi ? photos.homeHero.altVi : photos.homeHero.alt} priority className="site-photo--hero aspect-[4/5] xl:aspect-[5/6]" sizes="(min-width: 1280px) 560px, (min-width: 1024px) 46vw, 100vw" />
               </motion.div>
             </div>
           </div>

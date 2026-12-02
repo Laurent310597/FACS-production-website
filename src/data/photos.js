@@ -40,6 +40,13 @@ export const photos = {
     alt: "Shipping containers stacked high at a busy port",
     altVi: "Container xếp chồng tại cảng biển",
   },
+  // Thẻ cuối trang Lĩnh vực: kinh doanh quốc tế (sảnh sân bay với đồng hồ các múi giờ).
+  industriesCta: {
+    id: "photo-1774704089388-5b08af994a9e",
+    credit: "Kasy Sakamoto / Unsplash",
+    alt: "Travellers in a modern airport terminal with large clocks",
+    altVi: "Sảnh sân bay hiện đại với những chiếc đồng hồ lớn",
+  },
   industriesHero: {
     id: "photo-1772588627327-1eeddcf73c11",
     credit: "Kelly Sikkema / Unsplash",

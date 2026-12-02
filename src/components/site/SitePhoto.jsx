@@ -6,17 +6,17 @@ const unsplash = (id, w, { ratio, crop } = {}) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}${ratio ? `&h=${Math.round(w * ratio)}` : ""}${crop ? `&crop=${crop}` : ""}&q=72`;
 
 /**
- * Ảnh trên "tấm kính": ảnh được chỉnh màu theo tông thương hiệu, phủ lớp kính có viền sáng.
- * Rê chuột: tấm kính nghiêng nhẹ theo con trỏ, ảnh trượt ngược chiều (chiều sâu), vệt phản chiếu
- * và viền sáng chạy theo con trỏ, màu ảnh "mở" dần về tự nhiên. Không áp dụng cho cảm ứng và khi
- * người dùng bật giảm chuyển động.
+ * Ảnh trên nền acrylic: ảnh tràn đầy khung (không viền), được chỉnh màu theo tông thương hiệu,
+ * bề mặt có lớp bóng acrylic. Rê chuột: tấm acrylic nghiêng nhẹ theo con trỏ, ảnh trượt ngược chiều
+ * (chiều sâu), vệt bóng chạy theo con trỏ, màu ảnh "mở" dần về tự nhiên. Không nghiêng trên cảm ứng
+ * và khi người dùng bật giảm chuyển động.
  *
  * - `photo.src` + `photo.widths`: ảnh nội bộ (đã chỉnh màu sẵn).
  * - `photo.id`: ảnh Unsplash, chỉnh màu bằng CSS (`site-photo--tone`).
  * - `photo.fallback`: ảnh nội bộ dùng thay khi ảnh chính không tải được.
- * - `tilt`: bật nghiêng 3D (tắt cho ảnh nằm trong thẻ).  `frost`: viền kính mờ (ảnh lớn đầu trang).
+ * - `tilt`: bật nghiêng 3D (tắt cho ảnh nằm trong thẻ).
  */
-export default function SitePhoto({ photo, alt, className = "", sizes = "(min-width: 1024px) 50vw, 100vw", priority = false, tilt = true, frost = false }) {
+export default function SitePhoto({ photo, alt, className = "", sizes = "(min-width: 1024px) 50vw, 100vw", priority = false, tilt = true }) {
   const ref = useRef(null);
   const frame = useRef(0);
   const [failed, setFailed] = useState(false);
@@ -65,7 +65,7 @@ export default function SitePhoto({ photo, alt, className = "", sizes = "(min-wi
     media = <img src={unsplash(source.id, 1080, opts)} srcSet={WIDTHS.map((w) => `${unsplash(source.id, w, opts)} ${w}w`).join(", ")} {...imgProps} />;
   }
 
-  const classes = ["site-photo", tone && "site-photo--tone", tilt && "site-photo--tilt", frost && "site-photo--frost", className].filter(Boolean).join(" ");
+  const classes = ["site-photo", tone && "site-photo--tone", tilt && "site-photo--tilt", className].filter(Boolean).join(" ");
 
   return (
     <div
@@ -77,8 +77,6 @@ export default function SitePhoto({ photo, alt, className = "", sizes = "(min-wi
     >
       <div className="site-photo__stage">{media}</div>
       <span className="site-photo__sheen" aria-hidden="true" />
-      {frost && <span className="site-photo__frost" aria-hidden="true" />}
-      <span className="site-photo__rim" aria-hidden="true" />
     </div>
   );
 }
