@@ -100,7 +100,7 @@ export default function AboutPage() {
           </div>
         </section>
 
-        <section className="py-32">
+        <section id="leadership" className="scroll-mt-24 py-32">
           <div className="container mx-auto px-6 lg:px-12">
             <div className="max-w-4xl">
               <h2 className="text-4xl lg:text-5xl font-bold leading-tight text-balance">Experienced leadership for professional enterprise advisory</h2>

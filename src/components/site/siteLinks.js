@@ -3,6 +3,7 @@ import { Banknote, Calculator, CalendarRange, Coins, Landmark, PiggyBank, Shield
 // Danh sách trang chính và tiện ích – dùng chung cho thanh menu, menu điện thoại và ô Tìm nhanh.
 export function siteNavItems(isVi) {
   return [
+    ["/", isVi ? "Trang chủ" : "Home"],
     ["/about", isVi ? "Giới thiệu" : "About"],
     ["/services", isVi ? "Dịch vụ" : "Services", "services"],
     ["/industries", isVi ? "Lĩnh vực" : "Industries", "industries"],

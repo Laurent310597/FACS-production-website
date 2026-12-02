@@ -40,12 +40,19 @@ export const photos = {
     alt: "Shipping containers stacked high at a busy port",
     altVi: "Container xếp chồng tại cảng biển",
   },
-  // Thẻ cuối trang Lĩnh vực: kinh doanh quốc tế (sảnh sân bay với đồng hồ các múi giờ).
+  // Thẻ cuối trang Lĩnh vực.
   industriesCta: {
-    id: "photo-1774704089388-5b08af994a9e",
-    credit: "Kasy Sakamoto / Unsplash",
-    alt: "Travellers in a modern airport terminal with large clocks",
-    altVi: "Sảnh sân bay hiện đại với những chiếc đồng hồ lớn",
+    id: "photo-1587044814367-adcc40dde853",
+    credit: "Mila Albrecht / Unsplash",
+    alt: "Modern industrial architecture under a blue sky",
+    altVi: "Công trình công nghiệp hiện đại dưới bầu trời xanh",
+  },
+  // Banner Góc nhìn trên Trang chủ: ruộng bậc thang Mù Cang Chải lúc bình minh.
+  homeInsightBanner: {
+    id: "photo-1609412058473-c199497c3c5d",
+    credit: "Hoach Le Dinh / Unsplash",
+    alt: "Golden rice terraces in Mu Cang Chai, Vietnam, at dawn",
+    altVi: "Ruộng bậc thang Mù Cang Chải lúc bình minh",
   },
   industriesHero: {
     id: "photo-1772588627327-1eeddcf73c11",
@@ -66,16 +73,16 @@ export const photos = {
     altVi: "Tấm pin năng lượng mặt trời trên mái nhà",
   },
   contactHero: {
-    id: "photo-1521019795854-14e15f600980",
-    credit: "Peter Nguyen / Unsplash",
-    alt: "High-rise buildings by the river",
-    altVi: "Tòa nhà cao tầng bên bờ sông",
+    id: "photo-1740540595751-077e773ae950",
+    credit: "Thompson Le / Unsplash",
+    alt: "Sunflowers in front of the Ho Chi Minh City skyline, seen from Thu Thiem",
+    altVi: "Cánh đồng hoa hướng dương trước đường chân trời TP. Hồ Chí Minh nhìn từ Thủ Thiêm",
   },
   careersHero: {
-    id: "photo-1522071820081-009f0129c71c",
-    credit: "Annie Spratt / Unsplash",
-    alt: "A team working together on laptops",
-    altVi: "Đội ngũ cùng làm việc trên máy tính",
+    id: "photo-1712342109846-a8fcb1c883ba",
+    credit: "Fahim mohammed jaseem / Unsplash",
+    alt: "A small green sprout growing from the soil",
+    altVi: "Mầm cây xanh vừa nhú lên từ đất",
   },
 };
 

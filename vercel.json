@@ -1,4 +1,27 @@
 {
+  "images": {
+    "sizes": [
+      384,
+      640,
+      1080,
+      1920
+    ],
+    "qualities": [
+      70,
+      75
+    ],
+    "formats": [
+      "image/webp"
+    ],
+    "minimumCacheTTL": 86400,
+    "remotePatterns": [
+      {
+        "protocol": "https",
+        "hostname": "bnfzbhgkkxzjrvdtrhyt.supabase.co",
+        "pathname": "^/storage/v1/object/public/.*$"
+      }
+    ]
+  },
   "headers": [
     {
       "source": "/card/(.*)",

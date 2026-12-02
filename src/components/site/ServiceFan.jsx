@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Check } from "lucide-react";
 import { getServiceContent, serviceGroups, services } from "../../data/services";
 
@@ -46,8 +46,6 @@ export default function ServiceFan({ isVi }) {
 
   const spread = entered || Boolean(reduce);
   const g = layout(width, active);
-  const service = getServiceContent(services[active], isVi);
-  const group = serviceGroups[GROUP_OF[services[active].slug]];
 
   const onEnter = () => {
     if (entered) return;
@@ -117,31 +115,32 @@ export default function ServiceFan({ isVi }) {
         })}
       </motion.div>
 
+      {/* Bảng thông tin: xếp chồng nội dung của cả 9 dịch vụ trong cùng một ô lưới nên chiều cao
+          bảng luôn bằng nội dung dài nhất → đổi thẻ không làm trang bị xô lệch. */}
       <div className="svc-deck__panel site-card" role="tabpanel" aria-live="polite">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={service.slug}
-            initial={reduce ? false : { opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reduce ? undefined : { opacity: 0, y: -10 }}
-            transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <div className={`svc-deck__group svc-deck__group--g${GROUP_OF[service.slug]}`}>{isVi ? group.titleVi : group.title}</div>
-            <h3 className="svc-deck__heading">{service.title}</h3>
-            <p className="svc-deck__desc">{service.desc}</p>
-            <ul className="svc-deck__points">
-              {service.details.map((point) => (
-                <li key={point}><Check size={16} strokeWidth={2.4} aria-hidden="true" />{point}</li>
-              ))}
-            </ul>
-            <div className="svc-deck__foot">
-              <Link to={`/services/${service.slug}`} className="site-more">
-                {isVi ? "Tìm hiểu thêm" : "Learn More"}<ArrowRight size={16} />
-              </Link>
-              <span className="svc-deck__count" aria-hidden="true">{active + 1}/{N}</span>
+        {services.map((item, i) => {
+          const content = getServiceContent(item, isVi);
+          const itemGroup = serviceGroups[GROUP_OF[item.slug]];
+          const on = i === active;
+          return (
+            <div key={item.slug} className={`svc-deck__pane${on ? " is-on" : ""}`} aria-hidden={!on} inert={!on}>
+              <div className={`svc-deck__group svc-deck__group--g${GROUP_OF[item.slug]}`}>{isVi ? itemGroup.titleVi : itemGroup.title}</div>
+              <h3 className="svc-deck__heading">{content.title}</h3>
+              <p className="svc-deck__desc">{content.desc}</p>
+              <ul className="svc-deck__points">
+                {content.details.map((point) => (
+                  <li key={point}><Check size={16} strokeWidth={2.4} aria-hidden="true" />{point}</li>
+                ))}
+              </ul>
+              <div className="svc-deck__foot">
+                <Link to={`/services/${item.slug}`} className="site-more" tabIndex={on ? undefined : -1}>
+                  {isVi ? "Tìm hiểu thêm" : "Learn More"}<ArrowRight size={16} />
+                </Link>
+                <span className="svc-deck__count" aria-hidden="true">{i + 1}/{N}</span>
+              </div>
             </div>
-          </motion.div>
-        </AnimatePresence>
+          );
+        })}
       </div>
     </div>
   );

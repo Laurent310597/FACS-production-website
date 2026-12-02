@@ -1,31 +1,31 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, CalendarDays, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
-import { Link } from "react-router-dom";
 import Footer from "../components/Footer";
 import SiteBackdrop from "../components/site/SiteBackdrop";
 import InsightsBackdrop from "../components/site/InsightsBackdrop";
+import InsightCard from "../components/site/InsightCard";
+import { coverImage } from "../lib/coverImage";
 import Navbar from "../components/Navbar";
 import SitePhoto from "../components/site/SitePhoto";
 import { photos } from "../data/photos";
 import { useLanguage } from "../components/LanguageContext";
 import {
   fallbackPosts,
-  formatPostDate,
-  getCategoryLabel,
   getLocalizedPost,
+  POST_CARD_COLUMNS,
   insightCategories,
 } from "../lib/insights";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
 
 function PostSkeleton() {
   return (
-    <div className="site-card overflow-hidden rounded-[32px] border border-white/10 bg-white/[0.04]">
-      <div className="h-56 site-skeleton bg-white/[0.06]" />
-      <div className="space-y-4 p-8">
-        <div className="h-3 w-24 site-skeleton rounded-full bg-white/[0.08]" />
-        <div className="h-7 w-4/5 site-skeleton rounded-full bg-white/[0.08]" />
-        <div className="h-4 w-full site-skeleton rounded-full bg-white/[0.06]" />
+    <div className="ins-card ins-card--skeleton" aria-hidden="true">
+      <div className="ins-card__media site-skeleton" />
+      <div className="ins-card__body">
+        <div className="h-3 w-20 site-skeleton rounded-full bg-white/[0.08]" />
+        <div className="mt-3 h-5 w-11/12 site-skeleton rounded-full bg-white/[0.08]" />
+        <div className="mt-2 h-5 w-2/3 site-skeleton rounded-full bg-white/[0.08]" />
       </div>
     </div>
   );
@@ -60,7 +60,7 @@ export default function InsightsPage() {
       if (showLoading) setLoading(true);
       const { data, error } = await supabase
         .from("posts")
-        .select("*")
+        .select(POST_CARD_COLUMNS)
         .eq("status", "published")
         .lte("published_at", new Date().toISOString())
         .order("featured", { ascending: false })
@@ -158,8 +158,8 @@ export default function InsightsPage() {
           </div>
 
           {loading ? (
-            <div className="mt-10 grid gap-8 lg:grid-cols-3">
-              {[0, 1, 2].map((item) => <PostSkeleton key={item} />)}
+            <div className="ins-grid mt-10">
+              {[0, 1, 2, 3].map((item) => <PostSkeleton key={item} />)}
             </div>
           ) : visiblePosts.length === 0 ? (
             <div className="site-card mt-12 rounded-[32px] border border-white/10 bg-white/[0.035] px-7 py-20 text-center">
@@ -167,49 +167,27 @@ export default function InsightsPage() {
               <p className="mt-3 text-slate-500">{isVi ? "Hãy thử thay đổi từ khóa hoặc chuyên mục." : "Try a different keyword or category."}</p>
             </div>
           ) : (
-            <div className="mt-10 grid gap-8 lg:grid-cols-3">
+            <div className="ins-grid mt-10">
               <AnimatePresence mode="popLayout" initial={false}>
-              {visiblePosts.map((post, index) => {
-                const localized = getLocalizedPost(post, language);
-                return (
-                  <motion.article
-                    key={post.id}
-                    layout="position"
-                    exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.2 } }}
-                    initial={{ opacity: 0, y: 22 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.15 }}
-                    transition={{ duration: 0.5, delay: Math.min(index * 0.06, 0.24) }} 
-                    onMouseEnter={(event) => showGlow(event, post.cover_image_url)}
-                    onMouseLeave={() => setGlow(null)}
-                    className="site-card site-tile site-acrylic group overflow-hidden rounded-[32px] border border-white/[0.12] bg-transparent backdrop-blur-[2px] transition-all duration-300 hover:border-cyan-300/25 hover:shadow-[0_0_48px_rgba(34,211,238,0.14)]"
-                  >
-                    <Link to={`/insights/${localized.slug}`} className="block h-full">
-                      <div className="relative h-56 overflow-hidden bg-[#0d1726]">
-                        {post.cover_image_url ? (
-                          <img src={post.cover_image_url} alt={localized.coverAlt} loading="lazy" className="h-full w-full object-cover transition-all duration-700 group-hover:scale-105" />
-                        ) : (
-                          <div className="h-full w-full bg-[radial-gradient(circle_at_top_right,rgba(34,211,238,0.18),transparent_40%),linear-gradient(135deg,#0b1625,#142943)]" />
-                        )}
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#0f1c2e]/80 via-transparent to-transparent" />
-                        {post.featured && <span className="absolute left-5 top-5 rounded-full border border-cyan-200/20 bg-[#0d1726]/75 px-3 py-1 text-xs font-semibold text-cyan-200 backdrop-blur-xl">{isVi ? "Nổi bật" : "Featured"}</span>}
-                      </div>
-
-                      <div className="flex min-h-[290px] flex-col p-7 md:p-8">
-                        <div className="flex flex-wrap items-center justify-between gap-3">
-                          <div className="text-sm uppercase tracking-[0.16em] text-cyan-400">{getCategoryLabel(post.category, language)}</div>
-                          {post.published_at && <div className="flex items-center gap-1.5 text-xs text-slate-400"><CalendarDays size={14} /> {formatPostDate(post.published_at, language)}</div>}
-                        </div>
-                        <h2 className="mt-4 text-balance text-2xl font-semibold leading-snug">{localized.title}</h2>
-                        {localized.excerpt && <p className="mt-4 line-clamp-3 leading-relaxed text-slate-400">{localized.excerpt}</p>}
-                        <span className="site-more mt-auto pt-8">
-                          {isVi ? "Đọc bài viết" : "Read Article"} <ArrowRight size={17} />
-                        </span>
-                      </div>
-                    </Link>
-                  </motion.article>
-                );
-              })}
+              {visiblePosts.map((post, index) => (
+                <motion.div
+                  key={post.id}
+                  layout="position"
+                  exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.2 } }}
+                  initial={{ opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{ duration: 0.45, delay: Math.min(index * 0.05, 0.2) }}
+                >
+                  <InsightCard
+                    post={post}
+                    language={language}
+                    featuredLabel={isVi ? "Nổi bật" : "Featured"}
+                    onPointerEnter={(event) => showGlow(event, coverImage(post.cover_image_url, 420).src)}
+                    onPointerLeave={() => setGlow(null)}
+                  />
+                </motion.div>
+              ))}
               </AnimatePresence>
             </div>
           )}

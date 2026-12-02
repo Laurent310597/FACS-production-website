@@ -10,6 +10,7 @@ import {
   Loader2,
   Save,
   Send,
+  House,
   Settings2,
   Star,
   X,
@@ -45,6 +46,7 @@ const emptyForm = {
   author_name_vi: "FACS",
   author_name_en: "FACS",
   featured: false,
+  homepage_hero: false,
   seo_title_en: "",
   seo_title_vi: "",
   seo_description_en: "",
@@ -237,6 +239,7 @@ export default function AdminPostEditorPage() {
       author_name_vi: authorVi,
       author_name_en: authorEn,
       featured: form.featured,
+      homepage_hero: Boolean(form.homepage_hero),
       seo_title_en: form.seo_title_en,
       seo_title_vi: form.seo_title_vi,
       seo_description_en: form.seo_description_en,
@@ -438,6 +441,11 @@ export default function AdminPostEditorPage() {
             <label className="mt-4 flex items-start gap-3 rounded-2xl border border-white/10 bg-cms-2 px-4 py-3.5">
               <input type="checkbox" checked={form.featured} onChange={(event) => updateField("featured", event.target.checked)} className="mt-0.5 h-4 w-4 accent-cyan-300" />
               <span><strong className="flex items-center gap-1.5 text-sm"><Star size={14} /> Bài viết nổi bật</strong><span className="mt-1 block text-xs leading-relaxed text-ink-3">Ưu tiên bài trong các khu vực nổi bật của Insights.</span></span>
+            </label>
+
+            <label className="mt-3 flex items-start gap-3 rounded-2xl border border-white/10 bg-cms-2 px-4 py-3.5">
+              <input type="checkbox" checked={Boolean(form.homepage_hero)} onChange={(event) => updateField("homepage_hero", event.target.checked)} className="mt-0.5 h-4 w-4 accent-cyan-300" />
+              <span><strong className="flex items-center gap-1.5 text-sm"><House size={14} /> Hiển thị trên banner Trang chủ</strong><span className="mt-1 block text-xs leading-relaxed text-ink-3">Tiêu đề bài viết và nút “Đọc thêm” xuất hiện ở banner Góc nhìn trên Trang chủ. Nếu nhiều bài cùng được chọn, Trang chủ hiển thị bài đăng mới nhất.</span></span>
             </label>
 
             <div className="mt-4">

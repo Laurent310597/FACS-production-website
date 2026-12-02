@@ -6,9 +6,11 @@ import SiteBackdrop from "../components/site/SiteBackdrop";
 import AnimatedCounter from "../components/AnimatedCounter";
 import { motion } from "framer-motion";
 import { useLanguage } from "../components/LanguageContext";
-import { Handshake, ArrowRight, UserRoundPlus } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import SitePhoto from "../components/site/SitePhoto";
 import ServiceFan from "../components/site/ServiceFan";
+import HomeInsights from "../components/site/HomeInsights";
+import { leadership } from "../data/team";
 import { photos } from "../data/photos";
 
 const containerClass = "container mx-auto px-6 lg:px-12";
@@ -52,30 +54,6 @@ export default function HomePage() {
     ["10+", isVi ? "Năm kinh nghiệm" : "Years of Experience"],
     ["9", isVi ? "Nhóm dịch vụ" : "Service Pillars"],
     ["8", isVi ? "Lĩnh vực chuyên sâu" : "Industry Sectors"],
-  ];
-
-  // Khối kêu gọi cuối trang: hai lối đi – khách hàng → Liên hệ, ứng viên → Tuyển dụng.
-  const buildPaths = [
-    {
-      to: "/contact",
-      icon: Handshake,
-      eyebrow: isVi ? "Dành cho khách hàng" : "For clients",
-      title: isVi ? "Bắt đầu hành trình phát triển mới" : "Start your next growth journey",
-      desc: isVi
-        ? "Chia sẻ nhu cầu về kế toán, thuế, pháp lý hay vận hành – đội ngũ FACS sẽ liên hệ để cùng bạn xây dựng lộ trình phù hợp."
-        : "Tell us what you need in accounting, tax, legal or operations – the FACS team will reach out to shape the right roadmap with you.",
-      cta: isVi ? "Đặt lịch tư vấn" : "Schedule Consultation",
-    },
-    {
-      to: "/careers",
-      icon: UserRoundPlus,
-      eyebrow: isVi ? "Dành cho ứng viên" : "For candidates",
-      title: isVi ? "Khám phá cơ hội làm việc cùng FACS" : "Explore opportunities at FACS",
-      desc: isVi
-        ? "Tìm hiểu các vị trí đang tuyển và cùng FACS phát triển sự nghiệp trong lĩnh vực tài chính, kế toán, thuế và pháp lý."
-        : "See our open positions and grow your career with FACS across finance, accounting, tax and legal.",
-      cta: isVi ? "Xem cơ hội nghề nghiệp" : "View Careers",
-    },
   ];
 
   return (
@@ -169,43 +147,30 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="py-32">
-          <div className={containerClass}>
-            <div className="build-cta site-card relative overflow-hidden rounded-[48px] border border-white/10 bg-gradient-to-br from-cyan-500/10 to-blue-600/10 p-8 backdrop-blur-xl sm:p-12 lg:p-16 xl:p-20">
-              <div className="build-cta__glow" aria-hidden="true" />
-              <div className="build-cta__grid" aria-hidden="true" />
-              <div className="relative z-10 grid items-center gap-12 lg:grid-cols-[0.95fr_1.05fr] xl:gap-16">
-                <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.3 }} transition={{ duration: 0.7 }}>
-                  <h2 className="text-4xl font-bold leading-tight lg:text-6xl">{isVi ? "Hiện đại hóa nền tảng vận hành doanh nghiệp" : "Modernize Your Business Infrastructure"}</h2>
-                  <p className="mt-8 text-lg leading-relaxed text-slate-300">
-                    {isVi
-                      ? "Đồng hành cùng FACS để đơn giản hóa vận hành, tăng cường tuân thủ và thúc đẩy tăng trưởng bền vững."
-                      : "Partner with FACS to simplify operations, strengthen compliance and accelerate sustainable business growth."}
-                  </p>
-                </motion.div>
+        <HomeInsights isVi={isVi} />
 
-                <div className="build-cta__paths">
-                  {buildPaths.map((path, i) => (
-                    <motion.div
-                      key={path.to}
-                      initial={{ opacity: 0, y: 30 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true, amount: 0.3 }}
-                      transition={{ duration: 0.7, delay: 0.1 + i * 0.1 }}
-                      className="build-path site-card group"
-                    >
-                      <span className="build-path__icon"><path.icon size={26} /></span>
-                      <div className="min-w-0">
-                        <div className="build-path__eyebrow">{path.eyebrow}</div>
-                        <h3 className="build-path__title">{path.title}</h3>
-                        <p className="build-path__desc">{path.desc}</p>
-                        <Link to={path.to} className="site-cta build-path__btn">
-                          {path.cta}<ArrowRight size={17} />
-                        </Link>
-                      </div>
-                    </motion.div>
+        {/* Liên hệ: đoạn dẫn + "Gặp gỡ đội ngũ" dẫn tới phần ban lãnh đạo ở trang Giới thiệu. */}
+        <section className="home-contact py-28 lg:py-32">
+          <div className={containerClass}>
+            <div className="home-contact__card site-card">
+              <div className="home-contact__text">
+                <h2 className="text-4xl font-bold leading-tight lg:text-5xl">{isVi ? "Liên hệ với chúng tôi" : "Contact Us"}</h2>
+                <p className="mt-6 text-lg leading-relaxed text-slate-400">
+                  {isVi
+                    ? "Dù doanh nghiệp đang khởi nghiệp, mở rộng hay chuẩn hóa vận hành, đội ngũ chuyên gia FACS luôn sẵn sàng lắng nghe và đồng hành cùng bạn trong từng quyết định về tài chính, thuế và pháp lý."
+                    : "Whether you are starting up, scaling or standardising operations, the FACS team is ready to listen and work alongside you on every financial, tax and legal decision."}
+                </p>
+              </div>
+              <div className="home-contact__people">
+                <div className="home-contact__faces" aria-hidden="true">
+                  {leadership.map((member) => (
+                    <img key={member.slug} src={member.photo} alt="" loading="lazy" decoding="async" />
                   ))}
                 </div>
+                <Link to="/about#leadership" className="site-cta home-contact__btn">
+                  {isVi ? "Gặp gỡ đội ngũ FACS" : "Meet our people"}
+                  <ArrowRight size={18} />
+                </Link>
               </div>
             </div>
           </div>

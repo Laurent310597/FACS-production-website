@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "framer-motion";
-import { ArrowRight, ChevronDown, Menu, Moon, Search, Sun, X } from "lucide-react";
+import { ArrowRight, ChevronDown, House, Menu, Moon, Search, Sun, X } from "lucide-react";
 import { useLanguage } from "./LanguageContext";
 import { getServiceContent, serviceGroups, services } from "../data/services";
 import { industries } from "../data/industries";
@@ -215,8 +215,16 @@ export default function Navbar() {
               }
 
               return (
-                <NavLink key={to} to={to} className={linkBase} {...spotProps(to)}>
-                  {label}
+                <NavLink key={to} to={to} end={to === "/"} className={to === "/" ? `${linkBase} hdr-link--home` : linkBase} aria-label={to === "/" ? label : undefined} {...spotProps(to)}>
+                  {to === "/" ? (
+                    <>
+                      {/* Màn hẹp hơn 1440px: chỉ hiện biểu tượng ngôi nhà để menu không chạm logo / cụm công cụ. */}
+                      <House size={16} strokeWidth={2.1} className="hdr-home-icon" aria-hidden="true" />
+                      <span className="hdr-home-label">{label}</span>
+                    </>
+                  ) : (
+                    label
+                  )}
                 </NavLink>
               );
             })}
