@@ -3,6 +3,8 @@ import { ArrowRight, Briefcase, CalendarDays, MapPin } from "lucide-react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import Navbar from "../components/Navbar";
+import SitePhoto from "../components/site/SitePhoto";
+import { photos } from "../data/photos";
 import SiteBackdrop from "../components/site/SiteBackdrop";
 import Footer from "../components/Footer";
 import { useLanguage } from "../components/LanguageContext";
@@ -78,7 +80,8 @@ export default function CareersPage() {
         <section className="overflow-hidden relative border-b border-white/10 py-32"><SiteBackdrop />
           <div className="absolute left-0 top-0 h-[500px] w-[500px] rounded-full bg-cyan-500/10 blur-[120px]" />
           <div className="container relative z-10 mx-auto px-6 lg:px-12">
-            <div className="max-w-5xl">
+            <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] xl:gap-16">
+            <div>
               <h1 className="text-balance text-5xl font-bold leading-[1.05] tracking-[-3px] lg:text-7xl">
                 {isVi ? "Kiến tạo tương lai cùng FACS" : "Build the Future with FACS"}
               </h1>
@@ -87,6 +90,10 @@ export default function CareersPage() {
                   ? "Gia nhập môi trường tư vấn hiện đại, nơi đề cao đổi mới, tư duy chiến lược và sự phát triển nghề nghiệp bền vững."
                   : "Join a modern consulting environment focused on innovation, strategic thinking and sustainable professional growth."}
               </p>
+            </div>
+              <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8, delay: 0.15 }}>
+                <SitePhoto photo={photos.careersHero} alt={isVi ? photos.careersHero.altVi : photos.careersHero.alt} priority frost className="site-photo--hero aspect-[16/10] lg:aspect-[4/3]" sizes="(min-width: 1280px) 540px, (min-width: 1024px) 44vw, 100vw" />
+              </motion.div>
             </div>
           </div>
         </section>

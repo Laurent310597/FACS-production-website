@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { CheckCircle2, Loader2, Mail, MapPin, Phone } from "lucide-react";
 import Navbar from "../components/Navbar";
+import SitePhoto from "../components/site/SitePhoto";
+import { photos } from "../data/photos";
 import Footer from "../components/Footer";
 import { useToast } from "../components/admin/ui/toastContext";
 import SiteBackdrop from "../components/site/SiteBackdrop";
@@ -62,11 +64,16 @@ export default function ContactPage() {
           <SiteBackdrop />
           <div className="absolute left-0 top-0 h-[500px] w-[500px] rounded-full bg-cyan-500/10 blur-[120px]" />
           <div className="container relative z-10 mx-auto px-6 lg:px-12">
-            <div className="max-w-5xl">
+            <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] xl:gap-16">
+            <div>
               <h1 className="text-5xl font-bold leading-[1.05] tracking-[-3px] text-balance lg:text-7xl">{isVi ? "Cùng kiến tạo giá trị bền vững" : "Let’s Build Together"}</h1>
               <p className="mt-10 max-w-4xl text-xl leading-relaxed text-slate-400">
                 {isVi ? "Liên hệ FACS để được tư vấn các giải pháp chiến lược về tài chính, thuế, pháp lý và vận hành doanh nghiệp." : "Contact FACS for strategic financial, taxation, legal and enterprise consulting solutions."}
               </p>
+            </div>
+              <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8, delay: 0.15 }}>
+                <SitePhoto photo={photos.contactHero} alt={isVi ? photos.contactHero.altVi : photos.contactHero.alt} priority frost className="site-photo--hero aspect-[16/10] lg:aspect-[4/3]" sizes="(min-width: 1280px) 540px, (min-width: 1024px) 44vw, 100vw" />
+              </motion.div>
             </div>
           </div>
         </section>

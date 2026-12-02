@@ -1,5 +1,6 @@
 import Navbar from "../components/Navbar";
 import SitePhoto from "../components/site/SitePhoto";
+import ValueOrbit from "../components/site/ValueOrbit";
 import { photos } from "../data/photos";
 import SiteBackdrop from "../components/site/SiteBackdrop";
 import Footer from "../components/Footer";
@@ -10,16 +11,6 @@ import { Target, Eye, Gem, Mail, Phone, ArrowRight } from "lucide-react";
 import { useLanguage } from "../components/LanguageContext";
 import { leadership } from "../data/team";
 
-const values = [
-  "Accuracy and integrity",
-  "Compliance and transparency",
-  "Timely and responsive execution",
-  "Professional and optimized delivery",
-  "Client partnership and care",
-  "Practical and cost-effective solutions",
-  "Dedicated and dynamic service mindset",
-  "Personalized and simplified implementation",
-];
 
 
 export default function AboutPage() {
@@ -43,21 +34,24 @@ export default function AboutPage() {
                 <p className="mt-10 text-slate-400 text-xl leading-relaxed text-pretty max-w-4xl">
                   FACS is a strategic consulting partner delivering accounting, taxation, legal and operational solutions designed for sustainable enterprise growth.
                 </p>
-                {/* Số liệu riêng của trang Giới thiệu (con người, văn phòng) – không lặp số liệu trang chủ. */}
-                <div className="mt-12 grid grid-cols-2 gap-8 max-w-lg">
-                  <div>
-                    <AnimatedCounter value={String(leadership.length)} className="text-5xl font-bold" />
-                    <div className="mt-2 text-slate-400">{isVi ? "Thành viên ban lãnh đạo" : "Leadership Team Members"}</div>
-                  </div>
-                  <div>
-                    <AnimatedCounter value="2" className="text-5xl font-bold" />
-                    <div className="mt-2 text-slate-400">{isVi ? "Văn phòng tại TP. Hồ Chí Minh" : "Offices in Ho Chi Minh City"}</div>
-                  </div>
+                {/* Số liệu của trang Giới thiệu: khách hàng, đối tác, con người, văn phòng. */}
+                <div className="mt-12 grid max-w-lg grid-cols-2 gap-x-10 gap-y-8">
+                  {[
+                    ["100+", isVi ? "Khách hàng doanh nghiệp" : "Enterprise Clients"],
+                    ["10", isVi ? "Đối tác đồng hành chiến lược" : "Strategic Partners"],
+                    [String(leadership.length), isVi ? "Thành viên ban lãnh đạo" : "Leadership Team Members"],
+                    ["2", isVi ? "Văn phòng tại TP. Hồ Chí Minh" : "Offices in Ho Chi Minh City"],
+                  ].map(([value, label]) => (
+                    <div key={label} className="min-w-0">
+                      <AnimatedCounter value={value} className="text-5xl font-bold" />
+                      <div className="mt-2 text-sm leading-snug text-slate-400 md:text-base">{label}</div>
+                    </div>
+                  ))}
                 </div>
               </motion.div>
 
               <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8 }} className="relative">
-                <SitePhoto photo={photos.aboutHero} alt={isVi ? photos.aboutHero.altVi : photos.aboutHero.alt} priority className="site-photo--hero aspect-[4/5] xl:aspect-[5/6]" sizes="(min-width: 1280px) 560px, (min-width: 1024px) 46vw, 100vw" />
+                <SitePhoto photo={photos.aboutHero} alt={isVi ? photos.aboutHero.altVi : photos.aboutHero.alt} priority frost className="site-photo--hero aspect-[4/5] xl:aspect-[5/6]" sizes="(min-width: 1280px) 560px, (min-width: 1024px) 46vw, 100vw" />
               </motion.div>
             </div>
           </div>
@@ -65,11 +59,13 @@ export default function AboutPage() {
 
         <section className="py-32 border-b border-white/10">
           <div className="container mx-auto px-6 lg:px-12">
-            <div className="grid lg:grid-cols-2 gap-20 items-start">
-              <div>
+            {/* Trái: tiêu đề + ảnh, cao bằng khối nội dung bên phải. */}
+            <div className="grid lg:grid-cols-2 gap-14 xl:gap-20 items-stretch">
+              <div className="flex flex-col gap-10">
                 <h2 className="text-4xl lg:text-5xl font-bold leading-tight text-balance">A trusted comprehensive strategic partner</h2>
+                <SitePhoto photo={photos.aboutPartner} alt={isVi ? photos.aboutPartner.altVi : photos.aboutPartner.alt} className="aspect-[16/10] lg:aspect-auto lg:min-h-[260px] lg:flex-1" sizes="(min-width: 1024px) 45vw, 100vw" />
               </div>
-              <div className="space-y-7 text-slate-400 text-lg leading-relaxed text-pretty">
+              <div className="space-y-7 text-slate-400 text-lg leading-relaxed text-pretty lg:self-center">
                 <p>FACS is built to support startups, small and medium-sized enterprises and growing businesses with integrated financial, legal and operational consulting solutions.</p>
                 <p>We listen to each client’s operating context, identify practical needs and design tailored solutions that help simplify complexity, strengthen compliance and improve management confidence.</p>
                 <p>From accounting and tax to corporate legal advisory and governance infrastructure, FACS works alongside enterprises to establish a more transparent, disciplined and scalable business foundation.</p>
@@ -100,20 +96,7 @@ export default function AboutPage() {
               })}
             </div>
 
-            <div className="site-card mt-10 rounded-[32px] border border-white/10 bg-[#111827]/60 p-8">
-              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {values.map((value) => (
-                  <motion.div
-                    key={value} 
-                    transition={{ duration: 0.25 }}
-                    className="site-card site-tile group relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.035] px-5 py-4 text-slate-300 text-sm leading-snug text-pretty cursor-default hover:border-cyan-300/35 hover:bg-cyan-400/[0.055] hover:text-white hover:shadow-[0_0_30px_rgba(34,211,238,0.12)] transition-all duration-300"
-                  >
-                    <span className="absolute inset-y-0 left-0 w-1 bg-cyan-300/0 transition-all duration-300 group-hover:bg-cyan-300/80" />
-                    <span className="relative z-10 block transition-transform duration-300 group-hover:translate-x-1">{value}</span>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
+            <ValueOrbit isVi={isVi} />
           </div>
         </section>
 

@@ -5,11 +5,10 @@ import CoreServicesShowcase from "../components/site/CoreServicesShowcase";
 import SiteBackdrop from "../components/site/SiteBackdrop";
 import AnimatedCounter from "../components/AnimatedCounter";
 import { motion } from "framer-motion";
-import { getServiceContent, services } from "../data/services";
 import { useLanguage } from "../components/LanguageContext";
 import { Handshake, ArrowRight, UserRoundPlus } from "lucide-react";
-import AmpTitle from "../components/site/AmpTitle";
 import SitePhoto from "../components/site/SitePhoto";
+import ServiceFan from "../components/site/ServiceFan";
 import { photos } from "../data/photos";
 
 const containerClass = "container mx-auto px-6 lg:px-12";
@@ -50,7 +49,6 @@ export default function HomePage() {
 
   // Một hàng số liệu duy nhất ở phần đầu trang (không lặp lại ở chỗ khác trên trang chủ).
   const heroStats = [
-    ["100+", isVi ? "Khách hàng doanh nghiệp" : "Enterprise Clients"],
     ["10+", isVi ? "Năm kinh nghiệm" : "Years of Experience"],
     ["9", isVi ? "Nhóm dịch vụ" : "Service Pillars"],
     ["8", isVi ? "Lĩnh vực chuyên sâu" : "Industry Sectors"],
@@ -98,7 +96,7 @@ export default function HomePage() {
                     ? "FACS là đối tác tư vấn chiến lược toàn diện, cung cấp giải pháp kế toán, thuế, pháp lý và vận hành cho startup, doanh nghiệp vừa và nhỏ, cũng như doanh nghiệp đang tăng trưởng tại Việt Nam."
                     : "FACS is a comprehensive strategic consulting partner providing accounting, taxation, legal and enterprise operational solutions for startups, SMEs and growing businesses in Vietnam."}
                 </p>
-                <div className="mt-14 grid max-w-3xl grid-cols-2 gap-8 md:grid-cols-4">
+                <div className="mt-14 grid max-w-2xl grid-cols-3 gap-6 sm:gap-8">
                   {heroStats.map(([value, label]) => (
                     <div key={label} className="min-w-0">
                       <AnimatedCounter value={value} className="text-5xl font-bold" />
@@ -117,7 +115,7 @@ export default function HomePage() {
               </motion.div>
 
               <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.9, delay: 0.3 }} className="relative hidden lg:block">
-                <SitePhoto photo={photos.homeHero} alt={isVi ? photos.homeHero.altVi : photos.homeHero.alt} priority className="site-photo--hero aspect-[4/5] xl:aspect-[5/6]" sizes="(min-width: 1280px) 560px, (min-width: 1024px) 46vw, 100vw" />
+                <SitePhoto photo={photos.homeHero} alt={isVi ? photos.homeHero.altVi : photos.homeHero.alt} priority frost className="site-photo--hero aspect-[4/5] xl:aspect-[5/6]" sizes="(min-width: 1280px) 560px, (min-width: 1024px) 46vw, 100vw" />
               </motion.div>
             </div>
           </div>
@@ -165,23 +163,9 @@ export default function HomePage() {
           <div className={containerClass}>
             <div className="max-w-4xl">
               <h2 className="text-4xl font-bold leading-tight lg:text-5xl">{isVi ? "Giải pháp tư vấn tích hợp" : "Integrated Consulting Solutions"}</h2>
+              <p className="mt-6 text-lg leading-relaxed text-slate-400">{isVi ? "Chọn một thẻ để xem dịch vụ phù hợp với nhu cầu của doanh nghiệp." : "Pick a card to see the service that fits your business."}</p>
             </div>
-            <div className="mt-20 grid gap-8 md:grid-cols-2 xl:grid-cols-3">
-              {services.map((service) => {
-                const Icon = service.icon;
-                const serviceContent = getServiceContent(service, isVi);
-                return (
-                  <motion.div key={service.slug} className="site-card site-tile group h-full rounded-[32px] border border-white/10 bg-white/[0.045] p-8 backdrop-blur-xl transition-all duration-500 hover:border-cyan-400/25 hover:shadow-[0_24px_70px_rgba(34,211,238,0.10)]">
-                    <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-cyan-500/10 transition-all group-hover:bg-cyan-400/15"><Icon size={30} className="text-cyan-400" /></div>
-                    <h3 className="mt-8 text-2xl font-semibold"><AmpTitle text={serviceContent.title} /></h3>
-                    <p className="mt-5 leading-relaxed text-slate-400">{serviceContent.desc}</p>
-                    <Link to={`/services/${service.slug}`} className="site-more mt-7">
-                      {isVi ? "Tìm hiểu thêm" : "Learn More"}<ArrowRight size={16} />
-                    </Link>
-                  </motion.div>
-                );
-              })}
-            </div>
+            <ServiceFan isVi={isVi} />
           </div>
         </section>
 

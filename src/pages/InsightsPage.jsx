@@ -6,6 +6,8 @@ import Footer from "../components/Footer";
 import SiteBackdrop from "../components/site/SiteBackdrop";
 import InsightsBackdrop from "../components/site/InsightsBackdrop";
 import Navbar from "../components/Navbar";
+import SitePhoto from "../components/site/SitePhoto";
+import { photos } from "../data/photos";
 import { useLanguage } from "../components/LanguageContext";
 import {
   fallbackPosts,
@@ -108,7 +110,8 @@ export default function InsightsPage() {
       <section className="relative overflow-hidden border-b border-white/10 pb-28 pt-24 md:pb-36 md:pt-32">
         <SiteBackdrop />
         <div className="container relative z-10 mx-auto px-6 lg:px-12">
-          <div className="max-w-4xl">
+          <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] xl:gap-16">
+          <div>
             <h1 className="text-5xl font-bold leading-[1.05] tracking-[-3px] lg:text-7xl">
               {isVi ? <><span className="sm:block">Tri thức kinh doanh</span> chiến lược</> : "Strategic Business Intelligence"}
             </h1>
@@ -117,6 +120,10 @@ export default function InsightsPage() {
                 ? "Phân tích thực tiễn về kế toán, thuế, tài chính, pháp lý và quản trị dành cho doanh nghiệp tại Việt Nam."
                 : "Practical perspectives on accounting, tax, finance, legal compliance and governance for enterprises in Vietnam."}
             </p>
+          </div>
+            <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8, delay: 0.15 }}>
+                <SitePhoto photo={photos.insightsHero} alt={isVi ? photos.insightsHero.altVi : photos.insightsHero.alt} priority frost className="site-photo--hero aspect-[16/10] lg:aspect-[4/3]" sizes="(min-width: 1280px) 540px, (min-width: 1024px) 44vw, 100vw" />
+              </motion.div>
           </div>
         </div>
       </section>

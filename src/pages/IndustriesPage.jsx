@@ -7,7 +7,7 @@ import { industries } from "../data/industries";
 import { useLanguage } from "../components/LanguageContext";
 import AmpTitle from "../components/site/AmpTitle";
 import SitePhoto from "../components/site/SitePhoto";
-import { industryPhotos } from "../data/photos";
+import { industryPhotos, photos } from "../data/photos";
 import { ArrowRight } from "lucide-react";
 
 export default function IndustriesPage() {
@@ -24,7 +24,8 @@ export default function IndustriesPage() {
           <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-cyan-500/10 blur-[120px] rounded-full" />
 
           <div className="container mx-auto px-6 lg:px-12 relative z-10">
-            <div className="max-w-5xl">
+            <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] xl:gap-16">
+            <div>
 
               <h1 className="text-5xl lg:text-7xl font-bold leading-[1.05] tracking-[-3px]">
                 {isVi ? "Chuyên môn sâu theo từng lĩnh vực" : "Specialized Expertise Across Industries"}
@@ -35,6 +36,10 @@ export default function IndustriesPage() {
                   ? "FACS cung cấp nền tảng tư vấn tài chính, thuế và pháp lý được thiết kế phù hợp với từng lĩnh vực doanh nghiệp tại Việt Nam."
                   : "FACS delivers tailored financial, taxation and legal consulting infrastructure across diverse industries and enterprise sectors."}
               </p>
+            </div>
+              <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8, delay: 0.15 }}>
+                <SitePhoto photo={photos.industriesHero} alt={isVi ? photos.industriesHero.altVi : photos.industriesHero.alt} priority frost className="site-photo--hero aspect-[16/10] lg:aspect-[4/3]" sizes="(min-width: 1280px) 540px, (min-width: 1024px) 44vw, 100vw" />
+              </motion.div>
             </div>
           </div>
         </section>
@@ -55,7 +60,7 @@ export default function IndustriesPage() {
                     <Link to={`/industries/${industry.slug}`} className="flex h-full flex-col">
                       {/* Ảnh ngành + biểu tượng nổi ở mép dưới ảnh */}
                       <div className="ind-tile__media">
-                        <SitePhoto photo={industryPhotos[industry.slug]} alt={isVi ? industry.titleVi : industry.title} className="ind-tile__photo" sizes="(min-width: 1280px) 300px, (min-width: 768px) 45vw, 100vw" />
+                        <SitePhoto photo={industryPhotos[industry.slug]} alt={isVi ? industry.titleVi : industry.title} className="ind-tile__photo" tilt={false} sizes="(min-width: 1280px) 300px, (min-width: 768px) 45vw, 100vw" />
                         <div className="ind-tile__icon w-14 h-14 rounded-2xl bg-cyan-500/10 flex items-center justify-center">
                           <Icon size={26} className="text-cyan-400" />
                         </div>
