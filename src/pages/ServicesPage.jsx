@@ -1,11 +1,10 @@
 import Navbar from "../components/Navbar";
-import HeroInsightPanel from "../components/site/HeroInsightPanel";
 import SiteBackdrop from "../components/site/SiteBackdrop";
 import Footer from "../components/Footer";
 import AnimatedCounter from "../components/AnimatedCounter";
 
 import { motion } from "framer-motion";
-import { BarChart3, Building2, CheckCircle2, ShieldCheck } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 import { Link, useLocation } from "react-router-dom";
 import { useEffect } from "react";
@@ -17,6 +16,13 @@ export default function ServicesPage() {
   const location = useLocation();
   const { language } = useLanguage();
   const isVi = language === "vi";
+
+  // Bản đồ dịch vụ ở phần đầu trang: 9 dịch vụ chia 3 nhóm, bấm để tới thẻ chi tiết bên dưới.
+  const serviceGroups = [
+    { title: isVi ? "Kế toán, thuế và nhân sự" : "Accounting, Tax and Payroll", slugs: ["accounting-reports", "tax-compliance", "payroll-insurance"] },
+    { title: isVi ? "Pháp lý, quản trị và kiểm toán" : "Legal, Governance and Audit", slugs: ["corporate-legal", "enterprise-governance", "audit-assurance-support"] },
+    { title: isVi ? "Hệ thống, đào tạo và hỗ trợ" : "Systems, Training and Support", slugs: ["erp-consulting-implementation", "internal-training", "tailored-business-support"] },
+  ];
 
   useEffect(() => {
     if (!location.hash) return;
@@ -61,15 +67,8 @@ export default function ServicesPage() {
                 }}
               >
 
-                <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full border border-cyan-400/20 bg-cyan-500/10 text-cyan-300 text-base font-bold">
 
-                  <div className="w-2 h-2 rounded-full bg-cyan-400"></div>
-
-                  Enterprise Consulting Solutions
-
-                </div>
-
-                <h1 className="mt-8 text-5xl lg:text-7xl font-bold leading-[1.05] tracking-[-3px]">
+                <h1 className="text-5xl lg:text-7xl font-bold leading-[1.05] tracking-[-3px]">
 
                   Integrated Consulting
                   Infrastructure
@@ -128,14 +127,29 @@ export default function ServicesPage() {
                 className="relative"
               >
 
-                <HeroInsightPanel
-                  feature={{ icon: Building2, title: "Enterprise Financial Intelligence", desc: "Modern consulting systems designed to optimize operations, governance and sustainable business growth." }}
-                  stats={[
-                    { icon: ShieldCheck, value: "9", label: "Service Pillars" },
-                    { icon: BarChart3, value: "360°", label: "Advisory Coverage" },
-                  ]}
-                  scope={{ icon: CheckCircle2, title: "Strategic Advisory", subtitle: "Accounting · Tax · Legal · Governance" }}
-                />
+                <nav className="svc-map site-card" aria-label={isVi ? "Bản đồ dịch vụ" : "Service map"}>
+                  {serviceGroups.map((group) => (
+                    <div key={group.title} className="svc-map__group">
+                      <div className="svc-map__title">{group.title}</div>
+                      <ul className="svc-map__list">
+                        {group.slugs.map((slug) => {
+                          const service = services.find((item) => item.slug === slug);
+                          if (!service) return null;
+                          const Icon = service.icon;
+                          return (
+                            <li key={slug}>
+                              <Link to={{ hash: slug }} className="svc-map__item">
+                                <span className="svc-map__icon"><Icon size={18} strokeWidth={1.9} /></span>
+                                <span className="svc-map__name">{getServiceContent(service, isVi).title}</span>
+                                <ArrowRight size={16} className="svc-map__arrow" aria-hidden="true" />
+                              </Link>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  ))}
+                </nav>
 
               </motion.div>
 
@@ -152,9 +166,6 @@ export default function ServicesPage() {
 
             <div className="max-w-4xl">
 
-              <div className="text-cyan-300 mb-5 text-base lg:text-lg font-bold tracking-[0.03em]">
-                What We Provide
-              </div>
 
               <h2 className="text-4xl lg:text-5xl font-bold leading-tight">
 
@@ -199,9 +210,8 @@ export default function ServicesPage() {
                     </p>
 
                     <Link to={`/services/${service.slug}`} className="site-more mt-10">
-
-                      Learn More →
-
+                      {isVi ? "Tìm hiểu thêm" : "Learn More"}
+                      <ArrowRight size={16} aria-hidden="true" />
                     </Link>
 
                   </motion.div>
@@ -219,50 +229,36 @@ export default function ServicesPage() {
 
           <div className="container mx-auto px-6 lg:px-12">
 
-            <div className="grid lg:grid-cols-3 gap-8">
+            <h2 className="max-w-3xl text-4xl lg:text-5xl font-bold leading-tight">
+              {isVi ? "Quy trình đồng hành cùng doanh nghiệp" : "How We Work with You"}
+            </h2>
 
+            {/* Dòng thời gian: các bước nối liền nhau (số thứ tự có nghĩa vì đây là trình tự thực hiện). */}
+            <ol className="svc-timeline">
               {[
                 {
                   number: "01",
                   title: "Assessment",
                   desc: "Analyze enterprise operations, compliance status and organizational structure.",
                 },
-
                 {
                   number: "02",
                   title: "Implementation",
                   desc: "Build scalable accounting, taxation and governance systems.",
                 },
-
                 {
                   number: "03",
                   title: "Optimization",
                   desc: "Continuously improve efficiency, transparency and operational performance.",
                 },
-              ].map((item, index) => (
-
-                <motion.div
-                  key={index} 
-                  className="site-card site-tile rounded-[32px] border border-white/10 bg-white/[0.045] p-10 transition-all duration-300 hover:border-cyan-300/25 hover:bg-white/[0.055] hover:shadow-[0_24px_70px_rgba(34,211,238,0.10)]"
-                >
-
-                  <div className="text-cyan-400 text-5xl font-bold">
-                    {item.number}
-                  </div>
-
-                  <h3 className="mt-8 text-3xl font-bold">
-                    {item.title}
-                  </h3>
-
-                  <p className="mt-6 text-slate-400 text-lg leading-relaxed">
-                    {item.desc}
-                  </p>
-
-                </motion.div>
-
+              ].map((item) => (
+                <li key={item.number} className="svc-timeline__step">
+                  <span className="svc-timeline__node" aria-hidden="true">{item.number}</span>
+                  <h3 className="svc-timeline__title">{item.title}</h3>
+                  <p className="svc-timeline__desc">{item.desc}</p>
+                </li>
               ))}
-
-            </div>
+            </ol>
 
           </div>
 
@@ -277,9 +273,6 @@ export default function ServicesPage() {
 
               <div className="max-w-3xl">
 
-                <div className="text-cyan-300 mb-5 text-base lg:text-lg font-bold tracking-[0.03em]">
-                  Ready to Grow?
-                </div>
 
                 <h2 className="text-4xl lg:text-6xl font-bold leading-tight">
 

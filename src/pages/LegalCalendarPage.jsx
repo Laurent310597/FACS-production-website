@@ -244,9 +244,6 @@ export default function LegalCalendarPage() {
         <div className="z-10 container relative mx-auto px-6 lg:px-12">
           <div className="grid items-end gap-10 xl:grid-cols-[minmax(0,1fr)_440px]">
             <div className="max-w-4xl">
-              <div className="mb-6 inline-flex items-center gap-3 rounded-full border border-cyan-400/20 bg-cyan-500/10 px-4 py-2 text-base font-bold text-cyan-300">
-                <CalendarCheck2 size={16} /> {isVi ? "Tiện ích tuân thủ doanh nghiệp" : "Business compliance resource"}
-              </div>
               <h1 className="text-5xl font-bold leading-[1.05] tracking-[-3px] lg:text-7xl">
                 {isVi ? "Lịch pháp lý doanh nghiệp" : "Corporate Legal Calendar"}
               </h1>

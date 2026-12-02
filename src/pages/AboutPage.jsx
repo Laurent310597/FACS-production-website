@@ -1,11 +1,12 @@
 import Navbar from "../components/Navbar";
-import HeroInsightPanel from "../components/site/HeroInsightPanel";
+import SitePhoto from "../components/site/SitePhoto";
+import { photos } from "../data/photos";
 import SiteBackdrop from "../components/site/SiteBackdrop";
 import Footer from "../components/Footer";
 import AnimatedCounter from "../components/AnimatedCounter";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Building2, ShieldCheck, Briefcase, BarChart3, Target, Eye, Gem, Mail, Phone, ArrowRight } from "lucide-react";
+import { Target, Eye, Gem, Mail, Phone, ArrowRight } from "lucide-react";
 import { useLanguage } from "../components/LanguageContext";
 import { leadership } from "../data/team";
 
@@ -36,37 +37,27 @@ export default function AboutPage() {
           <div className="container mx-auto px-6 lg:px-12 relative z-10">
             <div className="grid lg:grid-cols-2 gap-20 items-center">
               <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }}>
-                <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full border border-cyan-400/20 bg-cyan-500/10 text-cyan-300 text-base font-bold">
-                  <div className="w-2 h-2 rounded-full bg-cyan-400" />
-                  Trusted by 100+ Enterprises
-                </div>
-                <h1 className="mt-8 text-5xl lg:text-7xl font-bold leading-[1.05] tracking-[-3px] text-balance">
+                <h1 className="text-5xl lg:text-7xl font-bold leading-[1.05] tracking-[-3px] text-balance">
                   {isVi ? "Đồng hành cùng doanh nghiệp trên mọi chặng phát triển" : "Partnering with Enterprises at Every Stage of Growth"}
                 </h1>
                 <p className="mt-10 text-slate-400 text-xl leading-relaxed text-pretty max-w-4xl">
                   FACS is a strategic consulting partner delivering accounting, taxation, legal and operational solutions designed for sustainable enterprise growth.
                 </p>
+                {/* Số liệu riêng của trang Giới thiệu (con người, văn phòng) – không lặp số liệu trang chủ. */}
                 <div className="mt-12 grid grid-cols-2 gap-8 max-w-lg">
                   <div>
-                    <AnimatedCounter value="100+" className="text-5xl font-bold" />
-                    <div className="mt-2 text-slate-400">Enterprise Clients</div>
+                    <AnimatedCounter value={String(leadership.length)} className="text-5xl font-bold" />
+                    <div className="mt-2 text-slate-400">{isVi ? "Thành viên ban lãnh đạo" : "Leadership Team Members"}</div>
                   </div>
                   <div>
-                    <AnimatedCounter value="10+" className="text-5xl font-bold" />
-                    <div className="mt-2 text-slate-400">Years of Experience</div>
+                    <AnimatedCounter value="2" className="text-5xl font-bold" />
+                    <div className="mt-2 text-slate-400">{isVi ? "Văn phòng tại TP. Hồ Chí Minh" : "Offices in Ho Chi Minh City"}</div>
                   </div>
                 </div>
               </motion.div>
 
               <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8 }} className="relative">
-                <HeroInsightPanel
-                  feature={{ icon: BarChart3, title: "Enterprise Financial Intelligence", desc: "Modern consulting systems designed to optimize operations, compliance and sustainable growth." }}
-                  stats={[
-                    { icon: ShieldCheck, value: "8", label: "Industry Sectors" },
-                    { icon: Building2, value: "10+", label: "Strategic Partners" },
-                  ]}
-                  scope={{ icon: Briefcase, title: "Strategic Advisory", subtitle: "Accounting · Tax · Legal · Governance" }}
-                />
+                <SitePhoto photo={photos.office} alt={isVi ? photos.office.altVi : photos.office.alt} priority className="site-photo--hero aspect-[4/5] xl:aspect-[5/6]" sizes="(min-width: 1280px) 560px, 46vw" />
               </motion.div>
             </div>
           </div>
@@ -76,7 +67,6 @@ export default function AboutPage() {
           <div className="container mx-auto px-6 lg:px-12">
             <div className="grid lg:grid-cols-2 gap-20 items-start">
               <div>
-                <div className="text-cyan-300 mb-5 text-base lg:text-lg font-bold tracking-[0.03em]">About FACS</div>
                 <h2 className="text-4xl lg:text-5xl font-bold leading-tight text-balance">A trusted comprehensive strategic partner</h2>
               </div>
               <div className="space-y-7 text-slate-400 text-lg leading-relaxed text-pretty">
@@ -130,7 +120,6 @@ export default function AboutPage() {
         <section className="py-32">
           <div className="container mx-auto px-6 lg:px-12">
             <div className="max-w-4xl">
-              <div className="text-cyan-300 mb-5 text-base lg:text-lg font-bold tracking-[0.03em]">Leadership Team</div>
               <h2 className="text-4xl lg:text-5xl font-bold leading-tight text-balance">Experienced leadership for professional enterprise advisory</h2>
               <p className="mt-8 text-slate-400 text-lg leading-relaxed text-pretty">Our leadership team combines financial, tax, legal, client relationship and operational advisory experience to help clients make confident decisions with clarity and discipline.</p>
             </div>

@@ -97,11 +97,6 @@ export default function CoreServicesShowcase({ isVi }) {
       </div>
 
       <div className="svc-show__body container relative z-10 mx-auto px-6 lg:px-12">
-        <div className="svc-show__eyebrow">
-          <span>{isVi ? "Dịch vụ trọng tâm" : "Core services"}</span>
-          <span className="svc-show__dot" aria-hidden="true" />
-          <span className="svc-show__note">{isVi ? "4 dịch vụ thế mạnh FACS cung cấp thường xuyên nhất" : "Our four most frequently delivered services"}</span>
-        </div>
 
         {/* Vùng tiêu đề + mô tả giữ chiều cao của dịch vụ dài nhất (bản ẩn xếp chồng) → nút bên dưới không bị đẩy khi đổi dịch vụ. */}
         <div className="svc-show__headline" id="svc-show-panel" role="tabpanel" aria-live={paused ? "polite" : "off"}>

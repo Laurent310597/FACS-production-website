@@ -7,10 +7,11 @@ import AnimatedCounter from "../components/AnimatedCounter";
 import { motion } from "framer-motion";
 import { getServiceContent, services } from "../data/services";
 import { useLanguage } from "../components/LanguageContext";
-import { ShieldCheck, BarChart3, Building2, Handshake, BriefcaseBusiness, ArrowRight, UserRoundPlus } from "lucide-react";
+import { Handshake, ArrowRight, UserRoundPlus } from "lucide-react";
 import AmpTitle from "../components/site/AmpTitle";
+import SitePhoto from "../components/site/SitePhoto";
+import { photos } from "../data/photos";
 
-const labelClass = "text-cyan-300 mb-5 text-base lg:text-lg font-bold tracking-[0.03em]";
 const containerClass = "container mx-auto px-6 lg:px-12";
 
 export default function HomePage() {
@@ -20,51 +21,39 @@ export default function HomePage() {
   const insightCards = isVi
     ? [
         {
-          no: "01",
           title: "Bối cảnh thị trường",
           text: "Doanh nghiệp tại Việt Nam đang vận hành trong môi trường đòi hỏi cao hơn về tài chính, thuế, pháp lý và quản trị ngay từ giai đoạn đầu.",
         },
         {
-          no: "02",
           title: "Vì sao FACS ra đời",
           text: "FACS được xây dựng để giúp doanh nghiệp thay thế cách quản trị rời rạc bằng một nền tảng chuyên nghiệp, rõ ràng và có khả năng mở rộng.",
         },
         {
-          no: "03",
           title: "Giá trị mang lại",
           text: "Chúng tôi giúp ban lãnh đạo giảm rủi ro tuân thủ, cải thiện chất lượng ra quyết định và xây dựng hệ thống vận hành hỗ trợ tăng trưởng bền vững.",
         },
       ]
     : [
         {
-          no: "01",
           title: "Market Context",
           text: "Vietnamese enterprises are operating in a more demanding environment, where finance, tax, legal and governance decisions must be aligned from the beginning.",
         },
         {
-          no: "02",
           title: "Why FACS Exists",
           text: "FACS was established to help businesses replace fragmented administration with clear, reliable and scalable professional infrastructure.",
         },
         {
-          no: "03",
           title: "Value Delivered",
           text: "We help management reduce compliance risk, improve decision quality and build operating systems that support sustainable growth.",
         },
       ];
 
+  // Một hàng số liệu duy nhất ở phần đầu trang (không lặp lại ở chỗ khác trên trang chủ).
   const heroStats = [
     ["100+", isVi ? "Khách hàng doanh nghiệp" : "Enterprise Clients"],
+    ["10+", isVi ? "Năm kinh nghiệm" : "Years of Experience"],
     ["9", isVi ? "Nhóm dịch vụ" : "Service Pillars"],
     ["8", isVi ? "Lĩnh vực chuyên sâu" : "Industry Sectors"],
-    ["10+", isVi ? "Đối tác chiến lược" : "Strategic Partners"],
-  ];
-
-  const visualStats = [
-    [BriefcaseBusiness, "9", isVi ? "Nhóm dịch vụ" : "Service Pillars"],
-    [ShieldCheck, "100%", isVi ? "Tuân thủ" : "Compliance"],
-    [BarChart3, "8", isVi ? "Lĩnh vực" : "Industry Sectors"],
-    [Handshake, "10+", isVi ? "Đối tác" : "Strategic Partners"],
   ];
 
   // Khối kêu gọi cuối trang: hai lối đi – khách hàng → Liên hệ, ứng viên → Tuyển dụng.
@@ -100,8 +89,7 @@ export default function HomePage() {
           <div className="absolute left-0 top-0 h-[500px] w-[500px] rounded-full bg-cyan-500/10 blur-[120px]" />
           <div className={`${containerClass} relative z-10`}>
             <div className="grid items-center gap-16 lg:grid-cols-[1.02fr_0.98fr] xl:gap-20">
-              <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 3.2 }}>
-                <div className={labelClass}>{isVi ? "Về FACS" : "About FACS"}</div>
+              <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.15 }}>
                 <h1 className="text-5xl font-bold leading-[1.05] tracking-[-3px] lg:text-7xl">
                   {isVi ? "Nền tảng tài chính chiến lược cho doanh nghiệp hiện đại" : "Strategic Financial Infrastructure for Modern Enterprises"}
                 </h1>
@@ -128,27 +116,8 @@ export default function HomePage() {
                 </div>
               </motion.div>
 
-              <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8, delay: 3.35 }} className="relative hidden lg:block">
-                <div className="site-card rounded-[40px] border border-white/10 bg-white/[0.045] p-8 shadow-[0_24px_90px_rgba(0,0,0,0.28)] backdrop-blur-xl xl:p-10">
-                  <div className="grid grid-cols-2 gap-6">
-                    {visualStats.map(([Icon, value, label]) => (
-                      <div key={label} className="site-card site-tile rounded-3xl border border-white/10 bg-[#111827]/80 p-7 transition-all duration-300 hover:-translate-y-1 hover:border-cyan-300/25 hover:bg-white/[0.055]">
-                        <Icon size={38} className="text-cyan-400" />
-                        <AnimatedCounter value={value} className="mt-6 block text-4xl font-bold" />
-                        <div className="mt-2 text-slate-400">{label}</div>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="site-card mt-6 rounded-[32px] border border-cyan-400/10 bg-gradient-to-br from-cyan-500/10 to-blue-500/10 p-9">
-                    <Building2 size={56} className="text-cyan-400" />
-                    <div className="font-heading mt-7 text-3xl font-bold leading-snug">{isVi ? "Năng lực tài chính doanh nghiệp" : "Enterprise Financial Intelligence"}</div>
-                    <p className="mt-5 leading-relaxed text-slate-400">
-                      {isVi
-                        ? "Hệ thống tư vấn hiện đại được thiết kế để tối ưu vận hành, tăng cường tuân thủ và hỗ trợ tăng trưởng bền vững."
-                        : "Modern consulting systems designed to optimize operations, compliance and sustainable growth."}
-                    </p>
-                  </div>
-                </div>
+              <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.9, delay: 0.3 }} className="relative hidden lg:block">
+                <SitePhoto photo={photos.team} alt={isVi ? photos.team.altVi : photos.team.alt} priority className="site-photo--hero aspect-[4/5] xl:aspect-[5/6]" sizes="(min-width: 1280px) 560px, 46vw" />
               </motion.div>
             </div>
           </div>
@@ -159,7 +128,6 @@ export default function HomePage() {
             <div className="grid gap-8 lg:grid-cols-3">
               {insightCards.map((card, i) => (
                 <motion.div key={card.title} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.25 }} transition={{ duration: 0.7, delay: i * 0.08 }} className="site-card site-tile h-full rounded-[32px] border border-white/10 bg-white/[0.045] p-8 backdrop-blur-xl transition-all duration-500 hover:-translate-y-1 hover:border-cyan-300/25">
-                  <div className={labelClass}>{card.no}</div>
                   <h3 className="text-2xl font-bold">{card.title}</h3>
                   <p className="mt-5 leading-relaxed text-slate-400">{card.text}</p>
                 </motion.div>
@@ -172,7 +140,6 @@ export default function HomePage() {
           <div className={containerClass}>
             <div className="grid items-center gap-16 lg:grid-cols-2 xl:gap-20">
               <motion.div initial={{ opacity: 0, x: -40 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.25 }} transition={{ duration: 0.8 }}>
-                <div className={labelClass}>{isVi ? "Sứ mệnh của chúng tôi" : "Our Mission"}</div>
                 <h2 className="text-4xl font-bold leading-tight lg:text-5xl">{isVi ? "Kiến tạo nền tảng vận hành doanh nghiệp thông minh hơn" : "Building Smarter Business Infrastructure"}</h2>
                 <p className="mt-8 text-lg leading-relaxed text-slate-400">
                   {isVi
@@ -185,17 +152,8 @@ export default function HomePage() {
                     : "FACS was established to simplify complexity, optimize systems and empower enterprises to focus on sustainable growth."}
                 </p>
               </motion.div>
-              <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true, amount: 0.25 }} transition={{ duration: 0.8 }}>
-                <div className="site-card rounded-[40px] border border-white/10 bg-white/[0.045] p-8 shadow-[0_24px_90px_rgba(0,0,0,0.28)] backdrop-blur-xl lg:p-10">
-                  <div className="grid gap-6 sm:grid-cols-2">
-                    {heroStats.map(([value, label]) => (
-                      <div key={label} className="site-card site-tile rounded-3xl border border-white/10 bg-[#111827]/80 p-8 transition-all duration-300 hover:border-cyan-300/20">
-                        <div className="text-slate-400">{label}</div>
-                        <AnimatedCounter value={value} className="mt-5 block text-6xl font-bold" />
-                      </div>
-                    ))}
-                  </div>
-                </div>
+              <motion.div initial={{ opacity: 0, scale: 0.97 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true, amount: 0.25 }} transition={{ duration: 0.8 }}>
+                <SitePhoto photo={photos.accounting} alt={isVi ? photos.accounting.altVi : photos.accounting.alt} className="aspect-[4/3]" sizes="(min-width: 1024px) 45vw, 100vw" />
               </motion.div>
             </div>
           </div>
@@ -206,7 +164,6 @@ export default function HomePage() {
         <section className="border-b border-white/10 py-32">
           <div className={containerClass}>
             <div className="max-w-4xl">
-              <div className={labelClass}>{isVi ? "Chúng tôi làm gì" : "What We Do"}</div>
               <h2 className="text-4xl font-bold leading-tight lg:text-5xl">{isVi ? "Giải pháp tư vấn tích hợp" : "Integrated Consulting Solutions"}</h2>
             </div>
             <div className="mt-20 grid gap-8 md:grid-cols-2 xl:grid-cols-3">
@@ -235,7 +192,6 @@ export default function HomePage() {
               <div className="build-cta__grid" aria-hidden="true" />
               <div className="relative z-10 grid items-center gap-12 lg:grid-cols-[0.95fr_1.05fr] xl:gap-16">
                 <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.3 }} transition={{ duration: 0.7 }}>
-                  <div className={labelClass}>{isVi ? "Cùng kiến tạo giá trị" : "Let’s Build Together"}</div>
                   <h2 className="text-4xl font-bold leading-tight lg:text-6xl">{isVi ? "Hiện đại hóa nền tảng vận hành doanh nghiệp" : "Modernize Your Business Infrastructure"}</h2>
                   <p className="mt-8 text-lg leading-relaxed text-slate-300">
                     {isVi

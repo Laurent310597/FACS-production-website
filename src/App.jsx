@@ -50,7 +50,6 @@ import MouseGlow from "./components/MouseGlow";
 import useSiteMotion from "./components/site/useSiteMotion";
 import SiteThemeManager from "./components/site/SiteThemeManager";
 import SiteRail from "./components/site/SiteRail";
-import SiteSideDecor from "./components/site/SiteSideDecor";
 import { LanguageProvider, useLanguage } from "./components/LanguageContext";
 
 // Intro trang chủ: phủ kín (nền đặc theo tông Sáng/Tối) → trang chủ phía sau không lộ ra.
@@ -215,7 +214,6 @@ export default function App() {
         <SiteMotion />
         <SiteThemeManager />
         <SiteRail />
-        <SiteSideDecor />
         <HomeIntroOverlay onDone={bumpIntro} />
         {/* Thông báo dạng toast cho CMS; giữ qua các lần chuyển trang */}
         <IntroContext.Provider value={introRun}>
