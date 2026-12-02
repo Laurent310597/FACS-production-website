@@ -1,26 +1,26 @@
-// Ảnh minh hoạ (Unsplash – miễn phí dùng thương mại theo Unsplash License, không bắt buộc ghi nguồn).
-// TẠM THỜI: nên thay bằng ảnh chụp thật của đội ngũ / văn phòng FACS khi có (chỉ cần đổi `id` hoặc trỏ sang ảnh trong /public).
+// Ảnh do FACS cung cấp, đã chỉnh màu theo tông thương hiệu (navy / cyan), lưu trong /public/images/site.
 export const photos = {
-  team: {
-    id: "photo-1530099486328-e021101a494a",
-    credit: "Akson / Unsplash",
-    alt: "Business team meeting in a modern office",
-    altVi: "Đội ngũ đang trao đổi công việc trong văn phòng hiện đại",
+  homeHero: {
+    src: "/images/site/home-hero",
+    widths: [480, 768, 1080, 1440],
+    alt: "Modern glass office towers against a blue sky",
+    altVi: "Tòa nhà văn phòng kính hiện đại dưới nền trời xanh",
   },
-  office: {
-    id: "photo-1531973576160-7125cd663d86",
-    credit: "LYCS Architecture / Unsplash",
-    alt: "Colleagues collaborating in a bright open office",
-    altVi: "Không gian làm việc mở, đồng nghiệp đang phối hợp",
+  homeMission: {
+    src: "/images/site/home-mission",
+    widths: [480, 768, 1080, 1440, 1920],
+    alt: "Aerial view of a container port",
+    altVi: "Toàn cảnh cảng container nhìn từ trên cao",
   },
-  accounting: {
-    id: "photo-1554224155-6726b3ff858f",
-    credit: "Bench Accounting / Unsplash",
-    alt: "Reviewing financial documents with a calculator",
-    altVi: "Rà soát chứng từ tài chính cùng máy tính",
+  aboutHero: {
+    src: "/images/site/about-hero",
+    widths: [480, 768, 1080, 1440],
+    alt: "Wind turbines across green hills",
+    altVi: "Cánh đồng điện gió trên những ngọn đồi xanh",
   },
 };
 
+// Ảnh minh hoạ Unsplash (miễn phí dùng thương mại theo Unsplash License, không bắt buộc ghi nguồn).
 // Ảnh theo lĩnh vực (khoá = slug trong data/industries.js).
 export const industryPhotos = {
   manufacturing: { id: "photo-1581091226825-a6a2a5aee158", credit: "ThisisEngineering / Unsplash" },

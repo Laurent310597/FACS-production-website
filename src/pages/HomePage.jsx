@@ -117,7 +117,7 @@ export default function HomePage() {
               </motion.div>
 
               <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.9, delay: 0.3 }} className="relative hidden lg:block">
-                <SitePhoto photo={photos.team} alt={isVi ? photos.team.altVi : photos.team.alt} priority className="site-photo--hero aspect-[4/5] xl:aspect-[5/6]" sizes="(min-width: 1280px) 560px, 46vw" />
+                <SitePhoto photo={photos.homeHero} alt={isVi ? photos.homeHero.altVi : photos.homeHero.alt} priority className="site-photo--hero aspect-[4/5] xl:aspect-[5/6]" sizes="(min-width: 1280px) 560px, (min-width: 1024px) 46vw, 100vw" />
               </motion.div>
             </div>
           </div>
@@ -153,7 +153,7 @@ export default function HomePage() {
                 </p>
               </motion.div>
               <motion.div initial={{ opacity: 0, scale: 0.97 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true, amount: 0.25 }} transition={{ duration: 0.8 }}>
-                <SitePhoto photo={photos.accounting} alt={isVi ? photos.accounting.altVi : photos.accounting.alt} className="aspect-[4/3]" sizes="(min-width: 1024px) 45vw, 100vw" />
+                <SitePhoto photo={photos.homeMission} alt={isVi ? photos.homeMission.altVi : photos.homeMission.alt} className="aspect-[4/3]" sizes="(min-width: 1024px) 45vw, 100vw" />
               </motion.div>
             </div>
           </div>
