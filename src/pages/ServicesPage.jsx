@@ -85,7 +85,7 @@ export default function ServicesPage() {
                     <AnimatedCounter value="9" className="text-5xl font-bold" />
 
                     <div className="mt-2 text-slate-400">
-                      Service Pillars
+                      Core Services
                     </div>
 
                   </div>

@@ -2221,100 +2221,6 @@ html.theme-light .hdr-lang button.is-on {
 html.theme-light .hdr-sep { background: rgb(30 64 175 / 0.16); }
 html.theme-light .hdr-tool.hdr-tool--danger:hover { border-color: rgb(225 29 72 / 0.4); color: #be123c; }
 
-/* ═══════════════ Trang chủ – khối "Cùng kiến tạo giá trị": hai lối đi khách hàng / ứng viên ═══════════════ */
-.build-cta__glow {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(520px circle at 88% 12%, rgb(34 211 238 / 0.16), transparent 70%),
-    radial-gradient(460px circle at 8% 100%, rgb(59 130 246 / 0.16), transparent 70%);
-}
-.build-cta__grid {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image: radial-gradient(rgb(125 211 252 / 0.22) 1px, transparent 1.4px);
-  background-size: 22px 22px;
-  -webkit-mask-image: linear-gradient(105deg, transparent 30%, #000 85%);
-  mask-image: linear-gradient(105deg, transparent 30%, #000 85%);
-  opacity: 0.7;
-}
-.build-cta__paths {
-  display: grid;
-  grid-auto-rows: 1fr;
-  gap: 20px;
-}
-.build-path > .min-w-0 {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-.build-path__btn { margin-top: auto !important; white-space: nowrap; }
-.build-path__desc { margin-bottom: 20px; }
-.build-path {
-  display: flex;
-  gap: 20px;
-  padding: 28px;
-  border-radius: 28px;
-  border: 1px solid rgb(255 255 255 / 0.1);
-  background: rgb(255 255 255 / 0.05);
-}
-.build-path__icon {
-  display: inline-flex;
-  flex: none;
-  width: 56px;
-  height: 56px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 18px;
-  background: linear-gradient(135deg, #0ea5e9, #2563eb);
-  color: #fff;
-  box-shadow: 0 12px 28px -12px rgb(14 165 233 / 0.8);
-  transition: scale 0.35s, rotate 0.35s;
-}
-.build-path__eyebrow {
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #7dd3fc;
-}
-.build-path__title {
-  margin-top: 6px;
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1.25;
-}
-.build-path__desc {
-  margin-top: 10px;
-  line-height: 1.65;
-  color: var(--color-slate-400);
-  text-align: left !important;
-}
-.build-path__btn {
-  display: inline-flex;
-  height: 48px;
-  margin-top: 20px;
-  align-items: center;
-  gap: 8px;
-  padding: 0 20px;
-  border-radius: 16px;
-  font-weight: 600;
-}
-.build-path__btn svg { transition: translate 0.25s; }
-.build-path__btn:hover svg { translate: 3px 0; }
-@media (max-width: 479px) {
-  .build-path { flex-direction: column; padding: 24px; }
-}
-html.theme-light .build-cta__grid { background-image: radial-gradient(rgb(14 116 220 / 0.2) 1px, transparent 1.4px); }
-html.theme-light .build-cta__glow {
-  background:
-    radial-gradient(520px circle at 88% 12%, rgb(56 189 248 / 0.18), transparent 70%),
-    radial-gradient(460px circle at 8% 100%, rgb(99 102 241 / 0.1), transparent 70%);
-}
-html.theme-light .build-path__eyebrow { color: #0369a1; }
-
 /* ═══════════════ Rà soát tương phản nền sáng: chữ nhấn cyan đạt chuẩn WCAG AA (≥ 4.5:1) trên nền trắng/kính ═══════════════
    Chỉ đổi màu CHỮ (không đổi nền/viền cyan), và bỏ qua các khối vẫn giữ bảng màu tối: chân trang, lớp phủ ảnh, bảng lịch. */
 html.theme-light :is(.text-cyan-300, .text-cyan-400):not(.facs-cms *, footer *, [class*="from-[#0d1726]"] *, [class*="from-[#0f1c2e]"] *, [class*="linear-gradient(145deg,rgba(218"] *) {
@@ -3660,7 +3566,7 @@ main :is(.site-tile, .site-card:not(:has(input, textarea, select))).is-in:active
 
 
 /* Biểu tượng trong thẻ: một hiệu ứng, một màu duy nhất cho mọi thẻ. */
-main :is(.site-card, .site-tile) :is(.build-path__icon, :is(div, span)[class*="rounded"][class*="w-1"][class*="h-1"]:has(> svg:only-child)) {
+main :is(.site-card, .site-tile) :is(:is(div, span)[class*="rounded"][class*="w-1"][class*="h-1"]:has(> svg:only-child)) {
   scale: none;
   rotate: none;
   translate: none;
@@ -3673,14 +3579,14 @@ main :is(.site-card, .site-tile) :is(.build-path__icon, :is(div, span)[class*="r
   will-change: transform;
   backface-visibility: hidden;
 }
-main :is(.site-card, .site-tile):hover :is(.build-path__icon, :is(div, span)[class*="rounded"][class*="w-1"][class*="h-1"]:has(> svg:only-child)):not(:is(.site-card, .site-tile):not(:hover) *) {
+main :is(.site-card, .site-tile):hover :is(:is(div, span)[class*="rounded"][class*="w-1"][class*="h-1"]:has(> svg:only-child)):not(:is(.site-card, .site-tile):not(:hover) *) {
   transform: translate3d(0, -3px, 0) rotate(-6deg) scale(1.06);
   background-color: #0891b2 !important;
   background-image: none !important;
   color: #fff !important;
   box-shadow: 0 12px 26px -10px rgb(8 145 178 / 0.75), inset 0 1px 0 rgb(255 255 255 / 0.35) !important;
 }
-main :is(.site-card, .site-tile):hover :is(.build-path__icon, :is(div, span)[class*="rounded"][class*="w-1"][class*="h-1"]:has(> svg:only-child)):not(:is(.site-card, .site-tile):not(:hover) *) > svg {
+main :is(.site-card, .site-tile):hover :is(:is(div, span)[class*="rounded"][class*="w-1"][class*="h-1"]:has(> svg:only-child)):not(:is(.site-card, .site-tile):not(:hover) *) > svg {
   color: #fff !important;
 }
 
@@ -3706,7 +3612,7 @@ html.theme-light :is(.group:hover .site-more, .site-more:hover) { color: #075985
 
 @media (prefers-reduced-motion: reduce) {
   main :is(.site-card, .site-tile).is-in::after { animation: none; }
-  main :is(.site-card, .site-tile):hover :is(.build-path__icon, :is(div, span)[class*="rounded"][class*="w-1"][class*="h-1"]:has(> svg:only-child)) { transform: none; }
+  main :is(.site-card, .site-tile):hover :is(:is(div, span)[class*="rounded"][class*="w-1"][class*="h-1"]:has(> svg:only-child)) { transform: none; }
 }
 
 /* ───────── 2. Header: thanh kính trong suốt + đèn chiếu tab (tối giản) ───────── */

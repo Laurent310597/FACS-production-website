@@ -19,7 +19,7 @@ export const leadership = [
     credentialsVi: ["MBA", "CMA", "CIMA", "APC", "CPTA", "CA", "Luật sư tập sự"],
     experience: "10+ years of advisory experience",
     experienceVi: "Hơn 10 năm kinh nghiệm tư vấn",
-    headline: "Strategic finance, accounting, tax and business advisory leadership",
+    headline: "Strategic Finance, Accounting, Tax and Business Advisory Leadership",
     headlineVi: "Năng lực lãnh đạo tư vấn chiến lược về tài chính, kế toán, thuế và doanh nghiệp",
     summary:
       "Mr. Tu Nguyen has more than 10 years of experience in accounting, tax, business and management advisory. He has held senior positions in major audit and consulting firms and has served as financial advisor, expert consultant and chief accountant for FDI enterprises in Vietnam.",
@@ -56,7 +56,7 @@ export const leadership = [
     credentialsVi: ["APC", "CPTA", "CA", "MA", "Luật sư tập sự"],
     experience: "Nearly 10 years of tax and accounting advisory experience",
     experienceVi: "Gần 10 năm kinh nghiệm tư vấn thuế và kế toán",
-    headline: "Tax, payroll, insurance and compliance advisory expertise",
+    headline: "Tax, Payroll, Insurance and Compliance Advisory Expertise",
     headlineVi: "Chuyên môn tư vấn thuế, lương, bảo hiểm và tuân thủ doanh nghiệp",
     summary:
       "Ms. Thanh Huynh has nearly 10 years of experience in accounting and tax advisory, payroll and insurance compliance. She has participated in multiple tax audit support projects, assisting clients with preparation, working sessions, explanations and follow-up actions with tax authorities.",
@@ -93,7 +93,7 @@ export const leadership = [
     credentialsVi: ["CPTA", "CA", "MA"],
     experience: "Nearly 10 years of tax, accounting and business setup experience",
     experienceVi: "Gần 10 năm kinh nghiệm về thuế, kế toán và thành lập doanh nghiệp",
-    headline: "Client-focused tax, accounting and new business setup advisory",
+    headline: "Client-Focused Tax, Accounting and New Business Setup Advisory",
     headlineVi: "Tư vấn thuế, kế toán và thành lập doanh nghiệp mới với trọng tâm khách hàng",
     summary:
       "Ms. Yen Doan has nearly 10 years of experience in tax, accounting, business establishment and new enterprise organization. She supports clients in preparing for tax audits, working with inspection teams, explaining matters and resolving follow-up requirements.",

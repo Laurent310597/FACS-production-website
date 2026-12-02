@@ -26,7 +26,7 @@ export default function TeamMemberDetailPage() {
           <div className="absolute left-0 top-0 h-[520px] w-[520px] rounded-full bg-cyan-500/10 blur-[130px]" />
           <div className="container relative z-10 mx-auto px-6 lg:px-12">
             <Link to="/about" className="inline-flex items-center gap-2 rounded-full border border-cyan-200/20 bg-cyan-400/8 px-4 py-2 text-sm font-bold text-cyan-200 transition-all duration-300 hover:bg-cyan-300 hover:text-[#06111f]">
-              <ArrowLeft size={16} /> {isVi ? "Trở về đội ngũ" : "Back to leadership"}
+              <ArrowLeft size={16} /> {isVi ? "Quay lại Ban lãnh đạo" : "Back to Leadership"}
             </Link>
 
             <div className="mt-12 grid items-center gap-12 lg:grid-cols-[0.88fr_1.12fr] lg:gap-16">

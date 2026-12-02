@@ -62,7 +62,7 @@ export default function AboutPage() {
             {/* Trái: tiêu đề + ảnh, cao bằng khối nội dung bên phải. */}
             <div className="grid lg:grid-cols-2 gap-14 xl:gap-20 items-stretch">
               <div className="flex flex-col gap-10">
-                <h2 className="text-4xl lg:text-5xl font-bold leading-tight text-balance">A trusted comprehensive strategic partner</h2>
+                <h2 className="text-4xl lg:text-5xl font-bold leading-tight text-balance">A Trusted Comprehensive Strategic Partner</h2>
                 <SitePhoto photo={photos.aboutPartner} alt={isVi ? photos.aboutPartner.altVi : photos.aboutPartner.alt} className="aspect-[16/10] lg:aspect-auto lg:min-h-[260px] lg:flex-1" sizes="(min-width: 1024px) 45vw, 100vw" />
               </div>
               <div className="space-y-7 text-slate-400 text-lg leading-relaxed text-pretty lg:self-center">
@@ -78,9 +78,9 @@ export default function AboutPage() {
           <div className="container mx-auto px-6 lg:px-12">
             <div className="grid lg:grid-cols-3 gap-8">
               {[
-                { icon: Eye, label: "Our Vision", title: "To become a trusted strategic partner for sustainable growth", desc: "FACS aims to accompany enterprises from formation to growth by simplifying compliance, improving transparency and supporting operational excellence." },
-                { icon: Target, label: "Our Mission", title: "To deliver professional, practical and timely solutions", desc: "We provide integrated consulting support that helps businesses save time, control costs and focus on their core growth agenda." },
-                { icon: Gem, label: "Our Core Values", title: "Professionalism, transparency and dedicated partnership", desc: "Our work is grounded in accuracy, integrity, responsiveness and a service mindset that places long-term client value at the center." },
+                { icon: Eye, label: "Our Vision", title: "To Become a Trusted Strategic Partner for Sustainable Growth", desc: "FACS aims to accompany enterprises from formation to growth by simplifying compliance, improving transparency and supporting operational excellence." },
+                { icon: Target, label: "Our Mission", title: "To Deliver Professional, Practical and Timely Solutions", desc: "We provide integrated consulting support that helps businesses save time, control costs and focus on their core growth agenda." },
+                { icon: Gem, label: "Our Core Values", title: "Professionalism, Transparency and Dedicated Partnership", desc: "Our work is grounded in accuracy, integrity, responsiveness and a service mindset that places long-term client value at the center." },
               ].map((item) => {
                 const Icon = item.icon;
                 return (
@@ -103,7 +103,7 @@ export default function AboutPage() {
         <section id="leadership" className="scroll-mt-24 py-32">
           <div className="container mx-auto px-6 lg:px-12">
             <div className="max-w-4xl">
-              <h2 className="text-4xl lg:text-5xl font-bold leading-tight text-balance">Experienced leadership for professional enterprise advisory</h2>
+              <h2 className="text-4xl lg:text-5xl font-bold leading-tight text-balance">Experienced Leadership for Professional Enterprise Advisory</h2>
               <p className="mt-8 text-slate-400 text-lg leading-relaxed text-pretty">Our leadership team combines financial, tax, legal, client relationship and operational advisory experience to help clients make confident decisions with clarity and discipline.</p>
             </div>
 

@@ -101,15 +101,23 @@ export default function useSiteMotion() {
       requestAnimationFrame(() => watch(document.body));
       mo = new MutationObserver((records) => {
         requestAnimationFrame(() => {
-          for (const rec of records)
+          for (const rec of records) {
+            // React có thể tái dùng cùng một thẻ div và chỉ đổi className (vd. khung chờ → trạng thái trống),
+            // nên phải xét cả thay đổi class, không chỉ nút mới thêm.
+            if (rec.type === "attributes") {
+              const t = rec.target;
+              if (t instanceof Element && t.matches(".site-card:not(.is-in)")) consider(t);
+              continue;
+            }
             rec.addedNodes.forEach((n) => {
               if (!(n instanceof Element)) return;
               if (n.matches(".site-card:not(.is-in)")) consider(n);
               watch(n);
             });
+          }
         });
       });
-      mo.observe(document.body, { childList: true, subtree: true });
+      mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
     }
 
     return () => {

@@ -83,7 +83,7 @@ export default function HomeInsights({ isVi }) {
                 <h2 className="home-feature__title">{heroLocalized.title}</h2>
                 {heroLocalized.excerpt && <p className="home-feature__excerpt">{heroLocalized.excerpt}</p>}
                 <Link to={`/insights/${heroLocalized.slug}`} className="home-feature__btn">
-                  {isVi ? "Đọc thêm" : "Read more"}
+                  {isVi ? "Đọc thêm" : "Read More"}
                   <ArrowRight size={17} />
                 </Link>
               </>
@@ -103,7 +103,7 @@ export default function HomeInsights({ isVi }) {
                     : "Practical perspectives on accounting, tax, finance, legal compliance and governance for enterprises in Vietnam."}
                 </p>
                 <Link to="/insights" className="home-feature__btn">
-                  {isVi ? "Xem các bài viết" : "Browse insights"}
+                  {isVi ? "Xem các bài viết" : "Browse Insights"}
                   <ArrowRight size={17} />
                 </Link>
               </>
@@ -118,7 +118,7 @@ export default function HomeInsights({ isVi }) {
           <div className="flex flex-wrap items-end justify-between gap-6">
             <h2 className="text-4xl font-bold leading-tight lg:text-5xl">{isVi ? "Góc nhìn nổi bật" : "Featured Insights"}</h2>
             <Link to="/insights" className="site-more">
-              {isVi ? "Xem tất cả bài viết" : "View all insights"}
+              {isVi ? "Xem tất cả bài viết" : "View All Insights"}
               <ArrowRight size={16} />
             </Link>
           </div>

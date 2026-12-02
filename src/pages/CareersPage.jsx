@@ -220,7 +220,7 @@ export default function CareersPage() {
                     : "Build your career in a modern consulting environment focused on impact, innovation and sustainable growth."}
                 </p>
                 <Link to="/careers/apply" className="site-cta mt-10 inline-flex rounded-2xl bg-cyan-500 px-8 py-4 transition-all hover:-translate-y-1 hover:bg-cyan-400 hover:shadow-[0_0_30px_rgba(34,211,238,0.20)]">
-                  {isVi ? "Gửi CV của bạn" : "Submit Your CV"}
+                  {isVi ? "Gửi hồ sơ ứng tuyển" : "Submit Your CV"}
                 </Link>
               </div>
               <SitePhoto photo={photos.careersCta} alt={isVi ? photos.careersCta.altVi : photos.careersCta.alt} className="aspect-[4/3] lg:aspect-[5/4]" sizes="(min-width: 1024px) 40vw, 100vw" />

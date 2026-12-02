@@ -21,7 +21,7 @@ const STEPS = [
     titleVi: "Triển khai",
     desc: "Build scalable accounting, taxation and governance systems.",
     descVi: "Xây dựng hệ thống kế toán, thuế và quản trị có khả năng mở rộng.",
-    outputs: ["Standardized processes", "Complete books and records", "Systems set-up"],
+    outputs: ["Standardized processes", "Complete books and records", "Systems setup"],
     outputsVi: ["Chuẩn hóa quy trình", "Hoàn thiện sổ sách, hồ sơ", "Thiết lập hệ thống"],
   },
   {
@@ -168,7 +168,7 @@ export default function ProcessFlow({ isVi }) {
               <div className="pf-stage__step">{isVi ? `Bước ${active + 1}/${STEPS.length}` : `Step ${active + 1} of ${STEPS.length}`}</div>
               <h3 className="pf-stage__title">{isVi ? step.titleVi : step.title}</h3>
               <p className="pf-stage__desc">{isVi ? step.descVi : step.desc}</p>
-              <div className="pf-stage__outs-title">{isVi ? "Kết quả bàn giao" : "What you receive"}</div>
+              <div className="pf-stage__outs-title">{isVi ? "Kết quả bàn giao" : "Deliverables"}</div>
               <ul className="pf-stage__outs">
                 {(isVi ? step.outputsVi : step.outputs).map((item, j) => (
                   <li key={item} style={{ "--j": j }}>
@@ -178,7 +178,7 @@ export default function ProcessFlow({ isVi }) {
                 ))}
               </ul>
               <button type="button" className="pf-stage__next" onClick={() => go((active + 1) % STEPS.length)}>
-                {active === STEPS.length - 1 ? (isVi ? "Quay lại bước đầu" : "Back to the start") : isVi ? "Bước tiếp theo" : "Next step"}
+                {active === STEPS.length - 1 ? (isVi ? "Quay lại bước đầu" : "Back to Start") : isVi ? "Bước tiếp theo" : "Next Step"}
                 {active === STEPS.length - 1 ? <RefreshCw size={16} /> : <ArrowRight size={16} />}
               </button>
             </div>

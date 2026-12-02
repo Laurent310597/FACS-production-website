@@ -119,7 +119,7 @@ export default function CoreServicesShowcase({ isVi }) {
         </div>
         <div className="svc-show__actions">
           <Link to={`/services/${current.slug}`} className="svc-show__more">
-            {isVi ? "Xem chi tiết dịch vụ" : "Explore this service"} <ArrowUpRight size={17} />
+            {isVi ? "Xem chi tiết dịch vụ" : "Explore This Service"} <ArrowUpRight size={17} />
           </Link>
           <span className="svc-show__navs">
             <button type="button" className="svc-show__nav" onClick={() => go(active - 1)} aria-label={isVi ? "Dịch vụ trước" : "Previous service"}><ArrowLeft size={20} /></button>

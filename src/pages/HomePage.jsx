@@ -52,7 +52,7 @@ export default function HomePage() {
   // Một hàng số liệu duy nhất ở phần đầu trang (không lặp lại ở chỗ khác trên trang chủ).
   const heroStats = [
     ["10+", isVi ? "Năm kinh nghiệm" : "Years of Experience"],
-    ["9", isVi ? "Nhóm dịch vụ" : "Service Pillars"],
+    ["9", isVi ? "Dịch vụ chuyên sâu" : "Core Services"],
     ["8", isVi ? "Lĩnh vực chuyên sâu" : "Industry Sectors"],
   ];
 
@@ -158,7 +158,7 @@ export default function HomePage() {
                 <p className="mt-6 text-lg leading-relaxed text-slate-400">
                   {isVi
                     ? "Dù doanh nghiệp đang khởi nghiệp, mở rộng hay chuẩn hóa vận hành, đội ngũ chuyên gia FACS luôn sẵn sàng lắng nghe và đồng hành cùng bạn trong từng quyết định về tài chính, thuế và pháp lý."
-                    : "Whether you are starting up, scaling or standardising operations, the FACS team is ready to listen and work alongside you on every financial, tax and legal decision."}
+                    : "Whether you are starting up, scaling or standardizing operations, the FACS team is ready to listen and work alongside you on every financial, tax and legal decision."}
                 </p>
               </div>
               <div className="home-contact__people">
@@ -168,7 +168,7 @@ export default function HomePage() {
                   ))}
                 </div>
                 <Link to="/about#leadership" className="site-cta home-contact__btn">
-                  {isVi ? "Gặp gỡ đội ngũ FACS" : "Meet our people"}
+                  {isVi ? "Gặp gỡ đội ngũ FACS" : "Meet Our People"}
                   <ArrowRight size={18} />
                 </Link>
               </div>

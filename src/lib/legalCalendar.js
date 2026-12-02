@@ -4,9 +4,9 @@ export const legalCalendarCategories = [
   { value: "tax", vi: "Thuế", en: "Tax", color: "#22d3ee" },
   { value: "accounting", vi: "Kế toán", en: "Accounting", color: "#60a5fa" },
   { value: "labor", vi: "Lao động", en: "Labor", color: "#a78bfa" },
-  { value: "insurance", vi: "Bảo hiểm", en: "Social insurance", color: "#34d399" },
+  { value: "insurance", vi: "Bảo hiểm", en: "Social Insurance", color: "#34d399" },
   { value: "hse", vi: "HSE", en: "HSE", color: "#fbbf24" },
-  { value: "corporate", vi: "Doanh nghiệp & đầu tư", en: "Corporate & investment", color: "#fb7185" },
+  { value: "corporate", vi: "Doanh nghiệp & đầu tư", en: "Corporate & Investment", color: "#fb7185" },
   { value: "other", vi: "Khác", en: "Other", color: "#94a3b8" },
 ];
 
