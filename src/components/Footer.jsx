@@ -1,7 +1,7 @@
 import DiagonalWaves from "./site/DiagonalWaves";
 import { Link } from "react-router-dom";
 import { Mail } from "lucide-react";
-import { services } from "../data/services";
+import { serviceGroups, services } from "../data/services";
 import { industries } from "../data/industries";
 import { useLanguage } from "./LanguageContext";
 import facsLogoFull from "../assets/facs-logo-full.png";
@@ -101,12 +101,17 @@ export default function Footer() {
 
           <div>
             <div className="mb-5 text-sm font-semibold uppercase tracking-[0.18em] text-white">{isVi ? "Dịch vụ" : "Services"}</div>
-            <div className="space-y-3 text-slate-400">
-              {services.map((service) => (
-                <Link key={service.slug} to={`/services/${service.slug}`} className={footerLinkClass}>
-                  <span className="inline-block h-px w-0 bg-cyan-300 align-middle transition-all duration-300 group-hover:mr-2 group-hover:w-5" />
-                  {isVi ? service.titleVi : service.title}
-                </Link>
+            {/* Cùng thứ tự 3 nhóm như header và trang Dịch vụ; khoảng nghỉ nhỏ giữa các nhóm. */}
+            <div className="space-y-5 text-slate-400">
+              {serviceGroups.map((group) => (
+                <div key={group.key} className="space-y-3">
+                  {group.slugs.map((slug) => services.find((service) => service.slug === slug)).map((service) => (
+                    <Link key={service.slug} to={`/services/${service.slug}`} className={footerLinkClass}>
+                      <span className="inline-block h-px w-0 bg-cyan-300 align-middle transition-all duration-300 group-hover:mr-2 group-hover:w-5" />
+                      {isVi ? service.titleVi : service.title}
+                    </Link>
+                  ))}
+                </div>
               ))}
             </div>
           </div>

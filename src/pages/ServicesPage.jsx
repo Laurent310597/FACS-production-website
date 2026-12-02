@@ -8,21 +8,15 @@ import { ArrowRight } from "lucide-react";
 
 import { Link, useLocation } from "react-router-dom";
 import { useEffect } from "react";
-import { getServiceContent, services } from "../data/services";
+import { getServiceContent, serviceGroups, services } from "../data/services";
 import { useLanguage } from "../components/LanguageContext";
 import AmpTitle from "../components/site/AmpTitle";
+import ProcessFlow from "../components/site/ProcessFlow";
 
 export default function ServicesPage() {
   const location = useLocation();
   const { language } = useLanguage();
   const isVi = language === "vi";
-
-  // Bản đồ dịch vụ ở phần đầu trang: 9 dịch vụ chia 3 nhóm, bấm để tới thẻ chi tiết bên dưới.
-  const serviceGroups = [
-    { title: isVi ? "Kế toán, thuế và nhân sự" : "Accounting, Tax and Payroll", slugs: ["accounting-reports", "tax-compliance", "payroll-insurance"] },
-    { title: isVi ? "Pháp lý, quản trị và kiểm toán" : "Legal, Governance and Audit", slugs: ["corporate-legal", "enterprise-governance", "audit-assurance-support"] },
-    { title: isVi ? "Hệ thống, đào tạo và hỗ trợ" : "Systems, Training and Support", slugs: ["erp-consulting-implementation", "internal-training", "tailored-business-support"] },
-  ];
 
   useEffect(() => {
     if (!location.hash) return;
@@ -48,7 +42,7 @@ export default function ServicesPage() {
 
           <div className="container mx-auto px-6 lg:px-12 relative z-10">
 
-            <div className="grid lg:grid-cols-2 gap-20 items-center">
+            <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,28.5rem)] gap-14 xl:gap-20 items-center">
 
               {/* LEFT */}
               <motion.div
@@ -129,8 +123,8 @@ export default function ServicesPage() {
 
                 <nav className="svc-map site-card" aria-label={isVi ? "Bản đồ dịch vụ" : "Service map"}>
                   {serviceGroups.map((group) => (
-                    <div key={group.title} className="svc-map__group">
-                      <div className="svc-map__title">{group.title}</div>
+                    <div key={group.key} className="svc-map__group">
+                      <div className="svc-map__title">{isVi ? group.titleVi : group.title}</div>
                       <ul className="svc-map__list">
                         {group.slugs.map((slug) => {
                           const service = services.find((item) => item.slug === slug);
@@ -233,32 +227,7 @@ export default function ServicesPage() {
               {isVi ? "Quy trình đồng hành cùng doanh nghiệp" : "How We Work with You"}
             </h2>
 
-            {/* Dòng thời gian: các bước nối liền nhau (số thứ tự có nghĩa vì đây là trình tự thực hiện). */}
-            <ol className="svc-timeline">
-              {[
-                {
-                  number: "01",
-                  title: "Assessment",
-                  desc: "Analyze enterprise operations, compliance status and organizational structure.",
-                },
-                {
-                  number: "02",
-                  title: "Implementation",
-                  desc: "Build scalable accounting, taxation and governance systems.",
-                },
-                {
-                  number: "03",
-                  title: "Optimization",
-                  desc: "Continuously improve efficiency, transparency and operational performance.",
-                },
-              ].map((item) => (
-                <li key={item.number} className="svc-timeline__step">
-                  <span className="svc-timeline__node" aria-hidden="true">{item.number}</span>
-                  <h3 className="svc-timeline__title">{item.title}</h3>
-                  <p className="svc-timeline__desc">{item.desc}</p>
-                </li>
-              ))}
-            </ol>
+            <ProcessFlow isVi={isVi} />
 
           </div>
 

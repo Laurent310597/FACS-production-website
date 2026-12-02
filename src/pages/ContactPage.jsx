@@ -8,6 +8,19 @@ import { useToast } from "../components/admin/ui/toastContext";
 import SiteBackdrop from "../components/site/SiteBackdrop";
 import { useLanguage } from "../components/LanguageContext";
 import { newSubmissionKey, submitWebsiteForm } from "../lib/formSubmissions";
+import { getServiceContent, serviceGroups, services } from "../data/services";
+
+// Ô nhập có nhãn nổi: nhãn nằm trong ô, thu nhỏ lên mép trên khi đang nhập hoặc đã có nội dung.
+function Field({ label, as: Control = "input", className = "", children, ...props }) {
+  return (
+    <label className={`site-field ${Control === "textarea" ? "site-field--area" : ""} ${Control === "select" ? "site-field--select" : ""} ${className}`}>
+      <Control {...props} {...(Control === "select" ? {} : { placeholder: " " })} className="site-field__control">
+        {children}
+      </Control>
+      <span className="site-field__label">{label}</span>
+    </label>
+  );
+}
 
 export default function ContactPage() {
   const { language } = useLanguage();
@@ -71,18 +84,29 @@ export default function ContactPage() {
                     <button type="button" onClick={() => setSuccess(false)} className="mt-6 rounded-2xl border border-white/15 px-5 py-3 font-semibold text-cyan-200">{isVi ? "Gửi yêu cầu khác" : "Send another inquiry"}</button>
                   </div>
                 ) : (
-                  <form onSubmit={handleSubmit} className="mt-10 space-y-6">
-                    <input name="full_name" required type="text" placeholder={isVi ? "Họ và tên *" : "Your Name *"} className="w-full rounded-2xl border border-white/10 bg-white/[0.045] p-5 outline-none transition-all focus:border-cyan-300/50" />
-                    <div className="grid gap-6 md:grid-cols-2">
-                      <input name="email" required type="email" placeholder={isVi ? "Địa chỉ email *" : "Email Address *"} className="w-full rounded-2xl border border-white/10 bg-white/[0.045] p-5 outline-none transition-all focus:border-cyan-300/50" />
-                      <input name="phone" type="text" placeholder={isVi ? "Số điện thoại" : "Phone Number"} className="w-full rounded-2xl border border-white/10 bg-white/[0.045] p-5 outline-none transition-all focus:border-cyan-300/50" />
-                      <input name="company_name" type="text" placeholder={isVi ? "Công ty" : "Company"} className="w-full rounded-2xl border border-white/10 bg-white/[0.045] p-5 outline-none transition-all focus:border-cyan-300/50" />
-                      <input name="service_interest" type="text" placeholder={isVi ? "Dịch vụ quan tâm" : "Service of Interest"} className="w-full rounded-2xl border border-white/10 bg-white/[0.045] p-5 outline-none transition-all focus:border-cyan-300/50" />
+                  <form onSubmit={handleSubmit} className="mt-10 space-y-5">
+                    <Field name="full_name" required type="text" autoComplete="name" label={isVi ? "Họ và tên *" : "Your Name *"} />
+                    <div className="grid gap-5 md:grid-cols-2">
+                      <Field name="email" required type="email" autoComplete="email" label={isVi ? "Địa chỉ email *" : "Email Address *"} />
+                      <Field name="phone" type="tel" autoComplete="tel" label={isVi ? "Số điện thoại" : "Phone Number"} />
+                      <Field name="company_name" type="text" autoComplete="organization" label={isVi ? "Công ty" : "Company"} />
+                      <Field as="select" name="service_interest" defaultValue="" label={isVi ? "Dịch vụ quan tâm" : "Service of Interest"}>
+                        <option value="">{isVi ? "Chọn dịch vụ" : "Select a service"}</option>
+                        {serviceGroups.map((group) => (
+                          <optgroup key={group.key} label={isVi ? group.titleVi : group.title}>
+                            {group.slugs.map((slug) => {
+                              const title = getServiceContent(services.find((service) => service.slug === slug), isVi).title;
+                              return <option key={slug} value={title}>{title}</option>;
+                            })}
+                          </optgroup>
+                        ))}
+                        <option value={isVi ? "Khác" : "Other"}>{isVi ? "Khác / chưa xác định" : "Other / not sure yet"}</option>
+                      </Field>
                     </div>
-                    <textarea name="message" required rows="6" placeholder={isVi ? "Nội dung cần tư vấn *" : "Message *"} className="w-full rounded-2xl border border-white/10 bg-white/[0.045] p-5 outline-none transition-all focus:border-cyan-300/50" />
-                    <label className="flex items-start gap-3 text-sm leading-relaxed text-slate-400">
-                      <input name="consent" required type="checkbox" className="mt-1 h-4 w-4 accent-cyan-400" />
-                      <span>{isVi ? "Tôi đồng ý để FACS thu thập và xử lý thông tin nhằm phản hồi yêu cầu này." : "I consent to FACS collecting and processing my information to respond to this inquiry."} <Link to="/privacy" className="text-cyan-300 underline">{isVi ? "Chính sách bảo mật" : "Privacy Policy"}</Link></span>
+                    <Field as="textarea" name="message" required rows="6" label={isVi ? "Nội dung cần tư vấn *" : "Message *"} />
+                    <label className="site-consent">
+                      <input name="consent" required type="checkbox" className="site-check" />
+                      <span>{isVi ? "Tôi đồng ý để FACS thu thập và xử lý thông tin nhằm phản hồi yêu cầu này." : "I consent to FACS collecting and processing my information to respond to this inquiry."} <Link to="/privacy" className="site-consent__link">{isVi ? "Chính sách bảo mật" : "Privacy Policy"}</Link></span>
                     </label>
                     <input name="website" tabIndex="-1" autoComplete="off" aria-hidden="true" className="absolute -left-[10000px] h-px w-px opacity-0" />
                     {error && <div className="rounded-2xl border border-red-300/20 bg-red-400/8 px-5 py-4 text-sm text-red-200">{error}</div>}

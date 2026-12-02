@@ -4,7 +4,7 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "framer-motion";
 import { ArrowRight, ChevronDown, Menu, Moon, Search, Sun, X } from "lucide-react";
 import { useLanguage } from "./LanguageContext";
-import { getServiceContent, services } from "../data/services";
+import { getServiceContent, serviceGroups, services } from "../data/services";
 import { industries } from "../data/industries";
 import SiteSearch from "./site/SiteSearch";
 import { setSiteTheme, useSiteTheme } from "./site/siteTheme";
@@ -13,7 +13,8 @@ import { prefersReducedMotion, slideEdges } from "./site/liquidSlide";
 
 // Tab điều hướng trong thanh kính: vệt sáng (.hdr-spot) trượt tới tab đang chọn hoặc đang rê chuột.
 const linkBase = "hdr-link";
-const dropdownClass = "site-scroll pointer-events-none absolute left-1/2 top-full z-50 mt-4 max-h-[calc(100vh-7rem)] w-[420px] -translate-x-1/2 translate-y-2 overflow-y-auto rounded-3xl border border-cyan-200/15 bg-[#0d1726]/96 p-3 opacity-0 invisible shadow-[0_26px_90px_rgba(0,0,0,0.48)] backdrop-blur-2xl transition-all duration-300 group-hover:visible group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:pointer-events-auto group-focus-within:translate-y-0 group-focus-within:opacity-100";
+const serviceBySlug = Object.fromEntries(services.map((service) => [service.slug, service]));
+const dropdownClass = "site-scroll pointer-events-none absolute left-1/2 top-full z-50 mt-4 max-h-[calc(100vh-7rem)] -translate-x-1/2 translate-y-2 overflow-y-auto rounded-3xl border border-cyan-200/15 bg-[#0d1726]/96 p-3 opacity-0 invisible shadow-[0_26px_90px_rgba(0,0,0,0.48)] backdrop-blur-2xl transition-all duration-300 group-hover:visible group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:pointer-events-auto group-focus-within:translate-y-0 group-focus-within:opacity-100";
 
 function LogoWordmark({ compact = false }) {
   return (
@@ -151,20 +152,26 @@ export default function Navbar() {
             <motion.span className="hdr-spot" aria-hidden="true" style={{ x: spotL, width: spotW, opacity: spotOn, scaleY: spotPour, originY: 0 }} />
             {navItems.map(([to, label, type]) => {
               if (type === "services") {
+                // Menu dịch vụ dạng 3 cột theo nhóm; neo theo cả thanh điều hướng (không theo tab) để đủ chỗ.
                 return (
-                  <div key={to} className="group relative">
+                  <div key={to} className="group">
                     <NavLink to={to} className={linkBase} {...spotProps(to)}>
                       {label}<ChevronDown size={15} className="opacity-70" />
                     </NavLink>
-                    <div className={dropdownClass}>
+                    <div className={`${dropdownClass} hdr-mega w-[min(900px,calc(100vw-2.5rem))]`}>
                       <div className="absolute -top-4 left-0 right-0 h-4" />
-                      <div className="px-4 pb-2 pt-1 text-xs font-bold uppercase tracking-[0.18em] text-cyan-300/80">{isVi ? `${services.length} nhóm dịch vụ` : `${services.length} Service Pillars`}</div>
-                      {services.map((service) => renderDropdownItem({
-                        to: `/services/${service.slug}`,
-                        title: getServiceContent(service, isVi).title,
-                        desc: getServiceContent(service, isVi).desc,
-                        Icon: service.icon,
-                      }))}
+                      <div className="hdr-mega__grid">
+                        {serviceGroups.map((group) => (
+                          <div key={group.key} className="hdr-mega__col">
+                            <div className="hdr-mega__title">{isVi ? group.titleVi : group.title}</div>
+                            {group.slugs.map((slug) => {
+                              const service = serviceBySlug[slug];
+                              const content = getServiceContent(service, isVi);
+                              return renderDropdownItem({ to: `/services/${slug}`, title: content.title, desc: content.desc, Icon: service.icon });
+                            })}
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   </div>
                 );
@@ -176,7 +183,7 @@ export default function Navbar() {
                     <NavLink to={to} className={linkBase} {...spotProps(to)}>
                       {label}<ChevronDown size={15} className="opacity-70" />
                     </NavLink>
-                    <div className={dropdownClass}>
+                    <div className={`${dropdownClass} w-[420px]`}>
                       <div className="absolute -top-4 left-0 right-0 h-4" />
                       <div className="px-4 pb-2 pt-1 text-xs font-bold uppercase tracking-[0.18em] text-cyan-300/80">{isVi ? "8 lĩnh vực chuyên sâu" : "8 Industry Focuses"}</div>
                       {industries.map((industry) => renderDropdownItem({
@@ -281,7 +288,7 @@ export default function Navbar() {
                 <div className="min-h-0 flex-1 overflow-y-auto px-3 py-3">
                   {navItems.map(([to, label, type], i) => {
                     const children =
-                      type === "services" ? services.map((sv) => [`/services/${sv.slug}`, getServiceContent(sv, isVi).title])
+                      type === "services" ? serviceGroups.flatMap((g) => [[`#group-${g.key}`, isVi ? g.titleVi : g.title, true], ...g.slugs.map((slug) => [`/services/${slug}`, getServiceContent(serviceBySlug[slug], isVi).title])])
                       : type === "industries" ? industries.map((ind) => [`/industries/${ind.slug}`, isVi ? ind.titleVi : ind.title])
                       : type === "resources" ? siteResourceItems(isVi).map(([itemTo, title]) => [itemTo, title])
                       : null;
@@ -302,7 +309,9 @@ export default function Navbar() {
                           {children && expanded && (
                             <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
                               <div className="ml-4 grid gap-0.5 border-l border-cyan-200/15 py-1 pl-3">
-                                {children.map(([childTo, childLabel]) => (
+                                {children.map(([childTo, childLabel, isHeading]) => isHeading ? (
+                                  <div key={childTo} className="px-3 pb-1 pt-3 text-xs font-semibold text-cyan-300/80 first:pt-1">{childLabel}</div>
+                                ) : (
                                   <Link key={childTo} to={childTo} onClick={() => setMobileOpen(false)} className="rounded-xl px-3 py-2.5 text-sm text-slate-400 hover:bg-white/[0.05] hover:text-white">{childLabel}</Link>
                                 ))}
                               </div>
