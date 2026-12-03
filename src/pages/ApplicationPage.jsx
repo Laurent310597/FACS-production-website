@@ -53,7 +53,6 @@ export default function ApplicationPage() {
           <div className="absolute left-0 top-0 h-[500px] w-[500px] rounded-full bg-cyan-500/10 blur-[120px]" />
           <div className="container relative z-10 mx-auto px-6 lg:px-12">
             <div className="max-w-5xl">
-              <div className="text-cyan-300 mb-5 text-base lg:text-lg font-bold tracking-[0.03em]">{isVi ? "Ứng tuyển tại FACS" : "Career Application"}</div>
               <h1 className="text-5xl font-bold leading-[1.05] tracking-[-3px] text-balance lg:text-7xl">{isVi ? "Gửi hồ sơ ứng tuyển" : "Submit Your CV"}</h1>
               <p className="mt-10 max-w-4xl text-xl leading-relaxed text-slate-400">
                 {isVi ? "Chia sẻ hồ sơ của bạn để FACS xem xét những cơ hội nghề nghiệp phù hợp." : "Share your profile with FACS for suitable professional opportunities."}
@@ -79,7 +78,7 @@ export default function ApplicationPage() {
                   <input name="email" required type="email" placeholder={isVi ? "Địa chỉ email *" : "Email Address *"} className="rounded-2xl border border-white/10 bg-white/[0.045] p-5 outline-none transition-all focus:border-cyan-300/50" />
                   <input name="position" defaultValue={selectedPosition} placeholder={isVi ? "Vị trí ứng tuyển" : "Applied Position"} className="rounded-2xl border border-white/10 bg-white/[0.045] p-5 outline-none transition-all focus:border-cyan-300/50" />
                 </div>
-                <textarea name="message" rows="6" placeholder={isVi ? "Lời nhắn đến FACS" : "Message To FACS"} className="w-full rounded-2xl border border-white/10 bg-white/[0.045] p-5 outline-none transition-all focus:border-cyan-300/50" />
+                <textarea name="message" rows="6" placeholder={isVi ? "Lời nhắn đến FACS" : "Message to FACS"} className="w-full rounded-2xl border border-white/10 bg-white/[0.045] p-5 outline-none transition-all focus:border-cyan-300/50" />
                 <div className="site-card rounded-2xl border border-white/10 bg-white/[0.035] p-5">
                   <label className="mb-3 block text-slate-300">{isVi ? "Đính kèm CV *" : "Attach CV *"}</label>
                   <input name="cv" required type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" className="block w-full text-slate-400 file:mr-5 file:rounded-xl file:border-0 file:bg-cyan-500 file:px-5 file:py-3 file:text-white hover:file:bg-cyan-400" />

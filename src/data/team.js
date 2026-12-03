@@ -7,7 +7,7 @@ export const leadership = [
     slug: "nguyen-hoang-tu",
     name: "Nguyễn Hoàng Tú",
     nameEn: "Mr. Tu Nguyen",
-    nameVi: "Anh Nguyễn Hoàng Tú",
+    nameVi: "Ông Nguyễn Hoàng Tú",
     title: "General Director & Chief Executive Officer",
     titleVi: "Tổng Giám đốc kiêm Giám đốc điều hành",
     role: "Director of Business Advisory",
@@ -19,12 +19,12 @@ export const leadership = [
     credentialsVi: ["MBA", "CMA", "CIMA", "APC", "CPTA", "CA", "Luật sư tập sự"],
     experience: "10+ years of advisory experience",
     experienceVi: "Hơn 10 năm kinh nghiệm tư vấn",
-    headline: "Strategic finance, accounting, tax and business advisory leadership",
+    headline: "Strategic Finance, Accounting, Tax and Business Advisory Leadership",
     headlineVi: "Năng lực lãnh đạo tư vấn chiến lược về tài chính, kế toán, thuế và doanh nghiệp",
     summary:
       "Mr. Tu Nguyen has more than 10 years of experience in accounting, tax, business and management advisory. He has held senior positions in major audit and consulting firms and has served as financial advisor, expert consultant and chief accountant for FDI enterprises in Vietnam.",
     summaryVi:
-      "Tú có hơn 10 năm kinh nghiệm trong lĩnh vực tư vấn kế toán, thuế, kinh doanh và quản trị doanh nghiệp. Anh từng đảm nhiệm các vị trí cấp cao tại các công ty lớn về kiểm toán và tư vấn, đồng thời là cố vấn tài chính, chuyên gia tư vấn và kế toán trưởng cho nhiều doanh nghiệp FDI tại Việt Nam.",
+      "Ông Tú có hơn 10 năm kinh nghiệm trong lĩnh vực tư vấn kế toán, thuế, kinh doanh và quản trị doanh nghiệp. Ông từng đảm nhiệm các vị trí cấp cao tại các công ty lớn về kiểm toán và tư vấn, đồng thời là cố vấn tài chính, chuyên gia tư vấn và kế toán trưởng cho nhiều doanh nghiệp FDI tại Việt Nam.",
     strengths: [
       "Business setup, operating model advisory and governance infrastructure",
       "Tax and accounting health check for manufacturing, trading and service enterprises",
@@ -44,7 +44,7 @@ export const leadership = [
     slug: "huynh-thi-ngoc-thanh",
     name: "Huỳnh Thị Ngọc Thanh",
     nameEn: "Ms. Thanh Huynh",
-    nameVi: "Chị Huỳnh Thị Ngọc Thanh",
+    nameVi: "Bà Huỳnh Thị Ngọc Thanh",
     title: "Deputy General Director & Chief Financial Officer",
     titleVi: "Phó Tổng Giám đốc kiêm Giám đốc Tài chính",
     role: "Director of Tax and Legal Advisory",
@@ -56,12 +56,12 @@ export const leadership = [
     credentialsVi: ["APC", "CPTA", "CA", "MA", "Luật sư tập sự"],
     experience: "Nearly 10 years of tax and accounting advisory experience",
     experienceVi: "Gần 10 năm kinh nghiệm tư vấn thuế và kế toán",
-    headline: "Tax, payroll, insurance and compliance advisory expertise",
+    headline: "Tax, Payroll, Insurance and Compliance Advisory Expertise",
     headlineVi: "Chuyên môn tư vấn thuế, lương, bảo hiểm và tuân thủ doanh nghiệp",
     summary:
       "Ms. Thanh Huynh has nearly 10 years of experience in accounting and tax advisory, payroll and insurance compliance. She has participated in multiple tax audit support projects, assisting clients with preparation, working sessions, explanations and follow-up actions with tax authorities.",
     summaryVi:
-      "Thanh có gần 10 năm kinh nghiệm trong lĩnh vực tư vấn kế toán và thuế, lương và bảo hiểm. Chị từng tham gia nhiều dự án hỗ trợ thanh tra, kiểm tra thuế, đồng hành cùng khách hàng trong quá trình chuẩn bị hồ sơ, tiếp đoàn, giải trình và xử lý các vấn đề phát sinh.",
+      "Bà Thanh có gần 10 năm kinh nghiệm trong lĩnh vực tư vấn kế toán và thuế, lương và bảo hiểm. Bà từng tham gia nhiều dự án hỗ trợ thanh tra, kiểm tra thuế, đồng hành cùng khách hàng trong quá trình chuẩn bị hồ sơ, tiếp đoàn, giải trình và xử lý các vấn đề phát sinh.",
     strengths: [
       "Tax audit preparation, explanation and follow-up support",
       "Payroll, social insurance and labor compliance advisory",
@@ -75,13 +75,13 @@ export const leadership = [
       "Tối ưu hóa chi phí thuế và thiết lập hệ thống kế toán",
     ],
     focus: ["Tax compliance", "Payroll", "Insurance", "Tax audit support", "Accounting systems"],
-    focusVi: ["Tuân thủ thuế", "Lương", "Bảo hiểm", "Hỗ trợ thanh kiểm tra thuế", "Hệ thống kế toán"],
+    focusVi: ["Tuân thủ thuế", "Lương", "Bảo hiểm", "Hỗ trợ thanh tra, kiểm tra thuế", "Hệ thống kế toán"],
   },
   {
     slug: "doan-hoang-kim-yen",
     name: "Đoàn Hoàng Kim Yến",
     nameEn: "Ms. Yen Doan",
-    nameVi: "Chị Đoàn Hoàng Kim Yến",
+    nameVi: "Bà Đoàn Hoàng Kim Yến",
     title: "Deputy General Director, Client Relationship & Marketing",
     titleVi: "Phó Tổng Giám đốc phụ trách Quan hệ khách hàng và Tiếp thị",
     role: "Director of Tax and Accounting Advisory",
@@ -93,12 +93,12 @@ export const leadership = [
     credentialsVi: ["CPTA", "CA", "MA"],
     experience: "Nearly 10 years of tax, accounting and business setup experience",
     experienceVi: "Gần 10 năm kinh nghiệm về thuế, kế toán và thành lập doanh nghiệp",
-    headline: "Client-focused tax, accounting and new business setup advisory",
+    headline: "Client-Focused Tax, Accounting and New Business Setup Advisory",
     headlineVi: "Tư vấn thuế, kế toán và thành lập doanh nghiệp mới với trọng tâm khách hàng",
     summary:
       "Ms. Yen Doan has nearly 10 years of experience in tax, accounting, business establishment and new enterprise organization. She supports clients in preparing for tax audits, working with inspection teams, explaining matters and resolving follow-up requirements.",
     summaryVi:
-      "Yến có gần 10 năm kinh nghiệm trong lĩnh vực tư vấn thuế, kế toán, thành lập và tổ chức doanh nghiệp mới. Chị hỗ trợ khách hàng trong quá trình chuẩn bị, tiếp đoàn thanh tra, giải trình và xử lý các yêu cầu phát sinh sau kiểm tra.",
+      "Bà Yến có gần 10 năm kinh nghiệm trong lĩnh vực tư vấn thuế, kế toán, thành lập và tổ chức doanh nghiệp mới. Bà hỗ trợ khách hàng trong quá trình chuẩn bị, tiếp đoàn thanh tra, giải trình và xử lý các yêu cầu phát sinh sau kiểm tra.",
     strengths: [
       "New enterprise setup and practical operating documentation",
       "Client relationship coordination and advisory delivery management",

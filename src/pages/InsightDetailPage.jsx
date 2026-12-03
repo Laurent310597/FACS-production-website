@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import DOMPurify from "dompurify";
+import { cleanArticleHtml } from "../lib/articleHtml";
 import { ArrowLeft, CalendarDays, Check, Clock3, Copy, UserRound } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import Footer from "../components/Footer";
@@ -71,7 +71,7 @@ export default function InsightDetailPage() {
   }, [slug]);
 
   const localized = useMemo(() => (post ? getLocalizedPost(post, language) : null), [post, language]);
-  const safeContent = useMemo(() => DOMPurify.sanitize(localized?.content || ""), [localized?.content]);
+  const safeContent = useMemo(() => cleanArticleHtml(localized?.content), [localized?.content]);
 
   useEffect(() => {
     if (!localized?.slug || localized.slug === slug) return;
@@ -178,7 +178,7 @@ export default function InsightDetailPage() {
                 <div className="text-xs font-bold uppercase tracking-[0.18em] text-cyan-300">FACS Insights</div>
                 <div className="mt-2 text-sm text-slate-500">{isVi ? "Góc nhìn chuyên môn cho quyết định kinh doanh vững chắc hơn." : "Professional perspectives for more confident business decisions."}</div>
               </div>
-              <Link to="/contact" className="site-cta inline-flex justify-center rounded-2xl border border-cyan-200/25 px-5 py-3 font-semibold text-cyan-100 transition hover:bg-cyan-300 hover:text-[#071421]">{isVi ? "Trao đổi cùng FACS" : "Talk With FACS"}</Link>
+              <Link to="/contact" className="site-cta inline-flex justify-center rounded-2xl border border-cyan-200/25 px-5 py-3 font-semibold text-cyan-100 transition hover:bg-cyan-300 hover:text-[#071421]">{isVi ? "Trao đổi cùng FACS" : "Talk with FACS"}</Link>
             </div>
           </div>
         </div>

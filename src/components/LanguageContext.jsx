@@ -18,7 +18,7 @@ const translations = {
   "Contact": "Liên hệ",
   "Navigation": "Điều hướng",
   "Privacy Policy": "Chính sách bảo mật",
-  "Terms of Service": "Điều khoản sử dụng",
+  "Terms of Use": "Điều khoản sử dụng",
   "All rights reserved.": "Bảo lưu mọi quyền.",
   "Strategic financial, legal and operational consulting infrastructure for modern enterprises in Vietnam.": "Nền tảng tư vấn chiến lược về tài chính, pháp lý và vận hành dành cho doanh nghiệp hiện đại tại Việt Nam.",
   "Head Office": "Văn phòng chính",
@@ -26,15 +26,16 @@ const translations = {
   "Schedule Consultation": "Đặt lịch tư vấn",
   "Request Consultation": "Yêu cầu tư vấn",
   "Learn More →": "Tìm hiểu thêm →",
+  "Comprehensive accounting, taxation, legal, audit, ERP and operational consulting solutions designed for modern enterprises.": "Giải pháp tư vấn toàn diện về kế toán, thuế, pháp lý, kiểm toán, ERP và vận hành, được thiết kế cho doanh nghiệp hiện đại.",
   "Read Article →": "Đọc bài viết →",
-  "Talk With FACS": "Trao đổi cùng FACS",
+  "Talk with FACS": "Trao đổi cùng FACS",
   "Explore Industries": "Khám phá lĩnh vực",
   "Explore Our Services": "Khám phá dịch vụ",
   "View all services": "Xem tất cả dịch vụ",
   "View all industries": "Xem tất cả lĩnh vực",
   "Let’s Build Together": "Cùng kiến tạo giá trị bền vững",
-  "Ready To Grow?": "Sẵn sàng tăng trưởng?",
-  "Need A Tailored Solution?": "Cần một giải pháp chuyên biệt?",
+  "Ready to Grow?": "Sẵn sàng tăng trưởng?",
+  "Need a Tailored Solution?": "Cần một giải pháp chuyên biệt?",
   "FACS – YOUR TRUSTED PARTNER": "FACS – ĐỐI TÁC TIN CẬY CỦA DOANH NGHIỆP",
   "Empowering Businesses with Confidence": "Đồng hành cùng doanh nghiệp phát triển vững tin",
   "We provide integrated solutions in Accounting, Tax, Audit and Advisory to help your business grow sustainably.": "Chúng tôi cung cấp các giải pháp tích hợp về kế toán, thuế, kiểm toán và tư vấn nhằm hỗ trợ doanh nghiệp phát triển bền vững.",
@@ -44,10 +45,10 @@ const translations = {
   "Service Quality": "Chất lượng dịch vụ",
   "Top-tier": "Chuẩn chuyên nghiệp",
   "About FACS": "Về FACS",
-  "Strategic Financial Infrastructure For Modern Enterprises": "Nền tảng tài chính chiến lược cho doanh nghiệp hiện đại",
+  "Strategic Financial Infrastructure for Modern Enterprises": "Nền tảng tài chính chiến lược cho doanh nghiệp hiện đại",
   "FACS is a comprehensive strategic consulting partner providing accounting, taxation, legal and enterprise operational solutions for startups, SMEs and growing businesses in Vietnam.": "FACS là đối tác tư vấn chiến lược toàn diện, cung cấp các giải pháp kế toán, thuế, pháp lý và vận hành doanh nghiệp cho startup, doanh nghiệp vừa và nhỏ, cũng như các doanh nghiệp đang tăng trưởng tại Việt Nam.",
   "FACS is a strategic consulting partner delivering accounting, taxation, legal and operational solutions designed for sustainable enterprise growth.": "FACS là đối tác tư vấn chiến lược, cung cấp các giải pháp kế toán, thuế, pháp lý và vận hành được thiết kế nhằm hỗ trợ doanh nghiệp tăng trưởng bền vững.",
-  "Trusted By 100+ Enterprises": "Được tin cậy bởi hơn 100 doanh nghiệp",
+  "Trusted by 100+ Enterprises": "Được tin cậy bởi hơn 100 doanh nghiệp",
   "Enterprise Clients": "Khách hàng doanh nghiệp",
   "Compliance": "Tuân thủ",
   "Clients": "Khách hàng",
@@ -80,8 +81,8 @@ const translations = {
   "Comprehensive accounting, taxation, legal and operational consulting solutions designed for modern enterprises.": "Các giải pháp tư vấn toàn diện về kế toán, thuế, pháp lý và vận hành được thiết kế cho doanh nghiệp hiện đại.",
   "Regulatory Compliance": "Tuân thủ pháp luật",
   "Operational Efficiency": "Hiệu quả vận hành",
-  "Service Pillars": "Nhóm dịch vụ",
-  "Advisory Coverage": "Phạm vi tư vấn 360°",
+  "Core Services": "Dịch vụ chuyên sâu",
+  "Advisory Coverage": "Phạm vi tư vấn",
   "360°": "360°",
   "Modern consulting systems designed to optimize operations, governance and sustainable business growth.": "Hệ thống tư vấn hiện đại được thiết kế nhằm tối ưu vận hành, quản trị và tăng trưởng bền vững.",
   "What We Provide": "Phạm vi dịch vụ",
@@ -103,7 +104,7 @@ const translations = {
   "Why FACS": "Vì sao lựa chọn FACS",
   "Service Overview": "Tổng quan dịch vụ",
   "Key Deliverables": "Phạm vi triển khai chính",
-  "Discuss This Service With FACS": "Trao đổi dịch vụ này cùng FACS",
+  "Discuss This Service with FACS": "Trao đổi dịch vụ này cùng FACS",
   "Partner with FACS to design a practical and compliant operating model for your enterprise.": "Đồng hành cùng FACS để thiết kế mô hình vận hành thực tiễn, tuân thủ và phù hợp với doanh nghiệp của bạn.",
   "Financial Reporting": "Báo cáo tài chính",
   "Accounting Reports": "Kế toán & Báo cáo",
@@ -185,7 +186,7 @@ const translations = {
   "Foreign Enterprises": "Doanh nghiệp nước ngoài",
   "Business structuring and legal consulting for international investors in Vietnam.": "Tư vấn cấu trúc kinh doanh và pháp lý cho nhà đầu tư quốc tế tại Việt Nam.",
   "Industry-Focused Consulting": "Tư vấn chuyên biệt theo ngành",
-  "Modern Solutions For Modern Enterprises": "Giải pháp hiện đại cho doanh nghiệp hiện đại",
+  "Modern Solutions for Modern Enterprises": "Giải pháp hiện đại cho doanh nghiệp hiện đại",
   "Partner with FACS to build scalable operational and financial systems tailored to your industry.": "Đồng hành cùng FACS để xây dựng hệ thống vận hành và tài chính có khả năng mở rộng, phù hợp với đặc thù ngành của doanh nghiệp.",
   "Insights & Perspectives": "Góc nhìn & Phân tích",
   "Professional insights on accounting, tax, legal compliance and business advisory for enterprises in Vietnam.": "Các góc nhìn chuyên môn về kế toán, thuế, tuân thủ pháp lý và tư vấn kinh doanh cho doanh nghiệp tại Việt Nam.",
@@ -196,7 +197,7 @@ const translations = {
   "Tax": "Thuế",
   "Finance": "Tài chính",
   "Legal": "Pháp lý",
-  "Build Your Career With FACS": "Xây dựng sự nghiệp cùng FACS",
+  "Build Your Career with FACS": "Xây dựng sự nghiệp cùng FACS",
   "Join a professional services environment where expertise, responsibility and long-term growth are valued.": "Gia nhập môi trường dịch vụ chuyên nghiệp, nơi chuyên môn, trách nhiệm và sự phát triển dài hạn được đề cao.",
   "Innovation": "Đổi mới",
   "We embrace modern systems, digital transformation and continuous improvement.": "Chúng tôi đón nhận các hệ thống hiện đại, chuyển đổi số và tinh thần cải tiến liên tục.",
@@ -214,17 +215,17 @@ const translations = {
   "Hybrid": "Làm việc kết hợp",
   "Remote": "Làm việc từ xa",
   "Apply Now": "Ứng tuyển ngay",
-  "A trusted comprehensive strategic partner": "Đối tác chiến lược toàn diện đáng tin cậy",
+  "A Trusted Comprehensive Strategic Partner": "Đối tác chiến lược toàn diện đáng tin cậy",
   "FACS is built to support startups, small and medium-sized enterprises and growing businesses with integrated financial, legal and operational consulting solutions.": "FACS được xây dựng để đồng hành cùng doanh nghiệp khởi nghiệp, doanh nghiệp vừa và nhỏ và các doanh nghiệp đang tăng trưởng thông qua các giải pháp tư vấn tích hợp về tài chính, pháp lý và vận hành.",
   "We listen to each client’s operating context, identify practical needs and design tailored solutions that help simplify complexity, strengthen compliance and improve management confidence.": "Chúng tôi lắng nghe bối cảnh vận hành của từng khách hàng, xác định nhu cầu thực tiễn và thiết kế các giải pháp phù hợp nhằm đơn giản hóa sự phức tạp, tăng cường tuân thủ và nâng cao sự tự tin trong quản trị.",
   "From accounting and tax to corporate legal advisory and governance infrastructure, FACS works alongside enterprises to establish a more transparent, disciplined and scalable business foundation.": "Từ kế toán, thuế đến tư vấn pháp lý doanh nghiệp và nền tảng quản trị, FACS đồng hành cùng doanh nghiệp để xây dựng một nền tảng kinh doanh minh bạch, kỷ luật và có khả năng mở rộng hơn.",
   "Our Vision": "Tầm nhìn của chúng tôi",
-  "To become a trusted strategic partner for sustainable growth": "Trở thành đối tác chiến lược tin cậy cho tăng trưởng bền vững",
+  "To Become a Trusted Strategic Partner for Sustainable Growth": "Trở thành đối tác chiến lược tin cậy cho tăng trưởng bền vững",
   "FACS aims to accompany enterprises from formation to growth by simplifying compliance, improving transparency and supporting operational excellence.": "FACS hướng đến việc đồng hành cùng doanh nghiệp từ giai đoạn hình thành đến tăng trưởng thông qua đơn giản hóa tuân thủ, nâng cao tính minh bạch và hỗ trợ hiệu quả vận hành.",
-  "To deliver professional, practical and timely solutions": "Mang đến các giải pháp chuyên nghiệp, thực tiễn và kịp thời",
+  "To Deliver Professional, Practical and Timely Solutions": "Mang đến các giải pháp chuyên nghiệp, thực tiễn và kịp thời",
   "We provide integrated consulting support that helps businesses save time, control costs and focus on their core growth agenda.": "Chúng tôi cung cấp hỗ trợ tư vấn tích hợp, giúp doanh nghiệp tiết kiệm thời gian, kiểm soát chi phí và tập trung vào định hướng tăng trưởng cốt lõi.",
   "Our Core Values": "Giá trị cốt lõi",
-  "Professionalism, transparency and dedicated partnership": "Chuyên nghiệp, minh bạch và đồng hành tận tâm",
+  "Professionalism, Transparency and Dedicated Partnership": "Chuyên nghiệp, minh bạch và đồng hành tận tâm",
   "Our work is grounded in accuracy, integrity, responsiveness and a service mindset that places long-term client value at the center.": "Công việc của chúng tôi dựa trên sự chính xác, chính trực, phản hồi kịp thời và tinh thần dịch vụ đặt giá trị dài hạn của khách hàng làm trọng tâm.",
   "Accuracy and integrity": "Chính xác và chính trực",
   "Compliance and transparency": "Tuân thủ và minh bạch",
@@ -235,7 +236,7 @@ const translations = {
   "Dedicated and dynamic service mindset": "Tinh thần phục vụ tận tâm và năng động",
   "Personalized and simplified implementation": "Triển khai cá nhân hóa và đơn giản hóa",
   "Leadership Team": "Đội ngũ điều hành",
-  "Experienced leadership for professional enterprise advisory": "Đội ngũ lãnh đạo giàu kinh nghiệm cho tư vấn doanh nghiệp chuyên nghiệp",
+  "Experienced Leadership for Professional Enterprise Advisory": "Đội ngũ lãnh đạo giàu kinh nghiệm cho tư vấn doanh nghiệp chuyên nghiệp",
   "Our leadership team combines financial, tax, legal, client relationship and operational advisory experience to help clients make confident decisions with clarity and discipline.": "Đội ngũ điều hành của chúng tôi kết hợp kinh nghiệm về tài chính, thuế, pháp lý, quan hệ khách hàng và tư vấn vận hành nhằm giúp khách hàng ra quyết định rõ ràng, kỷ luật và tự tin hơn.",
   "Nguyễn Hoàng Tú": "Nguyễn Hoàng Tú",
   "General Director & Chief Executive Officer": "Tổng Giám đốc kiêm Giám đốc điều hành",
@@ -246,25 +247,25 @@ const translations = {
   "Đoàn Hoàng Kim Yến": "Đoàn Hoàng Kim Yến",
   "Deputy General Director, Client Relationship & Marketing": "Phó Tổng Giám đốc phụ trách Quan hệ khách hàng và Tiếp thị",
   "Director of Tax and Accounting Advisory": "Giám đốc Tư vấn Thuế và Kế toán",
-  "Build The Future With FACS": "Cùng FACS xây dựng tương lai nghề nghiệp",
+  "Build the Future with FACS": "Cùng FACS xây dựng tương lai nghề nghiệp",
   "Join a modern consulting environment focused on innovation, strategic thinking and sustainable enterprise growth.": "Gia nhập môi trường tư vấn hiện đại, đề cao đổi mới, tư duy chiến lược và tăng trưởng bền vững của doanh nghiệp.",
   "Explore Career Opportunities": "Khám phá cơ hội nghề nghiệp",
   "More Details": "Xem chi tiết",
   "Join Our Team": "Gia nhập đội ngũ FACS",
-  "Shape The Future Of Enterprise Consulting": "Cùng định hình tương lai tư vấn doanh nghiệp",
+  "Shape the Future of Enterprise Consulting": "Cùng định hình tương lai tư vấn doanh nghiệp",
   "Build your career in a modern consulting environment focused on impact, innovation and sustainable growth.": "Phát triển sự nghiệp trong môi trường tư vấn hiện đại, tập trung vào giá trị tạo ra, đổi mới và tăng trưởng bền vững.",
   "Submit Your CV": "Gửi hồ sơ ứng tuyển",
   "Career Application": "Thông tin ứng tuyển",
   "Share your profile with FACS and connect with our team for suitable professional opportunities.": "Chia sẻ hồ sơ của bạn với FACS để kết nối cùng đội ngũ của chúng tôi trong các cơ hội nghề nghiệp phù hợp.",
   "Full Name": "Họ và tên",
   "Applied Position": "Vị trí ứng tuyển",
-  "Message To FACS": "Nội dung gửi đến FACS",
+  "Message to FACS": "Nội dung gửi đến FACS",
   "Attach CV": "Đính kèm CV",
   "The form will prepare an email to hr@facs.vn. Please attach your CV again in your email application before sending.": "Biểu mẫu sẽ tạo email gửi đến hr@facs.vn. Vui lòng đính kèm lại CV trong ứng dụng email trước khi gửi.",
   "Submit Application": "Gửi hồ sơ ứng tuyển",
   "This form opens your email application and prepares the message to contact@facs.vn for submission.": "Biểu mẫu sẽ mở ứng dụng email và chuẩn bị nội dung gửi đến contact@facs.vn.",
-  "31/3A Nguyen Van Lac Street, Ward 21, Binh Thanh District, Ho Chi Minh City, Vietnam": "31/3A Nguyễn Văn Lạc, Phường 21, Quận Bình Thạnh, Thành phố Hồ Chí Minh, Việt Nam",
-  "309 Bach Dang Street, Ward 2, Binh Thanh District, Ho Chi Minh City, Vietnam": "309 Bạch Đằng, Phường 2, Quận Bình Thạnh, Thành phố Hồ Chí Minh, Việt Nam",
+  "31/3A Nguyen Van Lac Street, Thanh My Tay Ward, Ho Chi Minh City, Vietnam": "31/3A Nguyễn Văn Lạc, Phường Thạnh Mỹ Tây, Thành phố Hồ Chí Minh, Việt Nam",
+  "309 Bach Dang Street, Gia Dinh Ward, Ho Chi Minh City, Vietnam": "309 Bạch Đằng, Phường Gia Định, Thành phố Hồ Chí Minh, Việt Nam",
   "Contact FACS": "Liên hệ FACS",
   "Contact FACS for strategic financial, taxation, legal and enterprise consulting solutions.": "Liên hệ FACS để được tư vấn các giải pháp chiến lược về tài chính, thuế, pháp lý và vận hành doanh nghiệp.",
   "Send Inquiry": "Gửi thông tin tư vấn",
@@ -323,11 +324,54 @@ function translateTree(root, map) {
   if (root.matches("input[placeholder], textarea[placeholder]")) translatePlaceholder(root, map);
 }
 
+// Tiêu đề tiếng Việt: giữ các từ ghép trên cùng một dòng (nối bằng khoảng trắng không ngắt) để tránh
+// xuống dòng giữa từ như "tài / chính", "chiến / lược". Chỉ áp dụng cho tiêu đề (h1–h4, .font-heading).
+const VI_COMPOUNDS = [
+  "bất động sản", "nước ngoài", "tài chính", "chiến lược", "doanh nghiệp", "hiện đại", "nền tảng",
+  "vận hành", "kế toán", "báo cáo", "tư vấn", "pháp lý", "quản trị", "tuân thủ", "dịch vụ", "giải pháp", "tích hợp",
+  "thông minh", "kiến tạo", "chuyên môn", "chuyên sâu", "lĩnh vực", "sứ mệnh", "tầm nhìn", "giá trị", "bền vững",
+  "tăng trưởng", "cơ hội", "nghề nghiệp", "tương lai", "đội ngũ", "lãnh đạo", "kinh nghiệm", "thị trường", "bối cảnh",
+  "công cụ", "cá nhân", "tiện ích", "liên hệ", "tri thức", "kinh doanh", "đồng hành", "hệ thống", "tối ưu", "hỗ trợ",
+  "kiểm toán", "triển khai", "đào tạo", "nội bộ", "thương mại", "điện tử", "xây dựng", "hạ tầng", "y tế", "sản xuất",
+  "công nghệ", "ăn uống", "lao động", "tính lương", "chi tiết", "cấu trúc", "thực tiễn", "hoạt động", "mở rộng",
+  "nhân sự", "hiện đại hóa", "đáng tin cậy", "tin cậy", "khách hàng", "ứng tuyển", "tuyển dụng", "pháp luật", "rủi ro",
+  "chứng từ", "hồ sơ", "trọng tâm", "trọng yếu", "kiểm soát", "thách thức", "phù hợp", "hiệu quả", "minh bạch",
+  "chuyên nghiệp", "đơn vị", "thiết kế", "riêng biệt", "khám phá", "góc nhìn", "phát triển", "hành trình", "câu chuyện",
+  "điều khoản", "bảo mật", "chính sách", "sử dụng", "bảo hiểm", "xã hội", "thất nghiệp", "thu nhập",
+  "cá nhân", "tiết kiệm", "kế hoạch", "tỷ giá", "giá vàng", "chứng khoán", "ngân hàng", "thế giới", "Việt Nam",
+].sort((x, y) => y.length - x.length);
+const VI_COMPOUND_RE = new RegExp(`(?<![\\p{L}])(${VI_COMPOUNDS.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})(?![\\p{L}])`, "giu");
+function keepViCompounds(node) {
+  const value = node.nodeValue;
+  // Màn hình rất hẹp (< 380px): để trình duyệt tự ngắt, tránh từ ghép dài tràn khỏi khung.
+  if (!value || window.innerWidth < 380 || !node.parentElement?.closest("h1, h2, h3, h4, .font-heading")) return;
+  const next = value.replace(VI_COMPOUND_RE, (m) => m.replace(/ /g, "\u00a0"));
+  if (next !== value) node.nodeValue = next;
+}
+
+// Ghi nhớ chữ tiếng Anh gốc của từng nút đã dịch sang tiếng Việt: khi chuyển lại EN, khôi phục đúng câu gốc
+// (bản đồ ngược VI→EN bị trùng khi nhiều câu EN cùng một bản dịch, vd. "Let's Talk" / "Talk with FACS").
+const originals = new WeakMap();
+
 function translateTextNode(node, map) {
+  translateOne(node, map);
+  if (map === translations) keepViCompounds(node);
+}
+
+function translateOne(node, map) {
   const value = node.nodeValue;
   if (!value) return;
+  if (map === reverseTranslations) {
+    const original = originals.get(node);
+    if (original && normalizeText(value) === normalizeText(translateNodeText(original, translations))) {
+      node.nodeValue = original;
+      return;
+    }
+  }
   const nextValue = translateNodeText(value, map);
-  if (nextValue !== value) node.nodeValue = nextValue;
+  if (nextValue === value) return;
+  if (map === translations && !originals.has(node)) originals.set(node, value);
+  node.nodeValue = nextValue;
 }
 
 function translatePlaceholder(el, map) {

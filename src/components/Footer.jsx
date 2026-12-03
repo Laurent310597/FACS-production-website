@@ -1,7 +1,7 @@
 import DiagonalWaves from "./site/DiagonalWaves";
 import { Link } from "react-router-dom";
 import { Mail } from "lucide-react";
-import { services } from "../data/services";
+import { serviceGroups, services } from "../data/services";
 import { industries } from "../data/industries";
 import { useLanguage } from "./LanguageContext";
 import facsLogoFull from "../assets/facs-logo-full.png";
@@ -45,11 +45,11 @@ export default function Footer() {
   const { language } = useLanguage();
   const isVi = language === "vi";
   const headOffice = isVi
-    ? "31/3A Nguyễn Văn Lạc, Phường 21, Quận Bình Thạnh, Thành phố Hồ Chí Minh"
-    : "31/3A Nguyen Van Lac Street, Ward 21, Binh Thanh District, Ho Chi Minh City, Vietnam";
+    ? "31/3A Nguyễn Văn Lạc, Phường Thạnh Mỹ Tây, Thành phố Hồ Chí Minh"
+    : "31/3A Nguyen Van Lac Street, Thanh My Tay Ward, Ho Chi Minh City, Vietnam";
   const branchOffice = isVi
-    ? "309 Bạch Đằng, Phường 2, Quận Bình Thạnh, Thành phố Hồ Chí Minh"
-    : "309 Bach Dang Street, Ward 2, Binh Thanh District, Ho Chi Minh City, Vietnam";
+    ? "309 Bạch Đằng, Phường Gia Định, Thành phố Hồ Chí Minh"
+    : "309 Bach Dang Street, Gia Dinh Ward, Ho Chi Minh City, Vietnam";
 
   return (
     <footer className="relative overflow-hidden border-t border-cyan-200/20 bg-[radial-gradient(circle_at_top_left,rgba(0,183,255,0.13),transparent_30%),linear-gradient(135deg,#0b1422_0%,#0d1726_52%,#101b2f_100%)] py-20 text-white">
@@ -63,7 +63,7 @@ export default function Footer() {
           <div>
             <FooterLogo />
             <div className="mt-4">
-              <span className="sig-slogan">{isVi ? "Tăng trưởng của bạn bắt đầu từ đây" : "Your Growth Starts With Us"}</span>
+              <span className="sig-slogan">{isVi ? "Tăng trưởng của bạn bắt đầu từ đây" : "Your Growth Starts with Us"}</span>
             </div>
             <p className="mt-4 max-w-sm text-slate-400 leading-relaxed">
               {isVi
@@ -90,7 +90,7 @@ export default function Footer() {
               ))}
               <a
                 href="mailto:contact@facs.vn"
-                aria-label="Email FACS at contact@facs.vn"
+                aria-label={isVi ? "Gửi email cho FACS: contact@facs.vn" : "Email FACS at contact@facs.vn"}
                 className="group relative flex h-10 w-10 items-center justify-center rounded-full border border-cyan-200/20 bg-white/[0.045] text-slate-300 transition-all duration-300 hover:-translate-y-1 hover:border-cyan-300/60 hover:text-cyan-100 hover:shadow-[0_0_28px_rgba(34,211,238,0.22)]"
               >
                 <span className="absolute inset-0 rounded-full bg-cyan-300/0 blur-xl transition-all duration-300 group-hover:bg-cyan-300/12" />
@@ -101,12 +101,17 @@ export default function Footer() {
 
           <div>
             <div className="mb-5 text-sm font-semibold uppercase tracking-[0.18em] text-white">{isVi ? "Dịch vụ" : "Services"}</div>
-            <div className="space-y-3 text-slate-400">
-              {services.map((service) => (
-                <Link key={service.slug} to={`/services/${service.slug}`} className={footerLinkClass}>
-                  <span className="inline-block h-px w-0 bg-cyan-300 align-middle transition-all duration-300 group-hover:mr-2 group-hover:w-5" />
-                  {isVi ? service.titleVi : service.title}
-                </Link>
+            {/* Cùng thứ tự 3 nhóm như header và trang Dịch vụ; khoảng nghỉ nhỏ giữa các nhóm. */}
+            <div className="space-y-5 text-slate-400">
+              {serviceGroups.map((group) => (
+                <div key={group.key} className="space-y-3">
+                  {group.slugs.map((slug) => services.find((service) => service.slug === slug)).map((service) => (
+                    <Link key={service.slug} to={`/services/${service.slug}`} className={footerLinkClass}>
+                      <span className="inline-block h-px w-0 bg-cyan-300 align-middle transition-all duration-300 group-hover:mr-2 group-hover:w-5" />
+                      {isVi ? service.titleVi : service.title}
+                    </Link>
+                  ))}
+                </div>
               ))}
             </div>
           </div>
@@ -152,7 +157,7 @@ export default function Footer() {
             <div className="hidden h-4 w-px bg-cyan-200/25 lg:block" />
             <Link to="/privacy" className="px-6 transition-all hover:text-cyan-300">{isVi ? "Chính sách bảo mật" : "Privacy Policy"}</Link>
             <div className="hidden h-4 w-px bg-cyan-200/25 lg:block" />
-            <Link to="/terms" className="px-6 transition-all hover:text-cyan-300">{isVi ? "Điều khoản sử dụng" : "Terms of Service"}</Link>
+            <Link to="/terms" className="px-6 transition-all hover:text-cyan-300">{isVi ? "Điều khoản sử dụng" : "Terms of Use"}</Link>
           </div>
         </div>
       </div>

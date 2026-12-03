@@ -2,7 +2,7 @@ import { useEffect } from "react";
 
 /**
  * Chuyển động chung cho website công khai (gắn một lần ở App):
- * - .site-card: ánh sáng theo con trỏ; .site-tile: nghiêng 3D theo con trỏ;
+ * - .site-card / .site-tile: ánh sáng, chấm sáng và viền kính chạy theo con trỏ (không nghiêng 3D để chữ, biểu tượng không rung);
  * - .site-card hiện dần khi cuộn tới (bỏ qua thẻ đã có hiệu ứng framer-motion riêng);
  * - gợn sóng khi bấm .site-cta / .site-ripple.
  * Không áp dụng cho CMS (.facs-cms) – CMS có bộ chuyển động riêng.
@@ -18,8 +18,6 @@ export default function useSiteMotion() {
     // Thẻ vừa rời chuột: trả vệt phản chiếu / độ nghiêng về vị trí ban đầu.
     const release = (el) => {
       el.style.removeProperty("--gx");
-      el.style.removeProperty("--rx");
-      el.style.removeProperty("--ry");
     };
 
     const apply = () => {
@@ -38,10 +36,6 @@ export default function useSiteMotion() {
         const y = last.clientY - r.top;
         card.style.setProperty("--mx", `${x.toFixed(0)}px`);
         card.style.setProperty("--my", `${y.toFixed(0)}px`);
-        if (card.classList.contains("site-tile") && !reduce) {
-          card.style.setProperty("--rx", `${((0.5 - y / r.height) * 6).toFixed(2)}deg`);
-          card.style.setProperty("--ry", `${((x / r.width - 0.5) * 8).toFixed(2)}deg`);
-        }
         if (card.classList.contains("site-glass")) card.style.setProperty("--gx", `${x.toFixed(0)}px`);
       }
       hovered.forEach((old) => {
@@ -107,15 +101,23 @@ export default function useSiteMotion() {
       requestAnimationFrame(() => watch(document.body));
       mo = new MutationObserver((records) => {
         requestAnimationFrame(() => {
-          for (const rec of records)
+          for (const rec of records) {
+            // React có thể tái dùng cùng một thẻ div và chỉ đổi className (vd. khung chờ → trạng thái trống),
+            // nên phải xét cả thay đổi class, không chỉ nút mới thêm.
+            if (rec.type === "attributes") {
+              const t = rec.target;
+              if (t instanceof Element && t.matches(".site-card:not(.is-in)")) consider(t);
+              continue;
+            }
             rec.addedNodes.forEach((n) => {
               if (!(n instanceof Element)) return;
               if (n.matches(".site-card:not(.is-in)")) consider(n);
               watch(n);
             });
+          }
         });
       });
-      mo.observe(document.body, { childList: true, subtree: true });
+      mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
     }
 
     return () => {

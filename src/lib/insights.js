@@ -2,6 +2,10 @@ import taxImage from "../assets/insight-tax.svg";
 import financeImage from "../assets/insight-finance.svg";
 import legalImage from "../assets/insight-legal.svg";
 
+// Cột cần cho thẻ / danh sách bài viết (không tải nội dung đầy đủ của từng bài).
+export const POST_CARD_COLUMNS =
+  "id,slug,slug_vi,slug_en,category,title_en,title_vi,excerpt_en,excerpt_vi,cover_image_url,cover_image_alt_en,cover_image_alt_vi,author_name,author_name_vi,author_name_en,featured,homepage_hero,status,published_at,created_at";
+
 export const insightCategories = [
   { value: "tax", en: "Tax", vi: "Thuế" },
   { value: "accounting", en: "Accounting", vi: "Kế toán" },
@@ -143,5 +147,5 @@ export function formatPostDate(dateValue, language = "en") {
     day: "2-digit",
     month: "long",
     year: "numeric",
-  }).format(date);
+  }).format(date).replace(/(tháng \d{1,2}), (\d{4})/, "$1 năm $2");  // VI: "02 tháng 12 năm 2026" thay cho "02 tháng 12, 2026"
 }

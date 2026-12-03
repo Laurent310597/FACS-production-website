@@ -26,7 +26,7 @@ export default function TeamMemberDetailPage() {
           <div className="absolute left-0 top-0 h-[520px] w-[520px] rounded-full bg-cyan-500/10 blur-[130px]" />
           <div className="container relative z-10 mx-auto px-6 lg:px-12">
             <Link to="/about" className="inline-flex items-center gap-2 rounded-full border border-cyan-200/20 bg-cyan-400/8 px-4 py-2 text-sm font-bold text-cyan-200 transition-all duration-300 hover:bg-cyan-300 hover:text-[#06111f]">
-              <ArrowLeft size={16} /> {isVi ? "Trở về đội ngũ" : "Back to leadership"}
+              <ArrowLeft size={16} /> {isVi ? "Quay lại Ban lãnh đạo" : "Back to Leadership"}
             </Link>
 
             <div className="mt-12 grid items-center gap-12 lg:grid-cols-[0.88fr_1.12fr] lg:gap-16">
@@ -42,10 +42,7 @@ export default function TeamMemberDetailPage() {
               </motion.div>
 
               <motion.div initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.1 }}>
-                <div className="inline-flex items-center gap-3 rounded-full border border-cyan-400/20 bg-cyan-500/10 px-4 py-2 text-base font-bold text-cyan-300">
-                  <span className="h-2 w-2 rounded-full bg-cyan-300" /> {isVi ? "Hồ sơ lãnh đạo" : "Leadership Profile"}
-                </div>
-                <h1 className="mt-7 text-5xl font-bold leading-[1.04] tracking-[-2px] text-balance lg:text-7xl">{isVi ? member.headlineVi : member.headline}</h1>
+                <h1 className="text-5xl font-bold leading-[1.04] tracking-[-2px] text-balance lg:text-7xl">{isVi ? member.headlineVi : member.headline}</h1>
                 <p className="mt-8 max-w-4xl text-lg leading-relaxed text-slate-300 text-pretty lg:text-xl">{isVi ? member.summaryVi : member.summary}</p>
 
                 <div className="mt-8 grid gap-4 sm:grid-cols-2">

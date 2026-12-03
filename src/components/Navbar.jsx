@@ -1,18 +1,20 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, ChevronDown, Menu, Moon, Search, Sun, X } from "lucide-react";
+import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "framer-motion";
+import { ArrowRight, ChevronDown, House, Menu, Moon, Search, Sun, X } from "lucide-react";
 import { useLanguage } from "./LanguageContext";
-import { getServiceContent, services } from "../data/services";
+import { getServiceContent, serviceGroups, services } from "../data/services";
 import { industries } from "../data/industries";
-import HeaderWave from "./admin/HeaderWave";
 import SiteSearch from "./site/SiteSearch";
 import { setSiteTheme, useSiteTheme } from "./site/siteTheme";
 import { siteNavItems, siteResourceItems } from "./site/siteLinks";
+import { prefersReducedMotion, slideEdges } from "./site/liquidSlide";
 
-const linkBase = "relative rounded-full px-1 py-2 transition-all duration-300 whitespace-nowrap after:absolute after:left-0 after:-bottom-1 after:h-[2px] after:w-0 after:bg-gradient-to-r after:from-cyan-200 after:to-blue-400 after:transition-all after:duration-300 hover:text-white hover:after:w-full";
-const dropdownClass = "site-scroll pointer-events-none absolute left-1/2 top-full z-50 mt-4 max-h-[calc(100vh-7rem)] w-[420px] -translate-x-1/2 translate-y-2 overflow-y-auto rounded-3xl border border-cyan-200/15 bg-[#0d1726]/96 p-3 opacity-0 invisible shadow-[0_26px_90px_rgba(0,0,0,0.48)] backdrop-blur-2xl transition-all duration-300 group-hover:visible group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:pointer-events-auto group-focus-within:translate-y-0 group-focus-within:opacity-100";
+// Tab điều hướng trong thanh kính: vệt sáng (.hdr-spot) trượt tới tab đang chọn hoặc đang rê chuột.
+const linkBase = "hdr-link";
+const serviceBySlug = Object.fromEntries(services.map((service) => [service.slug, service]));
+const dropdownClass = "site-scroll pointer-events-none absolute left-1/2 top-full z-50 mt-4 max-h-[calc(100vh-7rem)] -translate-x-1/2 translate-y-2 overflow-y-auto rounded-3xl border border-cyan-200/15 bg-[#0d1726]/96 p-3 opacity-0 invisible shadow-[0_26px_90px_rgba(0,0,0,0.48)] backdrop-blur-2xl transition-all duration-300 group-hover:visible group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:pointer-events-auto group-focus-within:translate-y-0 group-focus-within:opacity-100";
 
 function LogoWordmark({ compact = false }) {
   return (
@@ -71,6 +73,51 @@ export default function Navbar() {
 
   const isActive = (to) => location.pathname === to || (to !== "/" && location.pathname.startsWith(`${to}/`));
 
+  // Vệt sáng: hai mép trượt bằng lò xo (giãn khi chạy, co lại khi dừng), rời chuột thì về tab hiện tại.
+  const navRef = useRef(null);
+  const spotL = useMotionValue(0);
+  const spotR = useMotionValue(0);
+  const spotW = useTransform([spotL, spotR], ([l, r]) => Math.max(40, r - l));
+  const spotOn = useMotionValue(0);
+  // "Rót sáng": mỗi lần tới tab mới, dải sáng đổ từ mép trên xuống (giãn theo chiều dọc) rồi ổn định.
+  const spotPour = useMotionValue(1);
+  const lastSpot = useRef(null);
+  const moveSpot = useCallback((el) => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const fade = (v) => (prefersReducedMotion() ? spotOn.set(v) : animate(spotOn, v, { duration: 0.35, ease: [0.22, 1, 0.36, 1] }));
+    if (!el) {
+      fade(0);
+      return;
+    }
+    const n = nav.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    // Lần đầu hiện (đang tắt) → đặt ngay tại tab rồi mới hiện dần, không trượt từ mép trái.
+    const instant = spotOn.get() < 0.05;
+    slideEdges(spotL, spotR, r.left - n.left, r.right - n.left, { instant });
+    if (lastSpot.current !== el && !prefersReducedMotion()) {
+      spotPour.jump(instant ? 0 : 0.3);
+      animate(spotPour, 1, { type: "spring", stiffness: 170, damping: 22, mass: 0.9 });
+    }
+    lastSpot.current = el;
+    fade(1);
+  }, [spotL, spotR, spotOn, spotPour]);
+  const resetSpot = useCallback(() => moveSpot(navRef.current?.querySelector('[data-active="true"]') || null), [moveSpot]);
+  useEffect(() => {
+    resetSpot();
+    document.fonts?.ready?.then(resetSpot);
+    window.addEventListener("resize", resetSpot);
+    return () => window.removeEventListener("resize", resetSpot);
+  }, [resetSpot, location.pathname, language]);
+  // Tab "Tiện ích" sáng cả khi đang ở các trang tiện ích của nó (vd. Lịch pháp lý).
+  const resourcePaths = siteResourceItems(isVi).map(([to]) => to);
+  const tabActive = (to) => isActive(to) || (to === "/tools" && resourcePaths.some(isActive));
+  const spotProps = (to) => ({
+    "data-active": tabActive(to) ? "true" : "false",
+    onMouseEnter: (e) => moveSpot(e.currentTarget),
+    onFocus: (e) => moveSpot(e.currentTarget),
+  });
+
   const renderDropdownItem = ({ to, title, desc, Icon }) => (
     <Link
       key={to}
@@ -92,33 +139,39 @@ export default function Navbar() {
       initial={{ y: -40, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.65, ease: "easeOut" }}
-      className="sticky top-0 z-50 bg-[#0d1726]/86 shadow-[0_18px_70px_rgba(0,0,0,0.30)] backdrop-blur-2xl"
+      className="site-header sticky top-0 z-50"
     >
-      <div className="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-r from-transparent via-cyan-400/10 to-transparent blur-xl" />
-      <HeaderWave colors={["#67E8F9", "#3B82F6"]} />
-      <div className="container mx-auto px-5 lg:px-12">
-        <div className="flex h-20 items-center justify-between gap-5">
+      <div className="container mx-auto px-3 sm:px-5 lg:px-8">
+        <div className="hdr-bar flex items-center justify-between gap-4">
           <Link to="/" className="group relative flex items-center rounded-2xl py-2 pr-3" onClick={() => setMobileOpen(false)}>
             <span className="absolute -inset-4 rounded-full bg-cyan-300/18 opacity-80 blur-2xl transition-all duration-500 group-hover:bg-cyan-300/28" />
             <LogoWordmark />
           </Link>
-          <nav className="hidden flex-1 items-center justify-center gap-2 text-[14px] font-bold tracking-[0.01em] text-slate-200 lg:flex xl:gap-5 xl:text-[15px]">
+          <div className="hdr-navwrap hidden min-w-0 flex-1 justify-center lg:flex">
+          <nav ref={navRef} className="hdr-nav" onMouseLeave={resetSpot} onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && resetSpot()}>
+            <motion.span className="hdr-spot" aria-hidden="true" style={{ x: spotL, width: spotW, opacity: spotOn, scaleY: spotPour, originY: 0 }} />
             {navItems.map(([to, label, type]) => {
               if (type === "services") {
+                // Menu dịch vụ dạng 3 cột theo nhóm; neo theo cả thanh điều hướng (không theo tab) để đủ chỗ.
                 return (
-                  <div key={to} className="group relative">
-                    <NavLink to={to} className={`${linkBase} flex items-center gap-1.5 ${isActive(to) ? "text-white after:w-full" : ""}`}>
+                  <div key={to} className="group">
+                    <NavLink to={to} className={linkBase} {...spotProps(to)}>
                       {label}<ChevronDown size={15} className="opacity-70" />
                     </NavLink>
-                    <div className={dropdownClass}>
+                    <div className={`${dropdownClass} hdr-mega w-[min(900px,calc(100vw-2.5rem))]`}>
                       <div className="absolute -top-4 left-0 right-0 h-4" />
-                      <div className="px-4 pb-2 pt-1 text-xs font-bold uppercase tracking-[0.18em] text-cyan-300/80">{isVi ? `${services.length} nhóm dịch vụ` : `${services.length} Service Pillars`}</div>
-                      {services.map((service) => renderDropdownItem({
-                        to: `/services/${service.slug}`,
-                        title: getServiceContent(service, isVi).title,
-                        desc: getServiceContent(service, isVi).desc,
-                        Icon: service.icon,
-                      }))}
+                      <div className="hdr-mega__grid">
+                        {serviceGroups.map((group) => (
+                          <div key={group.key} className="hdr-mega__col">
+                            <div className="hdr-mega__title">{isVi ? group.titleVi : group.title}</div>
+                            {group.slugs.map((slug) => {
+                              const service = serviceBySlug[slug];
+                              const content = getServiceContent(service, isVi);
+                              return renderDropdownItem({ to: `/services/${slug}`, title: content.title, desc: content.desc, Icon: service.icon });
+                            })}
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   </div>
                 );
@@ -127,10 +180,10 @@ export default function Navbar() {
               if (type === "industries") {
                 return (
                   <div key={to} className="group relative">
-                    <NavLink to={to} className={`${linkBase} flex items-center gap-1.5 ${isActive(to) ? "text-white after:w-full" : ""}`}>
+                    <NavLink to={to} className={linkBase} {...spotProps(to)}>
                       {label}<ChevronDown size={15} className="opacity-70" />
                     </NavLink>
-                    <div className={dropdownClass}>
+                    <div className={`${dropdownClass} w-[420px]`}>
                       <div className="absolute -top-4 left-0 right-0 h-4" />
                       <div className="px-4 pb-2 pt-1 text-xs font-bold uppercase tracking-[0.18em] text-cyan-300/80">{isVi ? "8 lĩnh vực chuyên sâu" : "8 Industry Focuses"}</div>
                       {industries.map((industry) => renderDropdownItem({
@@ -147,27 +200,38 @@ export default function Navbar() {
               if (type === "resources") {
                 return (
                   <div key={to} className="group relative">
-                    <NavLink to={to} className={`${linkBase} flex items-center gap-1.5 ${isActive(to) ? "text-white after:w-full" : ""}`}>
+                    <NavLink to={to} className={linkBase} {...spotProps(to)}>
                       {label}<ChevronDown size={15} className="opacity-70" />
                     </NavLink>
-                    <div className={`${dropdownClass} w-[360px]`}>
+                    <div className={`${dropdownClass} w-[min(660px,calc(100vw-2.5rem))]`}>
                       <div className="absolute -top-4 left-0 right-0 h-4" />
                       <div className="px-4 pb-2 pt-1 text-xs font-bold uppercase tracking-[0.18em] text-cyan-300/80">
                         {isVi ? "Tiện ích tuân thủ" : "Compliance resources"}
                       </div>
-                      {siteResourceItems(isVi).map(([itemTo, title, desc, Icon]) => renderDropdownItem({ to: itemTo, title, desc, Icon }))}
+                      <div className="grid grid-cols-2 gap-x-1">
+                        {siteResourceItems(isVi).map(([itemTo, title, desc, Icon]) => renderDropdownItem({ to: itemTo, title, desc, Icon }))}
+                      </div>
                     </div>
                   </div>
                 );
               }
 
               return (
-                <NavLink key={to} to={to} className={`${linkBase} ${isActive(to) ? "text-white after:w-full" : ""}`}>
-                  {label}
+                <NavLink key={to} to={to} end={to === "/"} className={to === "/" ? `${linkBase} hdr-link--home` : linkBase} aria-label={to === "/" ? label : undefined} {...spotProps(to)}>
+                  {to === "/" ? (
+                    <>
+                      {/* Màn hẹp hơn 1440px: chỉ hiện biểu tượng ngôi nhà để menu không chạm logo / cụm công cụ. */}
+                      <House size={16} strokeWidth={2.1} className="hdr-home-icon" aria-hidden="true" />
+                      <span className="hdr-home-label">{label}</span>
+                    </>
+                  ) : (
+                    label
+                  )}
                 </NavLink>
               );
             })}
           </nav>
+          </div>
 
           {/* Cụm điều khiển: tiện ích (tìm kiếm, giao diện, ngôn ngữ) cùng kích thước 44px → vạch ngăn → nút liên hệ chính ở cuối. */}
           <div className="hdr-tools hidden shrink-0 items-center gap-2 lg:flex">
@@ -205,7 +269,7 @@ export default function Navbar() {
             type="button"
             onClick={() => setMobileOpen((current) => !current)}
             className="hdr-tool relative z-20"
-            aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
+            aria-label={mobileOpen ? (isVi ? "Đóng menu" : "Close navigation") : (isVi ? "Mở menu" : "Open navigation")}
           >
             {mobileOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
@@ -234,7 +298,7 @@ export default function Navbar() {
                 <div className="min-h-0 flex-1 overflow-y-auto px-3 py-3">
                   {navItems.map(([to, label, type], i) => {
                     const children =
-                      type === "services" ? services.map((sv) => [`/services/${sv.slug}`, getServiceContent(sv, isVi).title])
+                      type === "services" ? serviceGroups.flatMap((g) => [[`#group-${g.key}`, isVi ? g.titleVi : g.title, true], ...g.slugs.map((slug) => [`/services/${slug}`, getServiceContent(serviceBySlug[slug], isVi).title])])
                       : type === "industries" ? industries.map((ind) => [`/industries/${ind.slug}`, isVi ? ind.titleVi : ind.title])
                       : type === "resources" ? siteResourceItems(isVi).map(([itemTo, title]) => [itemTo, title])
                       : null;
@@ -255,7 +319,9 @@ export default function Navbar() {
                           {children && expanded && (
                             <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
                               <div className="ml-4 grid gap-0.5 border-l border-cyan-200/15 py-1 pl-3">
-                                {children.map(([childTo, childLabel]) => (
+                                {children.map(([childTo, childLabel, isHeading]) => isHeading ? (
+                                  <div key={childTo} className="px-3 pb-1 pt-3 text-xs font-semibold text-cyan-300/80 first:pt-1">{childLabel}</div>
+                                ) : (
                                   <Link key={childTo} to={childTo} onClick={() => setMobileOpen(false)} className="rounded-xl px-3 py-2.5 text-sm text-slate-400 hover:bg-white/[0.05] hover:text-white">{childLabel}</Link>
                                 ))}
                               </div>

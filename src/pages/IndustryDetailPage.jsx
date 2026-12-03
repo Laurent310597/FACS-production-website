@@ -7,6 +7,9 @@ import Footer from "../components/Footer";
 import PageTransition from "../components/PageTransition";
 import { industries } from "../data/industries";
 import { useLanguage } from "../components/LanguageContext";
+import AmpTitle from "../components/site/AmpTitle";
+import SitePhoto from "../components/site/SitePhoto";
+import { industryPhotos } from "../data/photos";
 
 export default function IndustryDetailPage() {
   const { slug } = useParams();
@@ -59,21 +62,22 @@ export default function IndustryDetailPage() {
 
             <div className="grid lg:grid-cols-2 gap-16 items-center mt-12">
               <motion.div initial={{ opacity: 0, y: 35 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }}>
-                <div className="inline-flex items-center gap-3 rounded-full border border-cyan-400/20 bg-cyan-500/10 px-4 py-2 text-base font-bold text-cyan-300">
-                  <div className="w-2 h-2 rounded-full bg-cyan-400" /> {isVi ? "Chi tiết lĩnh vực" : "Industry Detail"}
-                </div>
 
-                <h1 className="mt-8 text-5xl lg:text-7xl font-bold leading-[1.05] tracking-[-3px]">{title}</h1>
+                <h1 className="text-5xl lg:text-7xl font-bold leading-[1.05] tracking-[-3px]"><AmpTitle text={title} keepWords={isVi} /></h1>
                 <p className="mt-10 text-slate-400 text-xl leading-relaxed">{desc}</p>
               </motion.div>
 
               <motion.div transition={{ duration: 0.35 }} className="site-card rounded-[40px] border border-white/10 bg-white/[0.045] backdrop-blur-xl p-10 hover:border-cyan-300/25 hover:shadow-[0_30px_90px_rgba(8,145,178,0.13)]">
-                <div className="w-20 h-20 rounded-3xl bg-cyan-500/10 flex items-center justify-center shadow-[0_0_40px_rgba(34,211,238,0.14)]">
-                  <Icon size={40} className="text-cyan-400" />
+                {/* Ảnh của chính lĩnh vực này → phần đầu mỗi trang lĩnh vực mang hình ảnh riêng. */}
+                <div className="ind-tile__media ind-tile__media--detail">
+                  <SitePhoto photo={industryPhotos[slug]} alt={title} priority className="ind-tile__photo" sizes="(min-width: 1024px) 40vw, 100vw" />
+                  <div className="ind-tile__icon w-16 h-16 rounded-2xl bg-cyan-500/10 flex items-center justify-center">
+                    <Icon size={30} className="text-cyan-400" />
+                  </div>
                 </div>
 
-                <h2 className="mt-10 text-3xl font-bold leading-snug">
-                  {isVi ? "Các vấn đề trọng tâm cần kiểm soát" : "Critical Areas To Control"}
+                <h2 className="mt-8 text-3xl font-bold leading-snug">
+                  {isVi ? "Các vấn đề trọng tâm cần kiểm soát" : "Critical Areas to Control"}
                 </h2>
 
                 <div className="mt-8 space-y-5">
@@ -92,11 +96,8 @@ export default function IndustryDetailPage() {
         <section className="py-28 border-b border-cyan-200/15">
           <div className="container mx-auto px-6 lg:px-12">
             <div className="max-w-4xl">
-              <div className="text-cyan-300 mb-5 text-base lg:text-lg font-bold tracking-[0.03em]">
-                {isVi ? "Góc nhìn chiến lược" : "Strategic Perspective"}
-              </div>
               <h2 className="text-4xl lg:text-6xl font-bold leading-tight tracking-[-2px]">
-                {isVi ? "Vì sao doanh nghiệp cần một đơn vị đồng hành" : "Why A Professional Partner Matters"}
+                {isVi ? "Vì sao doanh nghiệp cần một đơn vị đồng hành" : "Why a Professional Partner Matters"}
               </h2>
               <p className="mt-8 text-slate-300 text-lg leading-relaxed">
                 {isVi
@@ -130,11 +131,8 @@ export default function IndustryDetailPage() {
           <div className="container mx-auto px-6 lg:px-12">
             <div className="site-card rounded-[48px] border border-white/10 bg-gradient-to-br from-cyan-500/10 to-blue-600/10 p-12 lg:p-20 backdrop-blur-xl hover:border-cyan-400/20 transition-all duration-500">
               <div className="max-w-3xl">
-                <div className="text-cyan-300 mb-5 text-base lg:text-lg font-bold tracking-[0.03em]">
-                  {isVi ? "Giải pháp theo lĩnh vực" : "Industry-Focused Solution"}
-                </div>
                 <h2 className="text-4xl lg:text-6xl font-bold leading-tight">
-                  {isVi ? "Tối ưu thuế, kế toán và vận hành cùng FACS" : "Optimize Tax, Accounting And Operations With FACS"}
+                  {isVi ? "Tối ưu thuế, kế toán và vận hành cùng FACS" : "Optimize Tax, Accounting and Operations with FACS"}
                 </h2>
                 <p className="mt-8 text-slate-300 text-lg leading-relaxed">
                   {isVi

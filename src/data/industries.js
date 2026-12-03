@@ -47,9 +47,9 @@ export const industries = [
       "Founder-led operations may lack formal policies, management reports and internal controls."
     ],
     challengesVi: [
-      "Ghi nhận doanh thu đối với thuê bao, milestone, bảo trì và dịch vụ kết hợp.",
+      "Ghi nhận doanh thu đối với thuê bao, mốc tiến độ (milestone), bảo trì và dịch vụ kết hợp.",
       "Thuế nhà thầu, VAT và giao dịch liên kết đối với giao dịch xuyên biên giới hoặc bên liên quan.",
-      "Mô hình vận hành do founder dẫn dắt thường thiếu chính sách chính thức, báo cáo quản trị và kiểm soát nội bộ."
+      "Mô hình vận hành do nhà sáng lập dẫn dắt thường thiếu chính sách chính thức, báo cáo quản trị và kiểm soát nội bộ."
     ],
     value: "FACS helps technology businesses establish scalable accounting, tax and governance models that support fundraising, market expansion and sustainable compliance.",
     valueVi: "FACS giúp doanh nghiệp công nghệ thiết lập mô hình kế toán, thuế và quản trị có khả năng mở rộng, hỗ trợ gọi vốn, mở rộng thị trường và tuân thủ bền vững."
@@ -62,7 +62,7 @@ export const industries = [
     desc: "Modern taxation and operational consulting for digital commerce ecosystems.",
     descVi: "Tư vấn thuế và vận hành hiện đại cho hệ sinh thái thương mại số.",
     market: "Vietnam’s e-commerce market is driven by marketplaces, social commerce, online payment systems and fast-changing customer behavior. High transaction volume and multiple sales channels create significant pressure on data reconciliation, invoice compliance, revenue reporting and cash flow control.",
-    marketVi: "Thị trường thương mại điện tử Việt Nam phát triển nhờ sàn thương mại điện tử, social commerce, hệ thống thanh toán trực tuyến và hành vi tiêu dùng thay đổi nhanh. Khối lượng giao dịch lớn và nhiều kênh bán hàng tạo áp lực đáng kể lên đối soát dữ liệu, hóa đơn, báo cáo doanh thu và kiểm soát dòng tiền.",
+    marketVi: "Thị trường thương mại điện tử Việt Nam phát triển nhờ sàn thương mại điện tử, thương mại xã hội (social commerce), hệ thống thanh toán trực tuyến và hành vi tiêu dùng thay đổi nhanh. Khối lượng giao dịch lớn và nhiều kênh bán hàng tạo áp lực đáng kể lên đối soát dữ liệu, hóa đơn, báo cáo doanh thu và kiểm soát dòng tiền.",
     challenges: [
       "Multi-channel revenue reconciliation between marketplaces, payment gateways and internal records.",
       "E-invoice, VAT and promotional expense documentation requirements.",
@@ -104,7 +104,7 @@ export const industries = [
     title: "F&B",
     titleVi: "Dịch vụ ăn uống",
     desc: "Operational and taxation systems for restaurants, chains and hospitality brands.",
-    descVi: "Hệ thống vận hành và thuế cho nhà hàng, chuỗi dịch vụ và thương hiệu hospitality.",
+    descVi: "Hệ thống vận hành và thuế cho nhà hàng, chuỗi cửa hàng và thương hiệu trong ngành dịch vụ ăn uống – lưu trú.",
     market: "Vietnam’s F&B sector is dynamic, competitive and operationally intensive. Restaurants, cafés and chains must manage high transaction volume, inventory loss, staff rotation, promotions and brand expansion while keeping finance and tax compliance under control.",
     marketVi: "Ngành F&B tại Việt Nam năng động, cạnh tranh và đòi hỏi vận hành cao. Nhà hàng, quán cà phê và chuỗi thương hiệu cần quản trị lượng giao dịch lớn, hao hụt tồn kho, biến động nhân sự, chương trình khuyến mại và mở rộng thương hiệu trong khi vẫn kiểm soát tài chính và thuế.",
     challenges: [

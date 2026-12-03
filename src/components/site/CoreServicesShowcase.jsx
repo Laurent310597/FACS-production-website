@@ -97,11 +97,6 @@ export default function CoreServicesShowcase({ isVi }) {
       </div>
 
       <div className="svc-show__body container relative z-10 mx-auto px-6 lg:px-12">
-        <div className="svc-show__eyebrow">
-          <span>{isVi ? "Dịch vụ trọng tâm" : "Core services"}</span>
-          <span className="svc-show__dot" aria-hidden="true" />
-          <span className="svc-show__note">{isVi ? "4 dịch vụ thế mạnh FACS cung cấp thường xuyên nhất" : "The 4 strongest services FACS delivers most often"}</span>
-        </div>
 
         {/* Vùng tiêu đề + mô tả giữ chiều cao của dịch vụ dài nhất (bản ẩn xếp chồng) → nút bên dưới không bị đẩy khi đổi dịch vụ. */}
         <div className="svc-show__headline" id="svc-show-panel" role="tabpanel" aria-live={paused ? "polite" : "off"}>
@@ -124,7 +119,7 @@ export default function CoreServicesShowcase({ isVi }) {
         </div>
         <div className="svc-show__actions">
           <Link to={`/services/${current.slug}`} className="svc-show__more">
-            {isVi ? "Xem chi tiết dịch vụ" : "Explore this service"} <ArrowUpRight size={17} />
+            {isVi ? "Xem chi tiết dịch vụ" : "Explore This Service"} <ArrowUpRight size={17} />
           </Link>
           <span className="svc-show__navs">
             <button type="button" className="svc-show__nav" onClick={() => go(active - 1)} aria-label={isVi ? "Dịch vụ trước" : "Previous service"}><ArrowLeft size={20} /></button>

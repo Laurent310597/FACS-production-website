@@ -1,8 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Briefcase, CalendarDays, MapPin } from "lucide-react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
+import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import Navbar from "../components/Navbar";
+import SitePhoto from "../components/site/SitePhoto";
+import { photos } from "../data/photos";
 import SiteBackdrop from "../components/site/SiteBackdrop";
 import Footer from "../components/Footer";
 import { useLanguage } from "../components/LanguageContext";
@@ -13,6 +15,13 @@ import {
   getWorkplaceTypeLabel,
 } from "../lib/careers";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
+
+// Nhóm bộ lọc = phần đầu của "Bộ phận" trước dấu gạch ngang có khoảng trắng
+// (vd. "Tư vấn Thuế – Chuyển giá" thuộc nhóm "Tư vấn Thuế"), lấy trực tiếp từ dữ liệu CMS.
+function jobGroup(job, language) {
+  const department = getLocalizedJob(job, language).department;
+  return department ? department.split(/\s+[–—-]\s+/)[0].trim() : language === "vi" ? "Khác" : "Other";
+}
 
 function JobSkeleton() {
   return (
@@ -30,6 +39,7 @@ export default function CareersPage() {
   const isVi = language === "vi";
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(isSupabaseConfigured);
+  const [group, setGroup] = useState("all");
 
   useEffect(() => {
     let active = true;
@@ -71,6 +81,18 @@ export default function CareersPage() {
     };
   }, []);
 
+
+  const groups = useMemo(() => {
+    const counts = new Map();
+    jobs.forEach((job) => {
+      const key = jobGroup(job, language);
+      counts.set(key, (counts.get(key) || 0) + 1);
+    });
+    return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], language));
+  }, [jobs, language]);
+  // Đổi ngôn ngữ làm tên nhóm đổi theo: nhóm không còn tồn tại thì quay về "Tất cả".
+  const activeGroup = groups.some(([key]) => key === group) ? group : "all";
+  const visibleJobs = activeGroup === "all" ? jobs : jobs.filter((job) => jobGroup(job, language) === activeGroup);
   return (
     <>
       <Navbar />
@@ -78,16 +100,20 @@ export default function CareersPage() {
         <section className="overflow-hidden relative border-b border-white/10 py-32"><SiteBackdrop />
           <div className="absolute left-0 top-0 h-[500px] w-[500px] rounded-full bg-cyan-500/10 blur-[120px]" />
           <div className="container relative z-10 mx-auto px-6 lg:px-12">
-            <div className="max-w-5xl">
-              <div className="text-cyan-300 mb-5 text-base lg:text-lg font-bold tracking-[0.03em]">{isVi ? "Tuyển dụng" : "Careers"}</div>
+            <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] xl:gap-16">
+            <div>
               <h1 className="text-balance text-5xl font-bold leading-[1.05] tracking-[-3px] lg:text-7xl">
-                {isVi ? "Kiến tạo tương lai cùng FACS" : "Build The Future With FACS"}
+                {isVi ? "Kiến tạo tương lai cùng FACS" : "Build the Future with FACS"}
               </h1>
               <p className="mt-10 max-w-4xl text-pretty text-xl leading-relaxed text-slate-400">
                 {isVi
                   ? "Gia nhập môi trường tư vấn hiện đại, nơi đề cao đổi mới, tư duy chiến lược và sự phát triển nghề nghiệp bền vững."
                   : "Join a modern consulting environment focused on innovation, strategic thinking and sustainable professional growth."}
               </p>
+            </div>
+              <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8, delay: 0.15 }}>
+                <SitePhoto photo={photos.careersHero} alt={isVi ? photos.careersHero.altVi : photos.careersHero.alt} priority className="site-photo--hero aspect-[16/10] lg:aspect-[4/3]" sizes="(min-width: 1280px) 540px, (min-width: 1024px) 44vw, 100vw" />
+              </motion.div>
             </div>
           </div>
         </section>
@@ -130,11 +156,27 @@ export default function CareersPage() {
         <section className="border-b border-white/10 py-32">
           <div className="container mx-auto px-6 lg:px-12">
             <div className="max-w-4xl">
-              <div className="text-cyan-300 mb-5 text-base lg:text-lg font-bold tracking-[0.03em]">{isVi ? "Vị trí đang tuyển" : "Open Positions"}</div>
               <h2 className="text-balance text-4xl font-bold leading-tight lg:text-5xl">
                 {isVi ? "Khám phá cơ hội nghề nghiệp" : "Explore Career Opportunities"}
               </h2>
             </div>
+
+            {!loading && jobs.length > 0 && (
+              <LayoutGroup id="career-groups">
+                <div className="job-filter mt-10" role="group" aria-label={isVi ? "Lọc vị trí theo lĩnh vực" : "Filter positions by practice"}>
+                  {[["all", isVi ? "Tất cả vị trí" : "All Positions", jobs.length], ...groups.map(([key, count]) => [key, key, count])].map(([key, label, count]) => {
+                    const on = activeGroup === key;
+                    return (
+                      <button key={key} type="button" aria-pressed={on} onClick={() => setGroup(key)} className={`job-filter__chip${on ? " is-on" : ""}`}>
+                        {on && <motion.span layoutId="career-group-pill" className="job-filter__pill" transition={{ type: "spring", stiffness: 420, damping: 36 }} />}
+                        <span className="job-filter__label">{label}</span>
+                        <span className="job-filter__count" aria-label={isVi ? `${count} vị trí đang mở` : `${count} open ${count === 1 ? "position" : "positions"}`}>{count}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </LayoutGroup>
+            )}
 
             {loading ? (
               <div className="mt-16 grid gap-7 lg:grid-cols-2">
@@ -161,14 +203,17 @@ export default function CareersPage() {
                 </Link>
               </div>
             ) : (
-              <div className="mt-16 space-y-7">
-                {jobs.map((job, index) => {
+              <div className="mt-8 space-y-7">
+                <AnimatePresence mode="popLayout" initial={false}>
+                {visibleJobs.map((job, index) => {
                   const localized = getLocalizedJob(job, language);
                   const deadline = formatApplicationDeadline(job.application_deadline, language);
 
                   return (
                     <motion.article
                       key={job.id}
+                      layout="position"
+                      exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.2 } }}
                       initial={{ opacity: 0, y: 22 }}
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true, amount: 0.15 }}
@@ -188,14 +233,15 @@ export default function CareersPage() {
                         </div>
                         <Link
                           to={`/careers/${job.slug}`}
-                          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl border border-cyan-400/20 px-6 py-3 font-semibold transition-all hover:border-cyan-500 hover:bg-cyan-500"
+                          className="site-btn inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-2xl border border-cyan-200/25 bg-white/[0.035] px-7 py-4 font-semibold text-cyan-100 transition-all duration-300 hover:-translate-y-1 hover:border-cyan-300/45 hover:bg-white/[0.07] lg:self-center"
                         >
-                          {isVi ? "Xem chi tiết" : "More Details"} <ArrowRight size={17} />
+                          {isVi ? "Xem chi tiết" : "More Details"} <ArrowRight size={18} />
                         </Link>
                       </div>
                     </motion.article>
                   );
                 })}
+                </AnimatePresence>
               </div>
             )}
           </div>
@@ -203,11 +249,11 @@ export default function CareersPage() {
 
         <section className="py-32">
           <div className="container mx-auto px-6 lg:px-12">
-            <div className="site-card rounded-[48px] border border-white/10 bg-gradient-to-br from-cyan-500/10 to-blue-600/10 p-12 backdrop-blur-xl lg:p-24">
-              <div className="max-w-3xl">
-                <div className="text-cyan-300 mb-5 text-base lg:text-lg font-bold tracking-[0.03em]">{isVi ? "Gia nhập đội ngũ" : "Join Our Team"}</div>
+            <div className="site-card overflow-hidden rounded-[48px] border border-white/10 bg-gradient-to-br from-cyan-500/10 to-blue-600/10 p-8 backdrop-blur-xl sm:p-12 lg:p-14 xl:p-16">
+              <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.92fr)] xl:gap-14">
+              <div className="max-w-2xl">
                 <h2 className="text-balance text-4xl font-bold leading-tight lg:text-6xl">
-                  {isVi ? "Định hình tương lai của ngành tư vấn doanh nghiệp" : "Shape The Future Of Enterprise Consulting"}
+                  {isVi ? "Định hình tương lai của ngành tư vấn doanh nghiệp" : "Shape the Future of Enterprise Consulting"}
                 </h2>
                 <p className="mt-8 text-pretty text-lg leading-relaxed text-slate-300">
                   {isVi
@@ -215,8 +261,10 @@ export default function CareersPage() {
                     : "Build your career in a modern consulting environment focused on impact, innovation and sustainable growth."}
                 </p>
                 <Link to="/careers/apply" className="site-cta mt-10 inline-flex rounded-2xl bg-cyan-500 px-8 py-4 transition-all hover:-translate-y-1 hover:bg-cyan-400 hover:shadow-[0_0_30px_rgba(34,211,238,0.20)]">
-                  {isVi ? "Gửi CV của bạn" : "Submit Your CV"}
+                  {isVi ? "Gửi hồ sơ ứng tuyển" : "Submit Your CV"}
                 </Link>
+              </div>
+              <SitePhoto photo={photos.careersCta} alt={isVi ? photos.careersCta.altVi : photos.careersCta.alt} className="aspect-[4/3] lg:aspect-[5/4]" sizes="(min-width: 1024px) 40vw, 100vw" />
               </div>
             </div>
           </div>

@@ -244,16 +244,13 @@ export default function LegalCalendarPage() {
         <div className="z-10 container relative mx-auto px-6 lg:px-12">
           <div className="grid items-end gap-10 xl:grid-cols-[minmax(0,1fr)_440px]">
             <div className="max-w-4xl">
-              <div className="mb-6 inline-flex items-center gap-3 rounded-full border border-cyan-400/20 bg-cyan-500/10 px-4 py-2 text-base font-bold text-cyan-300">
-                <CalendarCheck2 size={16} /> {isVi ? "Tiện ích tuân thủ doanh nghiệp" : "Business compliance resource"}
-              </div>
               <h1 className="text-5xl font-bold leading-[1.05] tracking-[-3px] lg:text-7xl">
                 {isVi ? "Lịch pháp lý doanh nghiệp" : "Corporate Legal Calendar"}
               </h1>
               <p className="mt-7 max-w-3xl text-lg leading-relaxed text-slate-400">
                 {isVi
                   ? "Theo dõi các mốc kê khai, báo cáo và nghĩa vụ định kỳ về thuế, kế toán, lao động, bảo hiểm và HSE — được FACS rà soát trước khi công bố."
-                  : "Track recurring filing, reporting and compliance deadlines across tax, accounting, labour, social insurance and HSE — reviewed by FACS before publication."}
+                  : "Track recurring filing, reporting and compliance deadlines across tax, accounting, labor, social insurance and HSE — reviewed by FACS before publication."}
               </p>
             </div>
 
@@ -287,7 +284,7 @@ export default function LegalCalendarPage() {
                 <div className="min-w-[190px] text-center">
                   <h2 className="text-xl font-bold text-slate-950 md:text-2xl">{displayMonthTitle}</h2>
                   <button type="button" onClick={goToday} className="mt-1 text-xs font-semibold text-cyan-700 transition hover:text-cyan-900">
-                    {isVi ? "Về tháng hiện tại" : "Go to current month"}
+                    {isVi ? "Về tháng hiện tại" : "Go to Current Month"}
                   </button>
                 </div>
                 <button type="button" onClick={() => changeMonth(1)} aria-label={isVi ? "Tháng sau" : "Next month"} className="flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-400/60 bg-slate-100/70 text-slate-600 transition hover:border-cyan-600/40 hover:bg-slate-50 hover:text-cyan-900">
@@ -405,7 +402,7 @@ export default function LegalCalendarPage() {
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
                   <div className="text-sm font-semibold text-cyan-300">{formatLegalDate(dateKey(year, month, selectedDay), language, { longMonth: true })}</div>
-                  <h2 className="mt-2 text-3xl font-bold">{isVi ? "Nghĩa vụ trong ngày" : "Deadlines for this date"}</h2>
+                  <h2 className="mt-2 text-3xl font-bold">{isVi ? "Nghĩa vụ trong ngày" : "Deadlines for This Date"}</h2>
                 </div>
                 <div className="text-sm text-slate-500">{selectedEvents.length} {isVi ? "mốc đã công bố" : "published deadlines"}</div>
               </div>
@@ -420,7 +417,7 @@ export default function LegalCalendarPage() {
                     <CalendarCheck2 size={34} className="mx-auto text-slate-600" />
                     <div className="mt-4 text-xl font-semibold">{isVi ? "Chưa có mốc đã công bố" : "No published deadlines"}</div>
                     <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-slate-500">
-                      {isVi ? "Chọn ngày có dấu màu hoặc thay đổi bộ lọc lĩnh vực." : "Select a date with a coloured marker or adjust the area filters."}
+                      {isVi ? "Chọn ngày có dấu màu hoặc thay đổi bộ lọc lĩnh vực." : "Select a date with a colored marker or adjust the area filters."}
                     </p>
                   </div>
                 )}
@@ -430,7 +427,7 @@ export default function LegalCalendarPage() {
             <aside className="site-card h-fit rounded-[28px] border border-white/10 bg-white/[0.035] p-6 xl:sticky xl:top-28">
               <div className="flex items-center gap-3">
                 <ShieldCheck className="text-cyan-300" />
-                <h2 className="text-xl font-semibold">{isVi ? "Nguyên tắc sử dụng" : "How to use this calendar"}</h2>
+                <h2 className="text-xl font-semibold">{isVi ? "Nguyên tắc sử dụng" : "How to Use This Calendar"}</h2>
               </div>
               <div className="mt-5 space-y-4 text-sm leading-relaxed text-slate-400">
                 <p>{isVi ? "Lịch được xây dựng như công cụ nhận diện và quản lý thời hạn, không thay thế ý kiến tư vấn cho một hồ sơ cụ thể." : "This calendar is a deadline identification and management tool. It does not replace advice on a specific matter."}</p>
