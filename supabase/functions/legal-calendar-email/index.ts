@@ -33,6 +33,9 @@ async function requireAdmin(req: Request, admin: AdminClient) {
   if (!token) throw new Error("UNAUTHORIZED");
   const { data, error } = await admin.auth.getUser(token);
   if (error || !data.user) throw new Error("UNAUTHORIZED");
+  // Đăng nhập chưa đủ: phải có trong danh sách quản trị CMS. Lỗi khi tra cứu cũng bị từ chối.
+  const { data: member, error: memberError } = await admin.from("cms_admins").select("user_id").eq("user_id", data.user.id).maybeSingle();
+  if (memberError || !member) throw new Error("UNAUTHORIZED");
   return data.user;
 }
 

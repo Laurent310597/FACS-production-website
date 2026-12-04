@@ -1,0 +1,4 @@
+Contact: mailto:contact@facs.vn
+Expires: 2027-11-30T00:00:00Z
+Preferred-Languages: vi, en
+Canonical: https://www.facs.vn/.well-known/security.txt

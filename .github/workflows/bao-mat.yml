@@ -1,0 +1,26 @@
+name: Kiểm tra bảo mật
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 1 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Tìm khóa, file nhạy cảm và lỗ hổng phân quyền
+        run: node scripts/qa-security.mjs
+      - name: Tìm lỗ hổng nghiêm trọng trong thư viện
+        run: npm audit --omit=dev --audit-level=high

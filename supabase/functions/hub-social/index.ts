@@ -46,6 +46,9 @@ Deno.serve(async (req) => {
   const { data: auth, error: authError } = token ? await admin.auth.getUser(token) : { data: { user: null }, error: new Error("no token") };
   if (authError || !auth.user) return json({ error: "Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại." }, 401);
   const user = auth.user;
+  // Đăng nhập chưa đủ: phải có trong danh sách quản trị CMS. Lỗi khi tra cứu cũng bị từ chối.
+  const { data: member, error: memberError } = await admin.from("cms_admins").select("user_id").eq("user_id", user.id).maybeSingle();
+  if (memberError || !member) return json({ error: "Tài khoản này không có quyền quản trị CMS." }, 403);
 
   try {
     const body = await req.json().catch(() => ({}));
