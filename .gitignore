@@ -25,3 +25,21 @@ dist-ssr
 
 .vercel
 .env*
+!.env.example
+
+# Không đưa lên kho công khai
+*.eml
+*.msg
+*.pem
+*.key
+*.p12
+*.pfx
+*.sqlite
+*.bak
+*.xls
+*.xlsx
+*.csv
+*.docx
+*.pdf
+!public/templates/**
+!templates/**
