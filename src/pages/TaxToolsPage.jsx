@@ -6,10 +6,11 @@ import Footer from '../components/Footer';
 import SiteBackdrop from '../components/site/SiteBackdrop';
 import { useLanguage } from '../components/LanguageContext';
 import { defaultTaxValues, evaluateTax, normalizeTaxSearch, parseTaxField, taxCalculators, taxGroups } from '../lib/taxCalculators';
+import './TaxToolsPage.css';
 
-const inputClass = 'min-h-12 w-full min-w-0 rounded-xl border border-white/15 bg-[#081321] px-3.5 py-2.5 text-base text-white outline-none focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/20';
-const softButton = 'inline-flex min-h-11 items-center justify-center rounded-xl border border-white/15 px-3.5 py-2 text-sm font-semibold text-slate-100 transition hover:border-cyan-200/50 hover:bg-cyan-300/10 focus-visible:outline-2 focus-visible:outline-cyan-300 disabled:opacity-40';
-const panel = 'min-w-0 rounded-3xl border border-white/12 bg-[#101e2e] p-4 sm:p-6';
+const inputClass = 'tax-input min-h-12 w-full min-w-0 rounded-xl border px-3.5 py-2.5 text-base';
+const softButton = 'tax-button inline-flex min-h-11 items-center justify-center rounded-xl border px-3.5 py-2 text-sm font-semibold transition disabled:opacity-40';
+const panel = 'site-card is-in tax-panel min-w-0 rounded-[28px] border p-4 sm:p-6';
 const builtInYear = 2027;
 const byId = Object.fromEntries(taxCalculators.map((tool) => [tool.id, tool]));
 
@@ -26,7 +27,7 @@ function PrizeRows({ rows, onChange, t }) {
   const updateRow = (i, key, value) => onChange(rows.map((row, j) => i === j ? { ...row, [key]: value } : row));
   return <fieldset className="grid gap-3">
     <legend className="mb-2 text-sm font-semibold text-slate-200">{t('Giải thưởng & số vé/lần', 'Prizes and ticket/win counts')}</legend>
-    {rows.map((row, i) => <div key={i} className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-2 rounded-xl border border-white/10 p-3">
+    {rows.map((row, i) => <div key={i} className="tax-inset grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-2 rounded-xl border p-3">
       <label className="grid gap-1.5 text-sm">{t('Giải mỗi vé/lần', 'Prize per ticket/win')} {i + 1}
         <input className={inputClass} inputMode="numeric" value={row.value} onChange={(e) => updateRow(i, 'value', e.target.value)} placeholder="0" />
       </label>
@@ -41,8 +42,8 @@ function PrizeRows({ rows, onChange, t }) {
 
 function TaxField({ field, value, onChange, invalid, locale, t }) {
   if (field.type === 'awards') return <PrizeRows rows={value} onChange={onChange} t={t} />;
-  if (field.type === 'check') return <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-[#0b1522] p-3 text-sm leading-relaxed text-slate-200">
-    <input type="checkbox" checked={value === true} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-cyan-400" />
+  if (field.type === 'check') return <label className="tax-inset flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm leading-relaxed text-slate-200">
+    <input type="checkbox" checked={value === true} onChange={(e) => onChange(e.target.checked)} className="tax-checkbox mt-0.5 size-5 shrink-0" />
     <span>{field.label[locale]}</span>
   </label>;
   const label = field.label[locale];
@@ -89,26 +90,26 @@ function Estimate({ result, tool, raw, year, locale, t }) {
   }
   if (result.state === 'empty') message = t('Nhập số liệu hoặc chọn Dùng số mẫu để xem kết quả.', 'Enter your figures or load the example to see a result.');
   const selectedMode = tool.id === 'salary' && raw.mode === 'net';
-  return <section aria-label={t('Kết quả tính thuế', 'Tax estimate')} className={panel + ' lg:sticky lg:top-28'}>
+  return <section aria-label={t('Kết quả tính thuế', 'Tax estimate')} className={panel + ' tax-result-panel'}>
     <p className="text-sm font-semibold uppercase tracking-[.14em] text-cyan-200">{t('Kết quả ước tính', 'Estimate')} · {year}</p>
     {result.state === 'result' ? <>
-      <div className="mt-4 rounded-2xl border border-cyan-200/20 bg-cyan-400/[.08] p-4">
+      <div className="tax-total mt-4 rounded-2xl border p-4">
         <p className="text-sm text-slate-200">{result.headline[locale]}</p>
         <p className="mt-1 break-words text-3xl font-bold tabular-nums text-cyan-100" aria-live="polite">{format(result.tax, 'money', locale)}</p>
         {selectedMode && <p className="mt-2 text-sm text-slate-300">{t('Tính ngược từ lương Net.', 'Calculated from net pay.')}</p>}
       </div>
-      {result.rows.length > 0 && <dl className="mt-4 divide-y divide-white/10">{result.rows.map((row) => <div key={row.label.vi} className="grid grid-cols-1 gap-1 py-2.5 text-sm sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-3">
+      {result.rows.length > 0 && <dl className="tax-breakdown mt-4">{result.rows.map((row) => <div key={row.label.vi} className="grid grid-cols-1 gap-1 py-2.5 text-sm sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-3">
         <dt className="text-slate-300">{row.label[locale]}</dt><dd className="break-words font-semibold tabular-nums text-white sm:text-right">{format(row.value, row.unit, locale)}</dd>
       </div>)}</dl>}
-      {result.notes.map((note) => <p key={note.vi} className="mt-3 rounded-xl bg-amber-300/10 p-3 text-sm leading-relaxed text-amber-100">{note[locale]}</p>)}
+      {result.notes.map((note) => <p key={note.vi} className="tax-warning mt-3 rounded-xl p-3 text-sm leading-relaxed">{note[locale]}</p>)}
       <button onClick={copyEstimate} className={softButton + ' mt-4 gap-2'} type="button"><Clipboard size={16} aria-hidden="true" />{t('Sao chép kết quả', 'Copy estimate')}</button>
-    </> : <p role="status" className="mt-4 rounded-xl border border-white/10 bg-[#0b1522] p-4 text-sm leading-relaxed text-slate-200">{message}</p>}
+    </> : <p role="status" className="tax-inset mt-4 rounded-xl border p-4 text-sm leading-relaxed text-slate-200">{message}</p>}
     <span className="mt-2 block min-h-5 text-sm text-cyan-100" role="status">{currentStatus}</span>
-    <details className="border-t border-white/10 pt-3" open>
+    <details className="tax-legal border-t pt-3" open>
       <summary className="cursor-pointer text-sm font-semibold text-slate-100">{t('Căn cứ và giới hạn áp dụng', 'Legal basis and limits')}</summary>
       {tool.notes.map((note) => <p key={note.vi} className="mt-3 text-sm leading-relaxed text-slate-300">{note[locale]}</p>)}
       <ul className="mt-3 flex flex-wrap gap-2">
-        {tool.legal.map(([name, url]) => <li key={name}><a className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-white/10 px-2.5 text-sm text-cyan-100 underline-offset-4 hover:underline" href={url} target="_blank" rel="noreferrer"><BookOpen size={14} aria-hidden="true" />{name}</a></li>)}
+        {tool.legal.map(([name, url]) => <li key={name}><a className="tax-button tax-source inline-flex min-h-10 items-center gap-1.5 rounded-lg border px-2.5 text-sm underline-offset-4 hover:underline" href={url} target="_blank" rel="noreferrer"><BookOpen size={14} aria-hidden="true" />{name}</a></li>)}
       </ul>
     </details>
   </section>;
@@ -178,10 +179,10 @@ export default function TaxToolsPage() {
   }, { replace: true, preventScrollReset: true });
   return <div className="min-h-screen bg-[#0d1726] text-white">
     <Navbar />
-    <main data-no-translate>
-      <section className="relative isolate overflow-hidden border-b border-cyan-200/12 pt-14 pb-10 md:pt-20">
+    <main className="tax-desk" data-no-translate>
+      <section className="tax-hero relative isolate overflow-hidden border-b pt-14 pb-10 md:pt-20">
         <SiteBackdrop />
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_65%_0%,#143558_0%,transparent_66%)]" />
+        <div className="tax-hero-glow pointer-events-none absolute inset-0 -z-10" aria-hidden="true" />
         <div className="container relative z-10 mx-auto px-5 sm:px-8 lg:px-12">
           <nav aria-label={t('Đường dẫn', 'Breadcrumb')} className="mb-7 flex flex-wrap items-center gap-2 text-sm text-slate-300">
             <Link to="/tools" className="text-cyan-100 underline-offset-4 hover:underline">{t('Tiện ích FACS', 'FACS Resources')}</Link><span aria-hidden="true">/</span><span>{t('Công cụ thuế', 'Tax calculators')}</span>
@@ -192,11 +193,11 @@ export default function TaxToolsPage() {
               <h1 className="max-w-3xl text-4xl font-bold leading-[1.06] tracking-tight sm:text-5xl lg:text-6xl">{t('Bộ công cụ thuế Việt Nam', 'Vietnam Tax Calculators')}</h1>
               <p className="mt-3 max-w-2xl text-base leading-relaxed text-slate-300">{t('26 tiện ích cho cá nhân và doanh nghiệp. Chọn kỳ áp dụng, nhập số liệu và xem căn cứ ngay cạnh kết quả.', '26 tools for individuals and businesses. Select a period, enter your figures and see the legal basis alongside the result.')}</p>
             </div>
-            <fieldset className="rounded-2xl border border-white/15 bg-[#0b1624]/90 p-2">
+            <fieldset className="tax-inset rounded-2xl border p-2">
               <legend className="px-1 text-sm font-semibold text-slate-200">{t('Kỳ áp dụng', 'Rule period')}</legend>
               <div className="flex flex-wrap gap-1">
                 {[2026, 2027].map((y) => <button key={y} type="button" onClick={() => setYear(y)} aria-pressed={year === y}
-                  className={softButton + (year === y ? ' !border-cyan-200 !bg-cyan-200 !text-[#081321]' : '')}>{y === 2026 ? t('Cuối 2026', 'Late 2026') : '2027'}</button>)}
+                  className={softButton}>{y === 2026 ? t('Cuối 2026', 'Late 2026') : '2027'}</button>)}
               </div>
             </fieldset>
           </div>
@@ -214,13 +215,13 @@ export default function TaxToolsPage() {
             </label>
             <div className="flex flex-wrap gap-2" aria-label={t('Nhóm sắc thuế', 'Tax categories')}>
               {['all', ...Object.keys(taxGroups)].map((key) => <button key={key} type="button" aria-pressed={group === key} onClick={() => setGroup(key)}
-                className={softButton + (group === key ? ' !border-cyan-300 !bg-cyan-300/15 !text-cyan-100' : '')}>{key === 'all' ? t('Tất cả', 'All') : taxGroups[key][locale]}</button>)}
+                className={softButton}>{key === 'all' ? t('Tất cả', 'All') : taxGroups[key][locale]}</button>)}
             </div>
             <p role="status" className="text-sm text-slate-300">{found.length} {t('công cụ phù hợp', 'matching tools')}</p>
           </div>
           {found.length ? <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {found.map((item) => <button key={item.id} type="button" onClick={() => selectTool(item.id)}
-              className="group min-h-32 rounded-2xl border border-white/12 bg-[#101e2e] p-4 text-left transition hover:border-cyan-300/65 hover:bg-[#14273a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300">
+              className="site-card site-tile is-in min-h-32 rounded-[28px] border p-4 text-left sm:p-5">
               <span className="text-sm font-medium text-cyan-200">{taxGroups[item.group][locale]}</span>
               <span className="mt-1 block text-lg font-bold text-white">{item.title[locale]}</span>
               <span className="mt-2 block text-sm leading-relaxed text-slate-300">{item.description[locale]}</span>
@@ -235,7 +236,7 @@ export default function TaxToolsPage() {
           </div>
           <Editor key={tool.id} tool={tool} year={year} locale={locale} t={t} />
         </>}
-        <div className="mt-9 flex items-start gap-3 rounded-2xl border border-white/10 bg-[#0a1522] p-4 text-sm leading-relaxed text-slate-300">
+        <div className="tax-inset mt-9 flex items-start gap-3 rounded-2xl border p-4 text-sm leading-relaxed text-slate-300">
           <ShieldCheck size={19} aria-hidden="true" className="mt-0.5 shrink-0 text-cyan-200" />
           <p>{t('Số liệu nhập được tính ngay trên trình duyệt, không gửi lên máy chủ. Bộ quy tắc đối chiếu đến 10/12/2026. Kết quả dùng để tham khảo, không thay thế hồ sơ kê khai, quyết toán hoặc tư vấn theo giao dịch.', 'Amounts are calculated in your browser, not sent to a server. Rules checked through 10 December 2026. Results are indicative and do not replace a filing, settlement or transaction-specific advice.')}</p>
         </div>
