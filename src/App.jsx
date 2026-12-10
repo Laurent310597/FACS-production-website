@@ -44,6 +44,7 @@ import UnsubscribePage from "./pages/UnsubscribePage";
 import TeamMemberDetailPage from "./pages/TeamMemberDetailPage";
 // Thẻ danh thiếp số tải riêng (kèm thư viện QR) để không làm nặng các trang khác.
 const CardPage = lazy(() => import("./pages/CardPage"));
+const TaxToolsPage = lazy(() => import("./pages/TaxToolsPage"));
 import ScrollToTop from "./components/ScrollToTop";
 import PageTransition from "./components/PageTransition";
 import MouseGlow from "./components/MouseGlow";
@@ -158,6 +159,7 @@ function AnimatedRoutes() {
         <Route path="/insights/:slug" element={<PageTransition><InsightDetailPage /></PageTransition>} />
         <Route path="/legal-calendar" element={<PageTransition><LegalCalendarPage /></PageTransition>} />
         <Route path="/tools" element={<PageTransition><ToolsPage /></PageTransition>} />
+        <Route path="/tools/tax" element={<PageTransition><Suspense fallback={null}><TaxToolsPage /></Suspense></PageTransition>} />
         <Route path="/tools/:slug" element={<PageTransition><ToolsPage /></PageTransition>} />
         <Route path="/admin" element={<Navigate to="/admin/posts" replace />} />
         <Route path="/admin/login" element={<AdminLoginPage />} />
