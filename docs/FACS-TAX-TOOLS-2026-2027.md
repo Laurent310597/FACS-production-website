@@ -1,6 +1,6 @@
 # FACS Tax Desk · 2026–2027
 
-Entrypoint: `/tools/tax`, from the FACS Resources menu and hub. Tool and period are shareable (e.g. `?tool=vat-price&year=2026`); figures never appear in URLs, fetch calls, storage or analytics events implemented by this module. Existing standalone Gross/Net, PIT and VAT routes are unchanged.
+Entrypoint: `/tools/tax`, from the FACS Resources menu and hub. Tool and period are shareable (e.g. `?tool=vat-price&year=2026`); with no `year`, the page opens on the period in force in Vietnam time (late 2026 until 31/12/2026, then 2027); figures never appear in URLs, fetch calls, storage or analytics events implemented by this module. Existing standalone Gross/Net, PIT and VAT routes are unchanged.
 
 ## Source review
 

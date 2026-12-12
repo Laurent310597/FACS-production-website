@@ -1,4 +1,4 @@
-import { Banknote, Calculator, CalendarRange, Coins, HandCoins, Landmark, PiggyBank, ReceiptText, ShieldCheck } from "lucide-react";
+import { BadgePercent, Banknote, Calculator, CalendarRange, Coins, HandCoins, Landmark, PiggyBank, ReceiptText, ShieldCheck } from "lucide-react";
 
 // Danh sách trang chính và tiện ích – dùng chung cho thanh menu, menu điện thoại và ô Tìm nhanh.
 export function siteNavItems(isVi) {
@@ -17,8 +17,8 @@ export function siteNavItems(isVi) {
 export function siteResourceItems(isVi) {
   return [
     ["/legal-calendar", isVi ? "Lịch pháp lý doanh nghiệp" : "Corporate Legal Calendar", isVi ? "Theo dõi các mốc thuế, kế toán, lao động, bảo hiểm và HSE." : "Track tax, accounting, labor, insurance and HSE deadlines.", CalendarRange],
+    ["/tools/tax", isVi ? "Bộ công cụ thuế 2026–2027" : "2026–2027 Tax Calculators", isVi ? "26 công cụ: TNCN, GTGT, TNDN, nhà thầu, xuất nhập khẩu, đất đai." : "26 tools: PIT, VAT, CIT, contractor, customs and land taxes.", BadgePercent],
     ["/tools/gross-net", isVi ? "Tính lương Gross – Net" : "Gross – Net Salary", isVi ? "Ước tính lương thực nhận, bảo hiểm và thuế TNCN." : "Estimate take-home pay, insurance and PIT.", Banknote],
-    ["/tools/tax", isVi ? "Bộ công cụ thuế 2026–2027" : "2026–2027 Tax Calculators", isVi ? "Ước tính TNCN, GTGT, TNDN, thuế nhà thầu và các sắc thuế khác." : "Estimate PIT, VAT, CIT, foreign contractor tax and other taxes.", Calculator],
     ["/tools/personal-income-tax", isVi ? "Tính thuế TNCN" : "Personal Income Tax", isVi ? "Tính thuế tiền lương theo biểu lũy tiến 5 bậc." : "Calculate salary tax using the five-band schedule.", Calculator],
     ["/tools/vat", isVi ? "Tính thuế GTGT" : "VAT Calculator", isVi ? "Tính xuôi, tính ngược thuế GTGT và đọc số tiền bằng chữ." : "Add or extract VAT, with the amount in words.", ReceiptText],
     ["/tools/unemployment-benefit", isVi ? "Tính BHTN" : "Unemployment Benefit", isVi ? "Ước tính mức hưởng và thời gian hưởng trợ cấp." : "Estimate benefit amount and entitlement duration.", ShieldCheck],

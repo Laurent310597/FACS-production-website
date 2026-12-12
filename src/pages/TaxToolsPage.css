@@ -14,7 +14,6 @@
   --tax-warning-bg: #302821;
   --tax-warning-ink: #fde7b0;
   --tax-invalid: #fda4af;
-  --tax-hero-glow: rgb(34 211 238 / 0.14);
   color: var(--tax-ink);
   color-scheme: dark;
 }
@@ -32,7 +31,6 @@ html.theme-light .tax-desk {
   --tax-warning-bg: #fff4da;
   --tax-warning-ink: #784305;
   --tax-invalid: #a31d37;
-  --tax-hero-glow: rgb(56 189 248 / 0.16);
   color-scheme: light;
 }
 
@@ -43,21 +41,11 @@ html.theme-light .tax-desk {
 }
 
 /* Dark theme: match the glass panels on /tools (border-cyan-200/12, bg-white/[0.035]).
-   Without this, Tailwind v4's default border is currentColor and the cards have no fill.
+   Without this, Tailwind v4's default border is currentColor and the panels have no fill.
    Light theme keeps the site's own glass card rules, which use !important. */
-.tax-desk .tax-panel,
-.tax-desk .site-tile {
+.tax-desk .tax-panel {
   border-color: rgb(165 243 252 / 0.12);
   background-color: rgb(255 255 255 / 0.035);
-}
-
-.tax-desk .site-tile:hover {
-  border-color: rgb(165 243 252 / 0.3);
-  background-color: rgb(103 232 249 / 0.055);
-}
-
-.tax-hero-glow {
-  background: radial-gradient(ellipse at 65% 0%, var(--tax-hero-glow), transparent 66%);
 }
 
 .tax-inset {
@@ -98,7 +86,7 @@ html.theme-light .tax-desk .tax-input::placeholder {
 .tax-checkbox { accent-color: var(--tax-accent); }
 .tax-source { color: var(--tax-accent); }
 
-.tax-desk :is(.tax-input, .tax-button, .site-tile, .tax-checkbox):focus-visible {
+.tax-desk :is(.tax-input, .tax-button, .site-tile, .tax-checkbox, a):focus-visible {
   outline: 2px solid var(--tax-accent);
   outline-offset: 2px;
 }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { BookOpen, Calculator, ChevronDown, Clipboard, Search, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Building2, ChevronDown, Clipboard, Gem, LandPlot, ReceiptText, Search, ShieldCheck, Ship, TrendingUp, UserRound } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import SiteBackdrop from '../components/site/SiteBackdrop';
@@ -8,10 +8,16 @@ import { useLanguage } from '../components/LanguageContext';
 import { defaultTaxValues, evaluateTax, normalizeTaxSearch, parseTaxField, taxCalculators, taxGroups } from '../lib/taxCalculators';
 import './TaxToolsPage.css';
 
-const inputClass = 'tax-input min-h-12 w-full min-w-0 rounded-xl border px-3.5 py-2.5 text-base';
+const inputClass = 'tax-input min-h-12 w-full min-w-0 rounded-2xl border px-4 py-2.5 text-base';
 const softButton = 'tax-button inline-flex min-h-11 items-center justify-center rounded-xl border px-3.5 py-2 text-sm font-semibold transition disabled:opacity-40';
-const panel = 'site-card is-in tax-panel min-w-0 rounded-[28px] border p-4 sm:p-6';
-const builtInYear = 2027;
+const panel = 'site-card is-in tax-panel min-w-0 rounded-[28px] border p-5 md:p-7';
+// Filter and period chips: rounded pills, as on the Legal Calendar page.
+const chipClass = 'tax-button inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded-full border px-3.5 py-2 text-sm font-semibold transition';
+// Same pill as the "All Tools" link on the other /tools pages.
+const pillClass = 'inline-flex items-center gap-2 rounded-xl border border-cyan-200/20 bg-cyan-300/[0.06] px-4 py-2 text-sm text-cyan-100';
+const groupIcons = { personal: UserRound, assets: Gem, vat: ReceiptText, business: Building2, trade: Ship, land: LandPlot };
+// Open on the period in force today (Vietnam time): late 2026 until 31/12/2026, then 2027.
+const defaultYear = () => Date.now() < Date.parse('2027-01-01T00:00:00+07:00') ? 2026 : 2027;
 const byId = Object.fromEntries(taxCalculators.map((tool) => [tool.id, tool]));
 
 const numberFormat = {
@@ -149,13 +155,14 @@ export default function TaxToolsPage() {
   const pendingFocus = useRef(false);
   const key = params.get('tool');
   const tool = Object.hasOwn(byId, key) ? byId[key] : undefined;
-  const year = params.get('year') === '2026' ? 2026 : builtInYear;
+  const fallbackYear = defaultYear();
+  const year = params.get('year') === '2026' ? 2026 : params.get('year') === '2027' ? 2027 : fallbackYear;
   const query = normalizeTaxSearch(search.trim());
   const found = taxCalculators.filter((item) => (group === 'all' || item.group === group) &&
     (!query || normalizeTaxSearch([item.id, item.title.vi, item.title.en, item.description.vi, item.description.en, taxGroups[item.group].vi].join(' ')).includes(query)));
   useEffect(() => {
     const prev = document.title;
-    document.title = (tool?.title[locale] ?? (locale === 'vi' ? 'Bộ công cụ thuế Việt Nam' : 'Vietnam Tax Calculators')) + ' | FACS';
+    document.title = (tool?.title[locale] ?? (locale === 'vi' ? 'Bộ công cụ thuế 2026–2027' : '2026–2027 Tax Calculators')) + ' | FACS';
     return () => { document.title = prev; };
   }, [tool, locale]);
   useEffect(() => {
@@ -174,36 +181,29 @@ export default function TaxToolsPage() {
   };
   const setYear = (y) => setParams((prev) => {
     const next = new URLSearchParams(prev);
-    if (y === builtInYear) next.delete('year'); else next.set('year', String(y));
+    if (y === fallbackYear) next.delete('year'); else next.set('year', String(y));
     return next;
   }, { replace: true, preventScrollReset: true });
   return <div className="min-h-screen bg-[#0d1726] text-white">
     <Navbar />
     <main className="tax-desk" data-no-translate>
-      <section className="tax-hero relative isolate overflow-hidden border-b pt-14 pb-10 md:pt-20">
+      <section className="tax-hero relative isolate overflow-hidden border-b py-16 md:py-24">
         <SiteBackdrop />
-        <div className="tax-hero-glow pointer-events-none absolute inset-0 -z-10" aria-hidden="true" />
-        <div className="container relative z-10 mx-auto px-5 sm:px-8 lg:px-12">
-          <nav aria-label={t('Đường dẫn', 'Breadcrumb')} className="mb-7 flex flex-wrap items-center gap-2 text-sm text-slate-300">
-            <Link to="/tools" className="text-cyan-100 underline-offset-4 hover:underline">{t('Tiện ích FACS', 'FACS Resources')}</Link><span aria-hidden="true">/</span><span>{t('Công cụ thuế', 'Tax calculators')}</span>
-          </nav>
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <div>
-              <p className="mb-2 inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-[.16em] text-cyan-200"><Calculator size={16} aria-hidden="true" /> FACS Tax Desk</p>
-              <h1 className="max-w-3xl text-4xl font-bold leading-[1.06] tracking-tight sm:text-5xl lg:text-6xl">{t('Bộ công cụ thuế Việt Nam', 'Vietnam Tax Calculators')}</h1>
-              <p className="mt-3 max-w-2xl text-base leading-relaxed text-slate-300">{t('26 tiện ích cho cá nhân và doanh nghiệp. Chọn kỳ áp dụng, nhập số liệu và xem căn cứ ngay cạnh kết quả.', '26 tools for individuals and businesses. Select a period, enter your figures and see the legal basis alongside the result.')}</p>
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_10%,rgba(34,211,238,0.14),transparent_32%)]" aria-hidden="true" />
+        <div className="z-10 container relative mx-auto px-6 lg:px-12">
+          <h1 className="max-w-4xl text-5xl font-bold leading-[1.05] tracking-[-3px] lg:text-7xl">{t('Bộ công cụ thuế 2026–2027', '2026–2027 Tax Calculators')}</h1>
+          <p className="mt-5 max-w-3xl text-base leading-relaxed text-slate-400 md:text-lg">{t('26 tiện ích cho cá nhân và doanh nghiệp. Chọn kỳ áp dụng, nhập số liệu và xem căn cứ ngay cạnh kết quả.', '26 tools for individuals and businesses. Select a period, enter your figures and see the legal basis alongside the result.')}</p>
+          <div className="mt-7 flex flex-wrap items-center gap-3">
+            <Link to="/tools" className={pillClass}><TrendingUp size={16} aria-hidden="true" />{t('Tất cả công cụ', 'All Tools')}</Link>
+            <div role="group" aria-label={t('Kỳ áp dụng', 'Rule period')} className="tax-inset inline-flex flex-wrap items-center gap-1 rounded-full border p-1">
+              <span className="px-2.5 text-sm font-semibold text-slate-300">{t('Kỳ áp dụng', 'Rule period')}</span>
+              {[2026, 2027].map((y) => <button key={y} type="button" onClick={() => setYear(y)} aria-pressed={year === y}
+                className={chipClass}>{y === 2026 ? t('Cuối 2026', 'Late 2026') : '2027'}</button>)}
             </div>
-            <fieldset className="tax-inset rounded-2xl border p-2">
-              <legend className="px-1 text-sm font-semibold text-slate-200">{t('Kỳ áp dụng', 'Rule period')}</legend>
-              <div className="flex flex-wrap gap-1">
-                {[2026, 2027].map((y) => <button key={y} type="button" onClick={() => setYear(y)} aria-pressed={year === y}
-                  className={softButton}>{y === 2026 ? t('Cuối 2026', 'Late 2026') : '2027'}</button>)}
-              </div>
-            </fieldset>
           </div>
         </div>
       </section>
-      <section className="container mx-auto px-5 py-9 sm:px-8 lg:px-12">
+      <section className="container mx-auto px-6 py-12 lg:px-12 lg:py-16">
         {!tool ? <>
           <h2 ref={headingRef} tabIndex={-1} className="text-2xl font-bold">{t('Chọn công cụ', 'Choose a calculator')}</h2>
           <div className="mt-4 grid gap-3">
@@ -215,20 +215,24 @@ export default function TaxToolsPage() {
             </label>
             <div className="flex flex-wrap gap-2" aria-label={t('Nhóm sắc thuế', 'Tax categories')}>
               {['all', ...Object.keys(taxGroups)].map((key) => <button key={key} type="button" aria-pressed={group === key} onClick={() => setGroup(key)}
-                className={softButton}>{key === 'all' ? t('Tất cả', 'All') : taxGroups[key][locale]}</button>)}
+                className={chipClass}>{key === 'all' ? t('Tất cả', 'All') : taxGroups[key][locale]}</button>)}
             </div>
             <p role="status" className="text-sm text-slate-300">{found.length} {t('công cụ phù hợp', 'matching tools')}</p>
           </div>
-          {found.length ? <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {found.map((item) => <button key={item.id} type="button" onClick={() => selectTool(item.id)}
-              className="site-card site-tile is-in min-h-32 rounded-[28px] border p-4 text-left sm:p-5">
-              <span className="text-sm font-medium text-cyan-200">{taxGroups[item.group][locale]}</span>
-              <span className="mt-1 block text-lg font-bold text-white">{item.title[locale]}</span>
-              <span className="mt-2 block text-sm leading-relaxed text-slate-300">{item.description[locale]}</span>
-            </button>)}
+          {found.length ? <div className="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+            {found.map((item) => { const Icon = groupIcons[item.group]; return <button key={item.id} type="button" onClick={() => selectTool(item.id)}
+              className="site-card site-tile is-in group flex flex-col items-start rounded-[28px] border border-cyan-200/12 bg-white/[0.035] p-6 text-left transition hover:-translate-y-1 hover:border-cyan-200/30 hover:bg-cyan-300/[0.055]">
+              <span className="flex w-full items-center justify-between gap-3">
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-cyan-300/10 text-cyan-200"><Icon size={23} aria-hidden="true" /></span>
+                <span className="text-sm font-medium text-cyan-200">{taxGroups[item.group][locale]}</span>
+              </span>
+              <span className="mt-5 block text-xl font-bold text-white">{item.title[locale]}</span>
+              <span className="mt-3 block text-sm leading-relaxed text-slate-400">{item.description[locale]}</span>
+              <span className="mt-auto inline-flex items-center gap-2 pt-5 text-sm font-semibold text-cyan-200">{t('Mở tiện ích', 'Open Resource')}<ArrowRight size={15} aria-hidden="true" className="transition group-hover:translate-x-1" /></span>
+            </button>; })}
           </div> : <p className={panel + ' mt-5'}>{t('Không tìm thấy công cụ. Hãy thử bỏ bộ lọc hoặc nhập từ khóa khác.', 'No tools found. Try clearing the filter or using another search term.')}</p>}
         </> : <>
-          <button type="button" onClick={() => selectTool('')} className={softButton}>{t('Về danh sách công cụ', 'Back to calculators')}</button>
+          <button type="button" onClick={() => selectTool('')} className={pillClass}><ArrowLeft size={16} aria-hidden="true" />{t('Về danh sách công cụ thuế', 'Back to tax calculators')}</button>
           <div className="mb-6 mt-5">
             <p className="text-sm font-semibold text-cyan-200">{taxGroups[tool.group][locale]}</p>
             <h2 ref={headingRef} tabIndex={-1} className="mt-1 text-3xl font-bold sm:text-4xl">{tool.title[locale]}</h2>
