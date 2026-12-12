@@ -42,6 +42,20 @@ html.theme-light .tax-desk {
   border-color: var(--tax-divider);
 }
 
+/* Dark theme: match the glass panels on /tools (border-cyan-200/12, bg-white/[0.035]).
+   Without this, Tailwind v4's default border is currentColor and the cards have no fill.
+   Light theme keeps the site's own glass card rules, which use !important. */
+.tax-desk .tax-panel,
+.tax-desk .site-tile {
+  border-color: rgb(165 243 252 / 0.12);
+  background-color: rgb(255 255 255 / 0.035);
+}
+
+.tax-desk .site-tile:hover {
+  border-color: rgb(165 243 252 / 0.3);
+  background-color: rgb(103 232 249 / 0.055);
+}
+
 .tax-hero-glow {
   background: radial-gradient(ellipse at 65% 0%, var(--tax-hero-glow), transparent 66%);
 }

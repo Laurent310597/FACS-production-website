@@ -78,7 +78,7 @@ function Estimate({ result, tool, raw, year, locale, t }) {
       await navigator.clipboard.writeText(copyText);
       setStatus({ content: copyText, message: t('Đã sao chép.', 'Copied.') });
     } catch {
-      setStatus({ content: copyText, message: t('Không thể truy cập bộ nhớ tạm. Anh có thể chọn và sao chép kết quả trên màn hình.', 'Clipboard unavailable. You can select and copy the displayed result.') });
+      setStatus({ content: copyText, message: t('Không thể truy cập bộ nhớ tạm. Vui lòng chọn và sao chép kết quả trên màn hình.', 'Clipboard unavailable. You can select and copy the displayed result.') });
     }
   }
   let message;
