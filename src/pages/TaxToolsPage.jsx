@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, BookOpen, Building2, ChevronDown, Clipboard, Gem, LandPlot, ReceiptText, Search, ShieldCheck, Ship, TrendingUp, UserRound } from 'lucide-react';
+import { ArrowLeft, ArrowLeftRight, ArrowRight, Bitcoin, BookOpen, BriefcaseBusiness, Building2, ChartCandlestick, ChartLine, ChevronDown, Clipboard, Container, Copyright, Earth, Gem, Gift, Globe, Handshake, House, LandPlot, Leaf, Percent, Pickaxe, PiggyBank, Plane, ReceiptText, Search, ShieldCheck, Ship, Store, TrendingUp, Trophy, UserRound, Wallet, Wheat, Wine } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import SiteBackdrop from '../components/site/SiteBackdrop';
@@ -16,6 +16,16 @@ const chipClass = 'tax-button inline-flex min-h-10 items-center justify-center w
 // Same pill as the "All Tools" link on the other /tools pages.
 const pillClass = 'inline-flex items-center gap-2 rounded-xl border border-cyan-200/20 bg-cyan-300/[0.06] px-4 py-2 text-sm text-cyan-100';
 const groupIcons = { personal: UserRound, assets: Gem, vat: ReceiptText, business: Building2, trade: Ship, land: LandPlot };
+// One icon per calculator so cards in the same tax group are easy to tell apart.
+const toolIcons = {
+  salary: Wallet, 'real-estate-transfer': House, 'securities-transfer': ChartCandlestick, 'capital-transfer': Handshake,
+  'investment-income': PiggyBank, 'digital-gold': Bitcoin, winnings: Trophy, 'inheritance-gifts': Gift,
+  'royalties-franchising': Copyright, 'other-assets': Globe, 'non-resident': Plane,
+  'vat-price': ReceiptText, 'vat-credit': ArrowLeftRight, 'vat-revenue': Percent, 'vat-added-value': Gem,
+  'household-business': Store, 'corporate-income': Building2, 'corporate-revenue': ChartLine, 'global-minimum': Earth,
+  'foreign-contractor': BriefcaseBusiness, excise: Wine, customs: Container, 'natural-resources': Pickaxe,
+  environmental: Leaf, 'non-agricultural-land': LandPlot, 'agricultural-land': Wheat,
+};
 // Open on the period in force today (Vietnam time): late 2026 until 31/12/2026, then 2027.
 const defaultYear = () => Date.now() < Date.parse('2027-01-01T00:00:00+07:00') ? 2026 : 2027;
 const byId = Object.fromEntries(taxCalculators.map((tool) => [tool.id, tool]));
@@ -220,7 +230,7 @@ export default function TaxToolsPage() {
             <p role="status" className="text-sm text-slate-300">{found.length} {t('công cụ phù hợp', 'matching tools')}</p>
           </div>
           {found.length ? <div className="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-            {found.map((item) => { const Icon = groupIcons[item.group]; return <button key={item.id} type="button" onClick={() => selectTool(item.id)}
+            {found.map((item) => { const Icon = toolIcons[item.id] ?? groupIcons[item.group]; return <button key={item.id} type="button" onClick={() => selectTool(item.id)}
               className="site-card site-tile is-in group flex flex-col items-start rounded-[28px] border border-cyan-200/12 bg-white/[0.035] p-6 text-left transition hover:-translate-y-1 hover:border-cyan-200/30 hover:bg-cyan-300/[0.055]">
               <span className="flex w-full items-center justify-between gap-3">
                 <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-cyan-300/10 text-cyan-200"><Icon size={23} aria-hidden="true" /></span>
