@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowRight, Banknote, Calculator, CalendarRange, Coins, HandCoins, Landmark, PiggyBank, ReceiptText, RefreshCw, ShieldCheck, TrendingUp } from "lucide-react";
+import { ArrowRight, BadgePercent, Banknote, Calculator, CalendarRange, Coins, HandCoins, Landmark, PiggyBank, ReceiptText, RefreshCw, ShieldCheck, TrendingUp } from "lucide-react";
 import Navbar from "../components/Navbar";
 import SitePhoto from "../components/site/SitePhoto";
 import { photos } from "../data/photos";
@@ -15,6 +15,7 @@ const money = (value, vi = true) => new Intl.NumberFormat(vi ? "vi-VN" : "en-US"
 const numberValue = (value) => Math.max(0, Number(String(value).replace(/[^0-9.-]/g, "")) || 0);
 
 const toolList = [
+  { slug: "tax", icon: BadgePercent, vi: "Bộ công cụ thuế 2026–2027", en: "2026–2027 Tax Calculators", descVi: "26 công cụ: từ TNCN, GTGT, TNDN đến thuế nhà thầu, xuất nhập khẩu và tài nguyên.", descEn: "26 tools covering PIT, VAT, CIT, contractor tax, customs and natural resources." },
   { slug: "gross-net", icon: Banknote, vi: "Tính lương Gross – Net", en: "Gross – Net Salary", descVi: "Ước tính lương thực nhận, bảo hiểm và thuế TNCN theo quy định 2026.", descEn: "Estimate take-home pay, compulsory insurance and PIT under the 2026 rules." },
   { slug: "personal-income-tax", icon: Calculator, vi: "Tính thuế TNCN", en: "Personal Income Tax", descVi: "Tính thuế tiền lương theo biểu thuế lũy tiến từng phần 5 bậc.", descEn: "Calculate salary income tax using the five-band progressive schedule." },
   { slug: "vat", icon: ReceiptText, vi: "Tính thuế GTGT", en: "VAT Calculator", descVi: "Tính xuôi, tính ngược thuế GTGT theo thuế suất 0%, 5%, 8%, 10% và đọc số tiền bằng chữ.", descEn: "Add or extract VAT at 0%, 5%, 8% or 10%, with the amount written out in Vietnamese." },
