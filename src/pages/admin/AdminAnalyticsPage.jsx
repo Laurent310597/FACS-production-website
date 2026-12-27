@@ -64,7 +64,7 @@ function Delta({ now, before }) {
   const up = pct >= 0;
   const Icon = up ? ArrowUpRight : ArrowDownRight;
   return (
-    <span className={`inline-flex items-center gap-1 text-xs font-semibold ${up ? "text-emerald-300" : "text-red-300"}`}>
+    <span className={`inline-flex items-center gap-1 text-xs font-semibold ${up ? "text-emerald-300" : "text-rose-300"}`}>
       <Icon size={14} /> {up ? "+" : ""}{pct}% so với kỳ trước
     </span>
   );
@@ -180,7 +180,7 @@ export default function AdminAnalyticsPage() {
           <h1 className="mt-3 text-3xl font-bold md:text-4xl">Lượt truy cập website</h1>
           <p className="mt-2 text-sm text-ink-2">Khách vào website từ đâu, xem gì và liên hệ FACS bằng cách nào. Không tính lượt xem của quản trị viên.</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
           <div className="inline-flex rounded-2xl border border-white/10 p-1" role="group" aria-label="Khoảng thời gian">
             {PERIODS.map((d) => (
               <button key={d} type="button" onClick={() => { setLoading(true); setDays(d); }} aria-pressed={days === d}

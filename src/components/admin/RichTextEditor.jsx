@@ -186,7 +186,9 @@ export default function RichTextEditor({ value, onChange, placeholder, onUploadI
   };
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-white/10 bg-cms-2 focus-within:border-cyan-300/35">
+    <div className="overflow-clip rounded-2xl border border-white/10 bg-cms-2 focus-within:border-cyan-300/35">
+      {/* Thanh công cụ đi theo khi cuộn, để sửa được ảnh và bảng ở cuối bài dài. */}
+      <div className="z-10 md:sticky md:top-[68px]">
       <div className="flex flex-wrap gap-1 border-b border-white/10 bg-cms-1 p-2">
         {tools.map(([Icon, label, command, commandValue]) => (
           <button
@@ -262,6 +264,7 @@ export default function RichTextEditor({ value, onChange, placeholder, onUploadI
           ))}
         </div>
       )}
+      </div>
       <div
         ref={editorRef}
         contentEditable
