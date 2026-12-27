@@ -3,6 +3,9 @@ import test from "node:test";
 import { buildFormReceiptTestMail } from "../supabase/functions/_shared/form-email-test.ts";
 import { buildEditableReceipt } from "../supabase/functions/_shared/form-email-templates.ts";
 import { buildInsightEmail } from "../supabase/functions/_shared/email-template.ts";
+import { buildLegalCalendarEmail, legalEmailContentHash } from "../supabase/functions/_shared/legal-calendar-email.ts";
+import { DEFAULT_CONTENT_TEMPLATES, loadContentTemplate, templateHashPart, unknownVariables } from "../supabase/functions/_shared/cms-email-templates.ts";
+import { axisTicks, countByLabel, countByMonth, fetchAllRows, recentMonths } from "../src/lib/overviewMetrics.js";
 import { createClient } from "@supabase/supabase-js";
 import { EMPTY_POST_FILTERS, publicationDateBounds, searchInsightPosts } from "../src/lib/insightPostSearch.js";
 import { emailReviewState, workflowTime } from "../src/lib/insightEmailWorkflow.js";
@@ -250,4 +253,51 @@ test("article search combines filters with bounded pagination through the Supaba
   assert.match(request.url.searchParams.get("or"), /content_en\.ilike/);
   assert.ok(!request.url.searchParams.get("select").includes("content_vi"));
   assert.match(request.headers.get("prefer"), /count=exact/);
+});
+
+const samplePost = { id: "sample", slug: "sample", title_vi: "Thuế **2026** <b>", title_en: "Tax {{title_vi}}", published_at: "2026-12-01T00:00:00Z" };
+const customInsight = { template_key: "insight_article", subject: "Mới:\n{{title_vi}}", body_vi: "Chào <i>Quý khách</i>,\n\n**{{title_vi}}** ngày {{date_vi}}", body_en: "Hello,\n\n{{title_en}}" };
+
+test("saved Insights wording replaces the intro, stays escaped and keeps the article block", () => {
+  const mail = buildInsightEmail(samplePost, siteUrl, false, customInsight);
+  assert.equal(mail.subject, "Mới: Thuế **2026** <b>");
+  assert.match(mail.html, /Chào &lt;i&gt;Quý khách&lt;\/i&gt;,/);
+  assert.match(mail.html, /<strong>Thuế \*\*2026\*\* &lt;b&gt;<\/strong> ngày/);
+  assert.match(mail.html, /Đọc toàn bộ bài viết/);
+  assert.match(mail.html, /<p[^>]*>Tax \{\{title_vi\}\}<\/p>/); // giá trị của biến không bị thay lần hai
+  assert.doesNotMatch(mail.html, /FACS trân trọng giới thiệu/);
+  assert.deepEqual(buildInsightEmail(samplePost, siteUrl, false, null), buildInsightEmail(samplePost, siteUrl));
+});
+
+test("saved Legal wording is rendered and changes the approval hash; the default keeps it", async () => {
+  const events = [{ id: "a", event_date: "2026-12-21", category: "tax", title_vi: "Khai thuế", title_en: "Tax filing" }];
+  const custom = { template_key: "legal_monthly", subject: "Lịch {{month_vi}}", body_vi: "Có {{deadlines_vi}}", body_en: "{{deadlines_en}} in {{month_en}}" };
+  const mail = buildLegalCalendarEmail("2026-12", events, siteUrl, true, custom);
+  assert.equal(mail.subject, "[TEST] Lịch tháng 12/2026");
+  assert.match(mail.html, /1 compliance deadline in December 2026/);
+  assert.match(mail.html, /Khai thuế/);
+  assert.deepEqual(templateHashPart(null), {});
+  const base = await legalEmailContentHash("2026-12", events, siteUrl);
+  assert.equal(await legalEmailContentHash("2026-12", events, siteUrl, null), base);
+  assert.notEqual(await legalEmailContentHash("2026-12", events, siteUrl, custom), base);
+});
+
+test("template variables are validated, and an unreadable template stops the send", async () => {
+  assert.deepEqual(unknownVariables("insight_article", "{{title_vi}} {{ten}}", "{{month_vi}}"), ["ten", "month_vi"]);
+  for (const template of Object.values(DEFAULT_CONTENT_TEMPLATES)) assert.deepEqual(unknownVariables(template.template_key, template.subject, template.body_vi, template.body_en), []);
+  const reader = (result) => ({ from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => result }) }) }) });
+  assert.equal(await loadContentTemplate(reader({ data: null, error: null }), "insight_article"), null);
+  assert.equal(await loadContentTemplate(reader({ data: null, error: { code: "42P01", message: "missing" } }), "insight_article"), null);
+  await assert.rejects(loadContentTemplate(reader({ data: null, error: { code: "57014", message: "timeout" } }), "insight_article"), /timeout/);
+});
+
+test("overview metrics use Vietnam months, fold small groups and read every page", async () => {
+  const months = recentMonths(12, new Date("2026-12-31T18:00:00Z")); // đã sang 01/2027 ở Việt Nam
+  assert.deepEqual([months.length, months[0].key, months[11].key], [12, "2026-02", "2027-01"]);
+  const counted = countByMonth([{ at: "2026-12-31T18:00:00Z" }, { at: "2026-12-31T10:00:00Z" }, { at: null }, { at: "2020-01-01T00:00:00Z" }], "at", months);
+  assert.deepEqual(counted.slice(-2).map((month) => month.value), [1, 1]);
+  assert.deepEqual(countByLabel([..."aabbcd"], (value) => value, 3), [{ label: "a", value: 2 }, { label: "b", value: 2 }, { label: "Khác", value: 2 }]);
+  for (const max of [1, 2, 3, 7, 13, 99, 105, 1200]) assert.ok(axisTicks(max).at(-1) >= max && axisTicks(max).every(Number.isInteger), String(max));
+  const rows = Array.from({ length: 2300 }, (_, id) => ({ id }));
+  assert.equal((await fetchAllRows(() => ({ range: async (from, to) => ({ data: rows.slice(from, to + 1), error: null }) }))).length, 2300);
 });

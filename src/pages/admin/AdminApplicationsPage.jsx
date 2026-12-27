@@ -2,17 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Download, Loader2, MailWarning, RefreshCw, Search, UserRoundSearch } from "lucide-react";
 import { SkeletonRows } from "../../components/admin/ui/Skeleton";
 import { invokeFormEmailAdmin } from "../../lib/formSubmissions";
+import { applicationStatuses as statusLabels } from "../../lib/submissionStatus";
 import { supabase } from "../../lib/supabaseClient";
-
-const statusLabels = {
-  new: "Mới",
-  reviewing: "Đang xem xét",
-  contacted: "Đã liên hệ",
-  interview: "Phỏng vấn",
-  rejected: "Không phù hợp",
-  hired: "Đã tuyển",
-  closed: "Đã đóng",
-};
 
 const emailStyle = {
   sent: "bg-emerald-300/10 text-emerald-200",

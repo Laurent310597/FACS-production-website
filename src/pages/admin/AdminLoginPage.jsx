@@ -17,7 +17,7 @@ export default function AdminLoginPage() {
   useEffect(() => {
     if (!supabase) return;
     supabase.auth.getSession().then(({ data }) => {
-      if (data.session) navigate("/admin/posts", { replace: true });
+      if (data.session) navigate("/admin/insights", { replace: true });
     });
   }, [navigate]);
 
@@ -40,7 +40,7 @@ export default function AdminLoginPage() {
       return;
     }
 
-    navigate(location.state?.from || "/admin/posts", { replace: true });
+    navigate(location.state?.from || "/admin/insights", { replace: true });
   };
 
   return (

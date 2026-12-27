@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { MailWarning, MessagesSquare, RefreshCw, Search } from "lucide-react";
 import { SkeletonRows } from "../../components/admin/ui/Skeleton";
 import { invokeFormEmailAdmin } from "../../lib/formSubmissions";
+import { inquiryStatuses as statusLabels } from "../../lib/submissionStatus";
 import { supabase } from "../../lib/supabaseClient";
 
-const statusLabels = { new: "Mới", in_progress: "Đang xử lý", replied: "Đã phản hồi", closed: "Đã đóng", spam: "Spam" };
 const emailStyle = { sent: "bg-emerald-300/10 text-emerald-200", failed: "bg-red-300/10 text-red-200", processing: "bg-violet-300/10 text-violet-200", pending: "bg-amber-300/10 text-amber-200" };
 
 export default function AdminInquiriesPage() {

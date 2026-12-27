@@ -22,6 +22,7 @@ export const ADMIN_NAV = [
     label: "Insights",
     icon: Newspaper,
     items: [
+      { to: "/admin/insights", label: "Tổng quan", icon: BarChart3 },
       { to: "/admin/posts", label: "Danh sách bài viết", icon: LayoutDashboard },
       { to: "/admin/posts/new", label: "Viết bài mới", icon: Newspaper },
       { to: "/admin/email", label: "Email Insights", icon: Mail },
@@ -32,6 +33,7 @@ export const ADMIN_NAV = [
     label: "Careers",
     icon: Briefcase,
     items: [
+      { to: "/admin/careers", label: "Tổng quan", icon: BarChart3 },
       { to: "/admin/jobs", label: "Danh sách tuyển dụng", icon: Briefcase },
       { to: "/admin/jobs/new", label: "Tạo JD mới", icon: FilePlus2 },
       { to: "/admin/applications", label: "Hồ sơ ứng tuyển", icon: UserRoundSearch },
@@ -41,14 +43,17 @@ export const ADMIN_NAV = [
     id: "contact",
     label: "Contact",
     icon: Inbox,
-    items: [{ to: "/admin/inquiries", label: "Yêu cầu liên hệ", icon: MessagesSquare }],
+    items: [
+      { to: "/admin/contact", label: "Tổng quan", icon: BarChart3 },
+      { to: "/admin/inquiries", label: "Yêu cầu liên hệ", icon: MessagesSquare },
+    ],
   },
   {
     id: "legal",
     label: "Legal Calendar",
     icon: Scale,
     items: [
-      { to: "/admin/legal-dashboard", label: "Dashboard vận hành", icon: BarChart3 },
+      { to: "/admin/legal-dashboard", label: "Tổng quan", icon: BarChart3 },
       { to: "/admin/legal-calendar", label: "Mốc pháp lý", icon: CalendarRange },
       { to: "/admin/legal-email", label: "Email lịch tháng", icon: MailCheck },
       { to: "/admin/legal-sources", label: "Nguồn & cập nhật", icon: Radar },
@@ -58,7 +63,10 @@ export const ADMIN_NAV = [
     id: "automation",
     label: "Automation",
     icon: Workflow,
-    items: [{ to: "/admin/form-email", label: "Email biểu mẫu", icon: MailCheck }],
+    items: [
+      { to: "/admin/automation", label: "Tổng quan", icon: BarChart3 },
+      { to: "/admin/form-email", label: "Mẫu email", icon: MailCheck },
+    ],
   },
 ];
 

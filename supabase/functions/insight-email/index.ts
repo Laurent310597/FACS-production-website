@@ -4,6 +4,8 @@ import { selectedAudienceIds, selectedAudienceSnapshot } from "../_shared/insigh
 import { corsHeaders } from "../_shared/cors.ts";
 import { buildInsightEmail, INSIGHT_EMAIL_TEMPLATE_VERSION } from "../_shared/email-template.ts";
 import type { InsightPost } from "../_shared/email-template.ts";
+import { loadContentTemplate, templateHashPart } from "../_shared/cms-email-templates.ts";
+import type { ContentTemplate } from "../_shared/cms-email-templates.ts";
 import { getMicrosoftGraphToken, getMicrosoftMailStatus, sendMicrosoftMail } from "../_shared/microsoft-graph.ts";
 
 const SENDER = "infor@facs.vn";
@@ -43,7 +45,7 @@ async function loadPost(admin: AdminClient, postId: string) {
   return data as InsightEmailPost;
 }
 
-async function emailContentHash(post: InsightEmailPost, siteUrl: string) {
+async function emailContentHash(post: InsightEmailPost, siteUrl: string, template: ContentTemplate | null) {
   const snapshot = JSON.stringify({
     review_schema: EMAIL_REVIEW_SCHEMA_VERSION,
     template_version: INSIGHT_EMAIL_TEMPLATE_VERSION,
@@ -60,13 +62,14 @@ async function emailContentHash(post: InsightEmailPost, siteUrl: string) {
     status: post.status || "",
     published_at: post.published_at || "",
     site_url: siteUrl,
+    ...templateHashPart(template),
   });
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(snapshot));
   return Array.from(new Uint8Array(digest)).map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-function buildScheduledMessage(post: InsightEmailPost, siteUrl: string) {
-  const email = buildInsightEmail(post, siteUrl, false);
+function buildScheduledMessage(post: InsightEmailPost, siteUrl: string, template: ContentTemplate | null) {
+  const email = buildInsightEmail(post, siteUrl, false, template);
   return { subject: email.subject, bodyHtml: email.html };
 }
 
@@ -117,7 +120,7 @@ async function markPostFailure(admin: AdminClient, postId: string, message: stri
   }).eq("id", postId);
 }
 
-async function processPost(admin: AdminClient, post: InsightEmailPost, siteUrl: string) {
+async function processPost(admin: AdminClient, post: InsightEmailPost, siteUrl: string, template: ContentTemplate | null) {
   let logId: string | null = null;
   let graphAccepted = false;
   try {
@@ -136,7 +139,7 @@ async function processPost(admin: AdminClient, post: InsightEmailPost, siteUrl: 
     });
 
     const token = await getMicrosoftGraphToken();
-    const email = buildInsightEmail(post, siteUrl, false);
+    const email = buildInsightEmail(post, siteUrl, false, template);
     const result = await sendMicrosoftMail({
       accessToken: token,
       senderEmail: SENDER,
@@ -214,6 +217,7 @@ Deno.serve(async (req) => {
         p_token: req.headers.get("x-facs-cron-secret") || "",
       });
       if (tokenError || !verified) throw new Error("UNAUTHORIZED");
+      const template = await loadContentTemplate(admin, "insight_article");
       const { data: schedules, error } = await admin.from("insight_email_schedules")
         .select("id,post_id").eq("status", "scheduled").lte("scheduled_at", new Date().toISOString())
         .order("scheduled_at").limit(10);
@@ -223,13 +227,13 @@ Deno.serve(async (req) => {
         try {
           const post = await loadPost(admin, schedule.post_id);
           const { data: claim, error: claimError } = await admin.rpc("claim_scheduled_insight_email", {
-            p_schedule_id: schedule.id, p_current_hash: await emailContentHash(post, siteUrl),
+            p_schedule_id: schedule.id, p_current_hash: await emailContentHash(post, siteUrl, template),
           });
           if (claimError) throw new Error(claimError.message);
           if (!claim) continue;
           const result = await deliverInsightClaim(claim, {
             send: async (recipients) => sendMicrosoftMail({ accessToken: await getMicrosoftGraphToken(),
-              senderEmail: SENDER, senderName: "FACS Insights", ...buildScheduledMessage(claim.post, siteUrl),
+              senderEmail: SENDER, senderName: "FACS Insights", ...buildScheduledMessage(claim.post, siteUrl, template),
               to: TO, ...recipients, replyTo: [{ mail_address: SENDER, name: "FACS Insights" }] }),
             finalize: async (sent) => {
               const { error } = await admin.rpc("finalize_insight_email_delivery", {
@@ -255,6 +259,7 @@ Deno.serve(async (req) => {
 
     if (action === "process") {
       if (!cronAuthorized) await requireAdmin(req, admin);
+      const template = await loadContentTemplate(admin, "insight_article");
       const postId = body.post_id ? String(body.post_id) : null;
       const { data: claimed, error } = await admin.rpc("claim_due_insight_emails", {
         p_post_id: postId,
@@ -263,11 +268,12 @@ Deno.serve(async (req) => {
       if (error) throw new Error(`Không thể claim email đến hạn: ${error.message}`);
 
       const results = [];
-      for (const post of claimed || []) results.push(await processPost(admin, post, siteUrl));
+      for (const post of claimed || []) results.push(await processPost(admin, post, siteUrl, template));
       return json({ ok: true, processed: results.length, results });
     }
 
     const user = await requireAdmin(req, admin);
+    const template = await loadContentTemplate(admin, "insight_article");
 
     if (action === "oauth_status") {
       return json({ ...getMicrosoftMailStatus(), mailbox_email: SENDER });
@@ -293,14 +299,14 @@ Deno.serve(async (req) => {
       const excluded = [SENDER, ...TO.map((item) => item.mail_address), ...CC.map((item) => item.mail_address)];
       const contacts = (data || []).filter((contact) => !excluded.includes(String(contact.email).trim().toLowerCase()));
       const snapshot = selectedAudienceSnapshot(ids || selectedAudienceIds(contacts.map((contact) => contact.id)), contacts);
-      return json({ post, scheduled_at: post.published_at, preview_hash: await emailContentHash(post, siteUrl),
+      return json({ post, scheduled_at: post.published_at, preview_hash: await emailContentHash(post, siteUrl, template),
         contacts: snapshot.contacts, bcc: snapshot.bcc, request_id: crypto.randomUUID() });
     }
 
     if (action === "confirm_schedule") {
       if (body.confirmation_text !== "SCHEDULE-AUDIENCE") throw new Error("Thiếu xác nhận lịch gửi.");
       const post = await loadPost(admin, String(body.post_id || ""));
-      const hash = await emailContentHash(post, siteUrl);
+      const hash = await emailContentHash(post, siteUrl, template);
       if (hash !== body.preview_hash) throw new Error("Nội dung đã thay đổi. Vui lòng xem trước lại.");
       const { data: schedule, error } = await admin.rpc("confirm_insight_email_schedule", {
         p_post_id: post.id, p_confirmed_by: user.id, p_request_id: body.request_id,
@@ -323,8 +329,8 @@ Deno.serve(async (req) => {
     if (action === "preview" || action === "preview_single" || action === "preview_selected") {
       const post = await loadPost(admin, String(body.post_id || ""));
       if (post.email_notification_status === "processing") throw new Error("Bài viết đang có lượt gửi. Vui lòng chờ hoàn tất.");
-      const hash = await emailContentHash(post, siteUrl);
-      const email = buildInsightEmail(post, siteUrl, false);
+      const hash = await emailContentHash(post, siteUrl, template);
+      const email = buildInsightEmail(post, siteUrl, false, template);
       if (action === "preview_selected") {
         if (post.email_delivery_mode === "disabled" || post.status !== "published" || !post.published_at || Date.parse(post.published_at) > Date.now()) {
           throw new Error("Chỉ được gửi bài viết đã xuất bản và cho phép gửi email.");
@@ -372,7 +378,7 @@ Deno.serve(async (req) => {
       let post: InsightEmailPost | null = null;
       if (postId) {
         post = await loadPost(admin, postId);
-        const currentHash = await emailContentHash(post, siteUrl);
+        const currentHash = await emailContentHash(post, siteUrl, template);
         if (!post.email_notification_preview_hash || post.email_notification_preview_hash !== currentHash) {
           throw new Error("Nội dung chưa được xem trước hoặc đã thay đổi. Vui lòng xem trước email lại trước khi gửi thử.");
         }
@@ -391,7 +397,7 @@ Deno.serve(async (req) => {
       try {
         const token = await getMicrosoftGraphToken();
         const email = post
-          ? buildInsightEmail(post, siteUrl, true)
+          ? buildInsightEmail(post, siteUrl, true, template)
           : {
               subject: `[TEST] Kiểm tra gửi từ ${SENDER}`,
               html: `<div style="font-family:Arial,sans-serif;line-height:1.7"><h2>Kiểm tra FACS Insights Email</h2><p>Email thử đã được gửi thành công từ <strong>${SENDER}</strong> qua Microsoft 365.</p><p>Thời gian: ${new Date().toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</p></div>`,
@@ -414,7 +420,7 @@ Deno.serve(async (req) => {
           lark_thread_id: result.thread_id || null,
         });
         if (post) {
-          const hash = await emailContentHash(post, siteUrl);
+          const hash = await emailContentHash(post, siteUrl, template);
           const { data: tested, error: stateError } = await admin.from("posts").update({
             email_notification_tested_at: new Date().toISOString(),
             email_notification_test_hash: hash,
@@ -429,7 +435,7 @@ Deno.serve(async (req) => {
           post,
           post_id: post?.id || null,
           to: TO[0].mail_address,
-          test_hash: post ? await emailContentHash(post, siteUrl) : null,
+          test_hash: post ? await emailContentHash(post, siteUrl, template) : null,
         });
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
@@ -445,7 +451,7 @@ Deno.serve(async (req) => {
         throw new Error("Thiếu xác nhận gửi email.");
       }
       const post = await loadPost(admin, String(body.post_id || ""));
-      const currentHash = await emailContentHash(post, siteUrl);
+      const currentHash = await emailContentHash(post, siteUrl, template);
       if ((single || selected) && String(body.preview_hash || "") !== currentHash) {
         throw new Error("Nội dung bài viết đã thay đổi. Hãy mở lại xác nhận gửi.");
       }
@@ -467,7 +473,7 @@ Deno.serve(async (req) => {
       const result = await deliverInsightClaim(claim, {
         send: async (recipients) => {
           const token = await getMicrosoftGraphToken();
-          const email = buildInsightEmail(claim.post as InsightEmailPost, siteUrl, false);
+          const email = buildInsightEmail(claim.post as InsightEmailPost, siteUrl, false, template);
           return sendMicrosoftMail({ accessToken: token, senderEmail: SENDER, senderName: "FACS Insights",
             subject: email.subject, bodyHtml: email.html, to: TO, ...recipients,
             replyTo: [{ mail_address: SENDER, name: "FACS Insights" }] });

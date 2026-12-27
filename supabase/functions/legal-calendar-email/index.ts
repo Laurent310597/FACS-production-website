@@ -2,6 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "../_shared/cors.ts";
 import { buildLegalCalendarEmail, legalEmailContentHash, MAX_BCC, normalizeAudience, parseMonth, pickRecipients, receivedThisMonth, sortLegalEvents } from "../_shared/legal-calendar-email.ts";
 import type { LegalEmailEvent } from "../_shared/legal-calendar-email.ts";
+import { loadContentTemplate } from "../_shared/cms-email-templates.ts";
 import { getMicrosoftGraphToken, getMicrosoftMailStatus, sendMicrosoftMail } from "../_shared/microsoft-graph.ts";
 
 // Gửi khách hàng (BCC) các mốc pháp lý của một tháng từ infor@facs.vn.
@@ -116,11 +117,13 @@ Deno.serve(async (req) => {
       return json({ logs: data || [] });
     }
 
+    const template = await loadContentTemplate(admin, "legal_monthly");
+
     if (action === "preview") {
       const { month, events, excluded } = await loadMonth(admin, body.month);
       const [audience, logs, received] = await Promise.all([loadAudience(admin), monthLogs(admin, month.first), monthReceived(admin, month.first)]);
-      const hash = await legalEmailContentHash(month.key, events, siteUrl);
-      const email = events.length ? buildLegalCalendarEmail(month.key, events, siteUrl, false) : null;
+      const hash = await legalEmailContentHash(month.key, events, siteUrl, template);
+      const email = events.length ? buildLegalCalendarEmail(month.key, events, siteUrl, false, template) : null;
       const tested = logs.some((log) => log.delivery_type === "test" && log.status === "sent" && log.content_hash === hash);
       const warnings = [];
       if (!events.length) warnings.push("Tháng này chưa có mốc pháp lý đã xuất bản và đã xác minh.");
@@ -145,9 +148,9 @@ Deno.serve(async (req) => {
 
     if (action === "test") {
       const { month, events } = await loadMonth(admin, body.month);
-      const hash = await legalEmailContentHash(month.key, events, siteUrl);
+      const hash = await legalEmailContentHash(month.key, events, siteUrl, template);
       if (String(body.content_hash || "") !== hash) throw new Error("Nội dung các mốc vừa thay đổi. Hãy xem trước lại trước khi gửi thử.");
-      const email = buildLegalCalendarEmail(month.key, events, siteUrl, true);
+      const email = buildLegalCalendarEmail(month.key, events, siteUrl, true, template);
       const { data: log, error } = await admin.from("legal_calendar_email_deliveries").insert({
         month: month.first, delivery_type: "test", request_id: crypto.randomUUID(), content_hash: hash,
         event_count: events.length, status: "processing", sender_email: SENDER, subject: email.subject,
@@ -183,7 +186,7 @@ Deno.serve(async (req) => {
 
       const { month, events } = await loadMonth(admin, body.month);
       if (!events.length) throw new Error("Tháng này chưa có mốc pháp lý đã xuất bản và đã xác minh.");
-      const hash = await legalEmailContentHash(month.key, events, siteUrl);
+      const hash = await legalEmailContentHash(month.key, events, siteUrl, template);
       if (String(body.content_hash || "") !== hash) throw new Error("Nội dung các mốc vừa thay đổi. Hãy xem trước và gửi thử lại.");
 
       const logs = await monthLogs(admin, month.first);
@@ -217,7 +220,7 @@ Deno.serve(async (req) => {
         }
       }
 
-      const email = buildLegalCalendarEmail(month.key, events, siteUrl, false);
+      const email = buildLegalCalendarEmail(month.key, events, siteUrl, false, template);
       const { data: log, error: logError } = await admin.from("legal_calendar_email_deliveries").insert({
         month: month.first, delivery_type: "send", audience_scope: scope, request_id: requestId, content_hash: hash,
         event_count: events.length, status: "processing", sender_email: SENDER, subject: email.subject,

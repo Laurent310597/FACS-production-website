@@ -293,7 +293,7 @@ export default function AdminLayout() {
             <button type="button" onClick={() => setWheelOpen(true)} className="hdr-tool facs-ripple-host hidden lg:inline-flex" title="Menu vòng xoay" aria-label="Mở menu vòng xoay">
               <Orbit size={19} />
             </button>
-            <Link to="/admin/posts" className="group ml-1 inline-flex shrink-0 items-center gap-2.5 font-serif text-2xl font-black tracking-[-0.04em]" aria-label="FACS CMS – về trang đầu">
+            <Link to="/admin/insights" className="group ml-1 inline-flex shrink-0 items-center gap-2.5 font-serif text-2xl font-black tracking-[-0.04em]" aria-label="FACS CMS – về trang đầu">
               <img src="/facs-mark.png" alt="" aria-hidden="true" width="63" height="64" className="facs-mark h-[26px] w-auto transition-transform duration-500 group-hover:scale-[1.06]" />
               <span>FACS<span className="text-facs-logo">.</span></span>
             </Link>

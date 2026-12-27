@@ -1,80 +1,146 @@
-import { useEffect, useState } from "react";
-import { CheckCircle2, Eye, Loader2, MailCheck, RefreshCw, RotateCcw, Save, Send, X, XCircle } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { CheckCircle2, Eye, Loader2, MailCheck, RefreshCw, Send, XCircle } from "lucide-react";
+import { Link } from "react-router-dom";
+import EmailTemplateDialog from "../../components/admin/EmailTemplateDialog";
 import { useConfirm } from "../../components/admin/ui/confirmContext";
+import { badge, btnSecondary, card } from "../../components/admin/ui/styles";
+import { emailTemplateGroups, emailTemplates } from "../../lib/cmsEmailTemplates";
 import { invokeFormEmailAdmin } from "../../lib/formSubmissions";
 
-const publicMailboxes = [
-  { email: "hr@facs.vn", name: "FACS Careers", templateKey: "career_receipt", description: "Email xác nhận tự động gửi cho ứng viên sau khi nộp hồ sơ." },
-  { email: "contact@facs.vn", name: "FACS Contact", templateKey: "contact_receipt", description: "Email xác nhận tự động gửi cho khách hàng sau khi gửi yêu cầu liên hệ." },
-];
-
-const sampleVariables = { "{{full_name}}": "Nguyễn Văn A", "{{position}}": "Tax Consultant", "{{company_name}}": "ABC Company", "{{service_interest}}": "Tax Advisory" };
-const previewText = (value = "") => Object.entries(sampleVariables).reduce((result, [key, replacement]) => result.replaceAll(key, replacement), value);
+async function fetchStatus() {
+  const [status, templates] = await Promise.allSettled([invokeFormEmailAdmin("oauth_status"), invokeFormEmailAdmin("get_templates")]);
+  return {
+    connection: status.status === "fulfilled" ? { ...status.value, loading: false } : { loading: false, connected: false },
+    saved: templates.status === "fulfilled" ? templates.value.templates || [] : [],
+    error: [
+      status.status === "rejected" && `Microsoft 365: ${status.reason.message}`,
+      templates.status === "rejected" && `Mẫu email: ${templates.reason.message}`,
+    ].filter(Boolean).join(" · "),
+  };
+}
 
 export default function AdminFormEmailPage() {
   const askConfirm = useConfirm();
   const [connection, setConnection] = useState({ loading: true, connected: false });
-  const [templates, setTemplates] = useState([]);
-  const [working, setWorking] = useState("");
+  const [saved, setSaved] = useState([]); // các mẫu máy chủ cho phép sửa
+  const [busy, setBusy] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [editing, setEditing] = useState(null);
-  const [preview, setPreview] = useState(false);
+  const [openKey, setOpenKey] = useState("");
+  const [dialogError, setDialogError] = useState("");
 
-  const loadConnection = async () => {
-    try {
-      const status = await invokeFormEmailAdmin("oauth_status");
-      setConnection({ ...status, loading: false });
-      return null;
-    } catch (loadError) {
-      setConnection({ loading: false, connected: false });
-      return `Microsoft 365: ${loadError.message}`;
-    }
-  };
-
-  const loadTemplates = async () => {
-    try {
-      const templateData = await invokeFormEmailAdmin("get_templates");
-      setTemplates(templateData.templates || []);
-      return null;
-    } catch (loadError) {
-      return `Mẫu email: ${loadError.message}`;
-    }
-  };
-
-  const load = async () => {
-    setError("");
-    const issues = (await Promise.all([loadConnection(), loadTemplates()])).filter(Boolean);
-    setError(issues.join(" · "));
-  };
+  const apply = useCallback((result) => {
+    setConnection(result.connection);
+    setSaved(result.saved);
+    setError(result.error);
+  }, []);
 
   useEffect(() => {
     let active = true;
-    Promise.allSettled([invokeFormEmailAdmin("oauth_status"), invokeFormEmailAdmin("get_templates")]).then(([statusResult, templatesResult]) => {
-      if (!active) return;
-      const issues = [];
-      if (statusResult.status === "fulfilled") setConnection({ ...statusResult.value, loading: false });
-      else { setConnection({ loading: false, connected: false }); issues.push(`Microsoft 365: ${statusResult.reason.message}`); }
-      if (templatesResult.status === "fulfilled") setTemplates(templatesResult.value.templates || []);
-      else issues.push(`Mẫu email: ${templatesResult.reason.message}`);
-      setError(issues.join(" · "));
-    });
+    fetchStatus().then((result) => active && apply(result));
     return () => { active = false; };
-  }, []);
+  }, [apply]);
 
-  const testAlias = async (email) => { setWorking(email); setMessage(""); setError(""); try { await invokeFormEmailAdmin("test", { sender_email: email }); setMessage(`Đã gửi bản thử của mẫu đã lưu từ ${email} đến tunguyen@facs.vn. Hãy kiểm tra nội dung và địa chỉ From trong hộp thư.`); } catch (testError) { setError(testError.message); } finally { setWorking(""); } };
-  const openEditor = (templateKey) => { const item = templates.find((template) => template.template_key === templateKey); if (item) { setEditing({ ...item }); setPreview(false); } };
-  const saveTemplate = async () => { setWorking("save-template"); setError(""); try { const data = await invokeFormEmailAdmin("save_template", editing); setTemplates((items) => items.map((item) => item.template_key === data.template.template_key ? data.template : item)); setEditing(data.template); setMessage("Đã cập nhật mẫu email. Nội dung mới sẽ được dùng cho các email gửi tiếp theo."); } catch (saveError) { setError(saveError.message); } finally { setWorking(""); } };
-  const resetTemplate = async () => { if (!(await askConfirm("Khôi phục nội dung mặc định của FACS cho mẫu email này?"))) return; setWorking("reset-template"); setError(""); try { const data = await invokeFormEmailAdmin("reset_template", { template_key: editing.template_key }); setTemplates((items) => items.map((item) => item.template_key === data.template.template_key ? data.template : item)); setEditing(data.template); setMessage("Đã khôi phục mẫu email mặc định."); } catch (resetError) { setError(resetError.message); } finally { setWorking(""); } };
+  const reload = async () => {
+    setBusy("reload");
+    setMessage("");
+    apply(await fetchStatus());
+    setBusy("");
+  };
+
+  const entry = emailTemplates.find((item) => item.key === openKey);
+  const serverTemplate = (key) => saved.find((item) => item.template_key === key);
+  const templateOf = (item) => (item.defaults ? serverTemplate(item.key) || { ...item.defaults, is_custom: false } : null);
+
+  const close = useCallback(() => { setOpenKey(""); setDialogError(""); }, []);
+  const store = (template) => setSaved((items) => items.map((item) => (item.template_key === template.template_key ? template : item)));
+
+  const run = async (name, action, onDone) => {
+    setBusy(name);
+    setMessage("");
+    setDialogError("");
+    try {
+      onDone(await action());
+    } catch (actionError) {
+      if (openKey) setDialogError(actionError.message);
+      else setError(actionError.message);
+    } finally {
+      setBusy("");
+    }
+  };
+
+  const save = (draft) => run("save", () => invokeFormEmailAdmin("save_template", draft), ({ template }) => {
+    store(template);
+    close();
+    setMessage(`Đã lưu mẫu “${entry.name}”. Các email gửi từ bây giờ sẽ dùng nội dung mới.`);
+  });
+
+  const reset = async () => {
+    if (!(await askConfirm(`Khôi phục nội dung mặc định cho mẫu “${entry.name}”?`))) return;
+    await run("reset", () => invokeFormEmailAdmin("reset_template", { template_key: entry.key }), ({ template }) => {
+      store(template);
+      close();
+      setMessage(`Đã khôi phục mẫu mặc định “${entry.name}”.`);
+    });
+  };
+
+  const sendTest = (item) => {
+    setError("");
+    return run(`test-${item.key}`, () => invokeFormEmailAdmin("test", { sender_email: item.sender }), () => setMessage(`Đã gửi bản thử “${item.name}” từ ${item.sender} đến tunguyen@facs.vn.`));
+  };
 
   return (
     <>
-      <div><div className="text-xs font-bold uppercase tracking-[0.18em] text-sunset">Email automation</div><h1 className="mt-3 text-3xl font-bold md:text-4xl">Email biểu mẫu</h1><p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-2">Kết nối hộp thư gửi, xem trước và trực tiếp cập nhật nội dung email xác nhận tự động.</p></div>
-      {(message || error) && <div className={`mt-6 rounded-2xl border px-5 py-4 text-sm ${error ? "border-red-300/20 bg-red-400/8 text-red-200" : "border-emerald-300/20 bg-emerald-300/8 text-emerald-200"}`}>{error || message}</div>}
-      <section className="mt-7 facs-card rounded-[20px] border border-cyan-300/[0.14] bg-cms-1 p-6 md:p-8"><div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between"><div><div className="flex items-center gap-3"><MailCheck className="text-cyan-300" /><h2 className="text-xl font-semibold">Microsoft 365</h2></div><div className="mt-4 flex items-center gap-2 text-sm">{connection.loading ? <><Loader2 size={17} className="animate-spin" /> Đang kiểm tra...</> : connection.connected ? <><CheckCircle2 size={18} className="text-emerald-300" /><span className="text-emerald-200">Đã cấu hình gửi email Outlook</span></> : <><XCircle size={18} className="text-amber-300" /><span className="text-amber-200">Chưa cấu hình Microsoft Graph</span></>}</div><p className="mt-2 text-xs text-ink-3">Hệ thống giữ nguyên các mailbox FACS và xác thực an toàn bằng ứng dụng Microsoft 365.</p></div><button onClick={load} className="inline-flex items-center gap-2 rounded-2xl border border-white/10 px-4 py-3 text-sm"><RefreshCw size={17} /> Kiểm tra</button></div></section>
-      <section className="mt-6 facs-card rounded-[20px] border border-cyan-300/[0.14] bg-cms-1 p-6 md:p-8"><h2 className="text-xl font-semibold">Public Mailbox & nội dung email</h2><p className="mt-2 text-sm text-ink-3">Xem trước hoặc chỉnh sửa email xác nhận gửi cho người điền biểu mẫu; email nội bộ thông báo hồ sơ mới vẫn được hệ thống tạo từ dữ liệu biểu mẫu. Bản thử dùng nội dung đã lưu và dữ liệu minh họa, chỉ gửi đến tunguyen@facs.vn.</p><div className="mt-5 grid gap-4 md:grid-cols-2">{publicMailboxes.map((mailbox) => { const template = templates.find((item) => item.template_key === mailbox.templateKey); return <div key={mailbox.email} className="rounded-2xl bg-white/[0.03] p-5 ring-1 ring-inset ring-white/[0.05]"><div className="flex items-start justify-between gap-3"><div><div className="font-semibold">{mailbox.name}</div><div className="mt-1 text-sm text-cyan-200">{mailbox.email}</div></div>{template?.is_custom && <span className="rounded-full bg-violet-300/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-violet-200">Đã tùy chỉnh</span>}</div><p className="mt-3 text-xs leading-relaxed text-ink-3">{mailbox.description}</p><div className="mt-5 flex flex-wrap gap-2"><button disabled={!template} onClick={() => openEditor(mailbox.templateKey)} className="inline-flex items-center gap-2 rounded-xl border border-cyan-200/20 px-4 py-2.5 text-sm font-semibold text-cyan-100 disabled:opacity-40"><Eye size={16} /> Xem & chỉnh nội dung</button><button disabled={!connection.connected || working === mailbox.email} onClick={() => testAlias(mailbox.email)} className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-4 py-2.5 text-sm font-semibold disabled:opacity-40">{working === mailbox.email ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />} Gửi thử mẫu đã lưu</button></div></div>; })}</div></section>
+      <div className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
+        <div>
+          <div className="text-xs font-bold uppercase tracking-[0.18em] text-sunset">Automation</div>
+          <h1 className="mt-3 text-3xl font-bold md:text-4xl">Mẫu email</h1>
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-2">Tất cả email gửi từ CMS nằm ở đây. Xem trước đúng như người nhận thấy và chỉnh lời văn khi cần.</p>
+        </div>
+        <button type="button" onClick={reload} disabled={busy === "reload"} className={`${btnSecondary} self-start xl:self-auto`}><RefreshCw size={16} className={busy === "reload" ? "animate-spin" : ""} /> Kiểm tra lại</button>
+      </div>
 
-      {editing && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#020812]/80 p-4 backdrop-blur-md" role="dialog" aria-modal="true"><div className="max-h-[92vh] w-full max-w-5xl overflow-y-auto rounded-[20px] border border-cyan-200/20 bg-cms-3 p-5 shadow-2xl md:p-7"><div className="flex items-start justify-between gap-4"><div><div className="text-xs font-bold uppercase tracking-[0.18em] text-sunset">Email template editor</div><h2 className="mt-2 text-2xl font-bold">{editing.template_key === "career_receipt" ? "Email xác nhận ứng tuyển" : "Email xác nhận liên hệ"}</h2></div><button onClick={() => setEditing(null)} className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 text-ink-2"><X size={19} /></button></div><div className="mt-5 flex gap-2"><button onClick={() => setPreview(false)} className={`rounded-xl px-4 py-2 text-sm font-semibold ${!preview ? "bg-cyan-300/[0.12] text-cyan-100" : "border border-white/10 text-ink-2"}`}>Chỉnh sửa</button><button onClick={() => setPreview(true)} className={`rounded-xl px-4 py-2 text-sm font-semibold ${preview ? "bg-cyan-300/[0.12] text-cyan-100" : "border border-white/10 text-ink-2"}`}>Xem trước</button></div>{preview ? <div className="mt-5 rounded-2xl bg-[#eef1f4] p-5 text-[#243044]"><div className="mx-auto max-w-2xl border border-slate-300 border-t-4 border-t-cyan-400 bg-white p-7"><div className="mb-5 text-sm"><strong>Tiêu đề:</strong> {previewText(editing.subject)}</div><div className="whitespace-pre-line text-justify text-sm leading-7" style={{ fontFamily: "Arial, Helvetica, sans-serif" }}>{previewText(editing.body_vi)}</div><div className="my-6 text-center text-ink-2">-------------------</div><div className="whitespace-pre-line text-justify text-sm leading-7" style={{ fontFamily: "Arial, Helvetica, sans-serif" }}>{previewText(editing.body_en)}</div></div></div> : <div className="mt-5 grid gap-5"><label className="text-sm font-semibold text-ink-2">Tiêu đề email<input value={editing.subject} onChange={(event) => setEditing({ ...editing, subject: event.target.value })} className="mt-2 w-full rounded-2xl border border-white/10 bg-cms-2 px-4 py-3 text-white outline-none focus:border-cyan-300/40" /></label><div className="grid gap-5 lg:grid-cols-2"><label className="text-sm font-semibold text-ink-2">Nội dung tiếng Việt<textarea value={editing.body_vi} onChange={(event) => setEditing({ ...editing, body_vi: event.target.value })} rows="14" className="mt-2 w-full resize-y rounded-2xl border border-white/10 bg-cms-2 px-4 py-3 leading-relaxed text-white outline-none focus:border-cyan-300/40" /></label><label className="text-sm font-semibold text-ink-2">English content<textarea value={editing.body_en} onChange={(event) => setEditing({ ...editing, body_en: event.target.value })} rows="14" className="mt-2 w-full resize-y rounded-2xl border border-white/10 bg-cms-2 px-4 py-3 leading-relaxed text-white outline-none focus:border-cyan-300/40" /></label></div><p className="text-xs leading-relaxed text-ink-3">Có thể dùng biến: <code>{"{{full_name}}"}</code>, <code>{"{{position}}"}</code>, <code>{"{{company_name}}"}</code>, <code>{"{{service_interest}}"}</code>. Chữ ký FACS và thông tin mailbox được hệ thống tự thêm.</p></div>}<div className="mt-6 flex flex-wrap justify-between gap-3 border-t border-white/10 pt-5"><button disabled={!editing.is_custom || working === "reset-template"} onClick={resetTemplate} className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-4 py-3 text-sm font-semibold text-ink-2 disabled:opacity-35"><RotateCcw size={16} /> Khôi phục mặc định</button><div className="flex gap-3"><button onClick={() => setEditing(null)} className="rounded-xl border border-white/10 px-4 py-3 text-sm font-semibold text-ink-2">Đóng</button><button disabled={working === "save-template"} onClick={saveTemplate} className="inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-50">{working === "save-template" ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />} Lưu & cập nhật</button></div></div></div></div>}
+      {(message || error) && <div role={error ? "alert" : "status"} className={`mt-6 rounded-2xl border px-5 py-4 text-sm ${error ? "border-red-300/20 bg-red-400/8 text-red-200" : "border-emerald-300/20 bg-emerald-300/8 text-emerald-200"}`}>{error || message}</div>}
+
+      <section className={`${card} mt-7 flex flex-wrap items-center gap-x-4 gap-y-2`}>
+        <MailCheck size={20} className="text-cyan-300" /><h2 className="font-semibold">Microsoft 365</h2>
+        <span className="flex items-center gap-2 text-sm">
+          {connection.loading ? <><Loader2 size={16} className="animate-spin" /> Đang kiểm tra...</>
+            : connection.connected ? <><CheckCircle2 size={17} className="text-emerald-300" /><span className="text-emerald-200">Đã kết nối, sẵn sàng gửi email</span></>
+              : <><XCircle size={17} className="text-amber-300" /><span className="text-amber-200">Chưa kết nối được Microsoft 365</span></>}
+        </span>
+      </section>
+
+      <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-2">
+        {emailTemplateGroups.map((group) => (
+          <section key={group.name} className={card}>
+            <h2 className="text-xl font-semibold">{group.name}</h2>
+            <ul className="mt-4 divide-y divide-white/[0.06]">
+              {group.templates.map((item) => {
+                const template = templateOf(item);
+                return (
+                  <li key={item.key} className="py-5 first:pt-0 last:pb-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="font-semibold text-ink-1">{item.name}</h3>
+                      {template?.is_custom && <span className={`${badge} bg-violet-300/10 text-violet-200`}>Đã tuỳ chỉnh</span>}
+                      {!item.defaults && <span className={`${badge} bg-white/[0.06] text-ink-3`}>Chỉ xem</span>}
+                    </div>
+                    <p className="mt-1 text-sm text-cyan-200">{item.sender} <span className="text-ink-3">gửi {item.receiver.charAt(0).toLowerCase() + item.receiver.slice(1)}</span></p>
+                    <p className="mt-2 text-sm leading-relaxed text-ink-3">{item.description}</p>
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      <button type="button" disabled={connection.loading} onClick={() => setOpenKey(item.key)} className={btnSecondary}><Eye size={16} /> {item.defaults ? "Xem và chỉnh" : "Xem trước"}</button>
+                      {item.testable && <button type="button" disabled={!connection.connected || Boolean(busy)} onClick={() => sendTest(item)} className={btnSecondary}>{busy === `test-${item.key}` ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />} Gửi thử</button>}
+                      {item.testLink && <Link to={item.testLink.to} className={btnSecondary}><Send size={16} /> {item.testLink.label}</Link>}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
+      </div>
+
+      {entry && <EmailTemplateDialog key={entry.key} entry={entry} template={templateOf(entry)} canSave={Boolean(serverTemplate(entry.key))} busy={busy} error={dialogError} onSave={save} onReset={reset} onClose={close} />}
     </>
   );
 }

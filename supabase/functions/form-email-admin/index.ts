@@ -3,10 +3,14 @@ import { corsHeaders } from "../_shared/cors.ts";
 import { getMicrosoftGraphToken, getMicrosoftMailStatus, sendMicrosoftMail } from "../_shared/microsoft-graph.ts";
 import { sendSubmissionEmails } from "../_shared/submission-mailer.ts";
 import { DEFAULT_RECEIPT_TEMPLATES } from "../_shared/form-email-templates.ts";
+import { DEFAULT_CONTENT_TEMPLATES, isContentTemplateKey, unknownVariables } from "../_shared/cms-email-templates.ts";
 import { buildFormReceiptTestMail } from "../_shared/form-email-test.ts";
 
 const PUBLIC_MAILBOXES = ["hr@facs.vn", "contact@facs.vn"];
 const FORM_MAILBOX = "tunguyen@facs.vn";
+// Mọi mẫu sửa được trong CMS: email xác nhận biểu mẫu, email Insights và email lịch pháp lý tháng.
+const EDITABLE_TEMPLATES = { ...DEFAULT_RECEIPT_TEMPLATES, ...DEFAULT_CONTENT_TEMPLATES };
+type EditableTemplateKey = keyof typeof EDITABLE_TEMPLATES;
 type AdminClient = ReturnType<typeof createClient<any>>;
 
 function json(body: unknown, status = 200) {
@@ -51,24 +55,28 @@ Deno.serve(async (req) => {
         // Keep the CMS usable with code defaults while the additive v20.15
         // migration is still being applied to an environment.
         if (error.code === "42P01" || error.message.toLowerCase().includes("form_email_templates")) {
-          return json({ templates: Object.values(DEFAULT_RECEIPT_TEMPLATES).map((item) => ({ ...item, is_custom: false })), storage_ready: false });
+          return json({ templates: Object.values(EDITABLE_TEMPLATES).map((item) => ({ ...item, is_custom: false })), storage_ready: false });
         }
         throw new Error(error.message);
       }
       const saved = new Map((data || []).map((item) => [item.template_key, item]));
       return json({
-        templates: Object.values(DEFAULT_RECEIPT_TEMPLATES).map((item) => ({ ...item, ...(saved.get(item.template_key) || {}), is_custom: saved.has(item.template_key) })), storage_ready: true,
+        templates: Object.values(EDITABLE_TEMPLATES).map((item) => ({ ...item, ...(saved.get(item.template_key) || {}), is_custom: saved.has(item.template_key) })), storage_ready: true,
       });
     }
 
     if (action === "save_template") {
-      const templateKey = String(body.template_key || "") as keyof typeof DEFAULT_RECEIPT_TEMPLATES;
-      if (!DEFAULT_RECEIPT_TEMPLATES[templateKey]) return json({ error: "Mẫu email không hợp lệ." }, 400);
+      const templateKey = String(body.template_key || "") as EditableTemplateKey;
+      if (!Object.hasOwn(EDITABLE_TEMPLATES, templateKey)) return json({ error: "Mẫu email không hợp lệ." }, 400);
       const subject = String(body.subject || "").trim();
       const bodyVi = String(body.body_vi || "").trim();
       const bodyEn = String(body.body_en || "").trim();
       if (!subject || !bodyVi || !bodyEn) return json({ error: "Tiêu đề và nội dung song ngữ không được để trống." }, 400);
       if (subject.length > 300 || bodyVi.length > 12000 || bodyEn.length > 12000) return json({ error: "Nội dung email vượt quá giới hạn cho phép." }, 400);
+      if (isContentTemplateKey(templateKey)) {
+        const unknown = unknownVariables(templateKey, subject, bodyVi, bodyEn);
+        if (unknown.length) return json({ error: `Biến không hợp lệ: ${unknown.map((name) => `{{${name}}}`).join(", ")}.` }, 400);
+      }
       const { data, error } = await admin.from("form_email_templates").upsert({
         template_key: templateKey,
         subject,
@@ -82,11 +90,11 @@ Deno.serve(async (req) => {
     }
 
     if (action === "reset_template") {
-      const templateKey = String(body.template_key || "") as keyof typeof DEFAULT_RECEIPT_TEMPLATES;
-      if (!DEFAULT_RECEIPT_TEMPLATES[templateKey]) return json({ error: "Mẫu email không hợp lệ." }, 400);
+      const templateKey = String(body.template_key || "") as EditableTemplateKey;
+      if (!Object.hasOwn(EDITABLE_TEMPLATES, templateKey)) return json({ error: "Mẫu email không hợp lệ." }, 400);
       const { error } = await admin.from("form_email_templates").delete().eq("template_key", templateKey);
       if (error) throw new Error(error.message);
-      return json({ template: { ...DEFAULT_RECEIPT_TEMPLATES[templateKey], is_custom: false } });
+      return json({ template: { ...EDITABLE_TEMPLATES[templateKey], is_custom: false } });
     }
 
     if (action === "test") {

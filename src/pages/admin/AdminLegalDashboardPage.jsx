@@ -6,13 +6,14 @@ import {
   CheckCircle2,
   CircleAlert,
   EyeOff,
+  FilePenLine,
   FileWarning,
   Loader2,
   RefreshCw,
   ShieldCheck,
 } from "lucide-react";
 import { Link } from "react-router-dom";
-import CountUp from "../../components/admin/ui/CountUp";
+import { ChartGrid, Panel, ProcessFlow, StatCard, StatusBar } from "../../components/admin/overview/Overview";
 import { formatLegalDate, getCategory, legalCalendarCategories } from "../../lib/legalCalendar";
 import { supabase } from "../../lib/supabaseClient";
 
@@ -32,22 +33,6 @@ function hasText(value) {
   return Boolean(value?.trim());
 }
 
-function StatCard({ icon: Icon, label, value, note, tone = "cyan" }) {
-  const tones = {
-    cyan: "border-cyan-300/15 bg-cyan-300/[0.055] text-cyan-300",
-    emerald: "border-emerald-300/15 bg-emerald-300/[0.055] text-emerald-300",
-    amber: "border-amber-300/15 bg-amber-300/[0.055] text-amber-300",
-    red: "border-red-300/15 bg-red-300/[0.055] text-red-300",
-  };
-  return (
-    <div className={`facs-card facs-tile rounded-[20px] border p-5 ${tones[tone]}`}>
-      <div className="flex items-start justify-between gap-4"><Icon size={21} /><CountUp value={value} className="text-3xl font-black text-white" /></div>
-      <div className="mt-5 text-sm font-semibold text-ink-1">{label}</div>
-      <div className="mt-1 text-xs leading-relaxed text-ink-3">{note}</div>
-    </div>
-  );
-}
-
 export default function AdminLegalDashboardPage() {
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -60,7 +45,7 @@ export default function AdminLegalDashboardPage() {
       .from("legal_calendar_events")
       .select("*")
       .order("event_date", { ascending: true });
-    if (fetchError) setError(`Không thể tải Dashboard: ${fetchError.message}`);
+    if (fetchError) setError(`Không thể tải tổng quan: ${fetchError.message}`);
     else setEvents(data || []);
     setLoading(false);
   }, []);
@@ -87,7 +72,11 @@ export default function AdminLegalDashboardPage() {
     ));
     const readyToPublish = events.filter((item) => item.status === "draft" && item.verification_status === "verified"
       && (hasText(item.legal_basis_vi) || hasText(item.legal_basis_en)) && isHttps(item.official_source_url));
-    return { current, published, needsReview, overdue, next7, next30, hidden, incomplete, readyToPublish };
+    const drafts = events.filter((item) => item.status === "draft");
+    const verified = events.filter((item) => item.verification_status === "verified");
+    const rejected = events.filter((item) => item.verification_status === "rejected");
+    const monthEmail = published.filter((item) => item.verification_status === "verified" && item.event_date?.startsWith(current.slice(0, 7)));
+    return { drafts, verified, rejected, monthEmail, current, published, needsReview, overdue, next7, next30, hidden, incomplete, readyToPublish };
   }, [events]);
 
   const byCategory = useMemo(() => legalCalendarCategories.map((item) => ({
@@ -114,8 +103,8 @@ export default function AdminLegalDashboardPage() {
     <>
       <div className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
         <div>
-          <div className="text-xs font-bold uppercase tracking-[0.18em] text-sunset">Legal Calendar CMS</div>
-          <h1 className="mt-3 text-3xl font-bold md:text-4xl">Dashboard vận hành</h1>
+          <div className="text-xs font-bold uppercase tracking-[0.18em] text-sunset">Legal Calendar</div>
+          <h1 className="mt-3 text-3xl font-bold md:text-4xl">Tổng quan lịch pháp lý</h1>
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-2">Theo dõi tiến độ rà soát, chất lượng dữ liệu và các mốc cần ưu tiên xử lý.</p>
         </div>
         <div className="flex flex-wrap gap-3">
@@ -127,21 +116,40 @@ export default function AdminLegalDashboardPage() {
       {error && <div className="mt-6 rounded-2xl border border-red-300/20 bg-red-400/8 px-5 py-4 text-sm text-red-200">{error}</div>}
       {loading ? <div className="mt-7 flex items-center justify-center gap-3 facs-card rounded-[20px] border border-cyan-300/[0.14] bg-cms-1 px-6 py-24 text-ink-3"><Loader2 className="animate-spin" size={20} /> Đang tổng hợp dữ liệu...</div> : (
         <>
-          <div className="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="mt-7 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
             <StatCard icon={CheckCircle2} label="Đang công khai" value={metrics.published.length} note={`${events.length} mốc đang được quản lý`} tone="emerald" />
             <StatCard icon={CircleAlert} label="Chưa xác minh" value={metrics.needsReview.length} note="Cần kiểm tra trước khi xuất bản" tone="amber" />
             <StatCard icon={CalendarClock} label="Đến hạn trong 7 ngày" value={metrics.next7.length} note={`${metrics.next30.length} mốc trong 30 ngày tới`} />
             <StatCard icon={FileWarning} label="Thiếu dữ liệu chuẩn" value={metrics.incomplete.length} note="Thiếu song ngữ, căn cứ hoặc nguồn chính thức" tone="red" />
           </div>
 
-          <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
             <StatCard icon={ShieldCheck} label="Sẵn sàng xuất bản" value={metrics.readyToPublish.length} note="Đã xác minh và đủ điều kiện" tone="cyan" />
             <StatCard icon={AlertTriangle} label="Mốc đã qua ngày" value={metrics.overdue.length} note="Mốc công khai có ngày trước hôm nay" tone="amber" />
             <StatCard icon={EyeOff} label="Đang ẩn khỏi web" value={metrics.hidden.length} note="Vẫn được lưu và quản lý trong CMS" />
             <StatCard icon={CalendarClock} label="Tổng dữ liệu" value={events.length} note={`Cập nhật đến ${formatLegalDate(metrics.current, "vi")}`} tone="emerald" />
           </div>
 
-          <div className="mt-7 grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
+          <div className="mt-6">
+            <ChartGrid>
+              <Panel title="Trạng thái xuất bản" link={{ to: "/admin/legal-calendar", label: "Mở danh sách" }}>
+                <StatusBar unit="mốc" empty="Chưa có mốc pháp lý nào." items={[
+                  { label: "Đang công khai", value: metrics.published.length, color: "var(--viz-1)", icon: CheckCircle2 },
+                  { label: "Bản nháp", value: metrics.drafts.length, color: "var(--viz-2)", icon: FilePenLine },
+                  { label: "Đang ẩn khỏi web", value: metrics.hidden.length, color: "var(--viz-3)", icon: EyeOff },
+                ]} />
+              </Panel>
+              <Panel title="Trạng thái xác minh" link={{ to: "/admin/legal-sources", label: "Mở nguồn" }}>
+                <StatusBar unit="mốc" empty="Chưa có mốc pháp lý nào." items={[
+                  { label: "Đã xác minh", value: metrics.verified.length, color: "var(--viz-good)", icon: ShieldCheck },
+                  { label: "Cần rà soát", value: metrics.needsReview.length, color: "var(--viz-warn)", icon: CircleAlert },
+                  { label: "Không sử dụng", value: metrics.rejected.length, color: "var(--viz-bad)", icon: AlertTriangle },
+                ]} />
+              </Panel>
+            </ChartGrid>
+          </div>
+
+          <div className="mt-6 grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
             <section className="facs-card rounded-[20px] border border-cyan-300/[0.14] bg-cms-1 p-5 md:p-6">
               <div className="flex items-center justify-between gap-4"><div><h2 className="text-xl font-semibold">Theo lĩnh vực</h2><p className="mt-1 text-sm text-ink-3">Tổng số mốc và số chưa xác minh</p></div><Link to="/admin/legal-calendar" className="text-sm font-semibold text-cyan-300 hover:text-cyan-200">Mở danh sách</Link></div>
               <div className="mt-6 space-y-4">
@@ -163,6 +171,15 @@ export default function AdminLegalDashboardPage() {
                 </div>)}
               </div>
             </section>
+          </div>
+
+          <div className="mt-6">
+            <ProcessFlow steps={[
+              { label: "Cần rà soát", value: metrics.needsReview.length, note: "Mốc mới từ nguồn, chưa xác minh", to: "/admin/legal-sources" },
+              { label: "Sẵn sàng xuất bản", value: metrics.readyToPublish.length, note: "Đã xác minh, còn là bản nháp", to: "/admin/legal-calendar" },
+              { label: "Đang công khai", value: metrics.published.length, note: "Hiển thị trên Legal Calendar", to: "/admin/legal-calendar" },
+              { label: "Email tháng này", value: metrics.monthEmail.length, note: "Mốc sẽ có trong email lịch tháng", to: "/admin/legal-email" },
+            ]} />
           </div>
 
           <section className="mt-6 facs-card rounded-[20px] border border-cyan-300/[0.14] bg-cms-1 p-5 md:p-6">

@@ -24,6 +24,20 @@
   --font-cms: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
 }
 
+/* Biểu đồ tổng quan CMS: thứ tự màu đã kiểm tra cho người mù màu trên nền thẻ tối/sáng; màu trạng thái giữ cố định. */
+.facs-cms {
+  --viz-1: #338ced;
+  --viz-2: #e76624;
+  --viz-3: #00a888;
+  --viz-4: #d28e05;
+  --viz-5: #e24d8b;
+  --viz-good: #0aac23;
+  --viz-warn: #fbb315;
+  --viz-bad: #dc3c3d;
+  --viz-track: #17265a;
+  --viz-grid: #1d2c5e;
+}
+
 html {
   scroll-behavior: smooth;
 }
@@ -1392,6 +1406,13 @@ html.theme-light footer {
 /* ── CMS ── */
 html.theme-light .facs-cms {
   color-scheme: light;
+  --viz-1: #257de0;
+  --viz-2: #f47230;
+  --viz-3: #00b894;
+  --viz-4: #f2a600;
+  --viz-5: #ee7fac;
+  --viz-track: #e4ecf9;
+  --viz-grid: #dfe7f4;
   --color-midnight: #f3f7ff;
   --color-midnight-2: #ffffff;
   --color-cms-0: #f3f7ff;

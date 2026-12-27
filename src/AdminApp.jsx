@@ -3,6 +3,10 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import AdminLayout from "./components/admin/AdminLayout";
 import ProtectedAdminRoute from "./components/admin/ProtectedAdminRoute";
 import AdminLoginPage from "./pages/admin/AdminLoginPage";
+import AdminInsightsOverviewPage from "./pages/admin/AdminInsightsOverviewPage";
+import AdminCareersOverviewPage from "./pages/admin/AdminCareersOverviewPage";
+import AdminContactOverviewPage from "./pages/admin/AdminContactOverviewPage";
+import AdminAutomationOverviewPage from "./pages/admin/AdminAutomationOverviewPage";
 import AdminPostsPage from "./pages/admin/AdminPostsPage";
 import AdminPostEditorPage from "./pages/admin/AdminPostEditorPage";
 import AdminJobsPage from "./pages/admin/AdminJobsPage";
@@ -23,6 +27,10 @@ export default function AdminApp() {
     <Routes>
       <Route path="login" element={<AdminLoginPage />} />
       <Route element={<ProtectedAdminRoute><AdminLayout /></ProtectedAdminRoute>}>
+        <Route path="insights" element={<AdminInsightsOverviewPage />} />
+        <Route path="careers" element={<AdminCareersOverviewPage />} />
+        <Route path="contact" element={<AdminContactOverviewPage />} />
+        <Route path="automation" element={<AdminAutomationOverviewPage />} />
         <Route path="posts" element={<AdminPostsPage />} />
         <Route path="posts/new" element={<AdminPostEditorPage />} />
         <Route path="posts/:id/edit" element={<AdminPostEditorPage />} />
@@ -40,8 +48,8 @@ export default function AdminApp() {
         <Route path="legal-email" element={<AdminLegalEmailPage />} />
         <Route path="legal-sources" element={<AdminLegalSourcesPage />} />
       </Route>
-      {/* /admin và các đường dẫn cũ đã bỏ (Hub, Sales, Finance) đưa về danh sách bài viết */}
-      <Route path="*" element={<Navigate to="/admin/posts" replace />} />
+      {/* /admin và các đường dẫn cũ đã bỏ (Hub, Sales, Finance) đưa về Tổng quan Insights */}
+      <Route path="*" element={<Navigate to="/admin/insights" replace />} />
     </Routes>
   );
 }

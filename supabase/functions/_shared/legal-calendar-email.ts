@@ -1,3 +1,5 @@
+import { DEFAULT_CONTENT_TEMPLATES, renderIntroHtml, renderSubject, templateHashPart } from "./cms-email-templates.ts";
+import type { ContentTemplate } from "./cms-email-templates.ts";
 import { buildEmailShell, buildEmailSignature } from "./form-email-templates.ts";
 
 // Email gửi khách hàng các mốc pháp lý trong một tháng (cùng khung với email Insights).
@@ -79,7 +81,7 @@ export function sortLegalEvents(events: LegalEmailEvent[]) {
 }
 
 /** Băm nội dung email: đổi bất kỳ chữ nào của các mốc hoặc mẫu email thì phải xem trước + gửi thử lại. */
-export async function legalEmailContentHash(monthKey: string, events: LegalEmailEvent[], siteUrl: string) {
+export async function legalEmailContentHash(monthKey: string, events: LegalEmailEvent[], siteUrl: string, configured?: ContentTemplate | null) {
   const snapshot = JSON.stringify({
     template: LEGAL_EMAIL_TEMPLATE_VERSION,
     month: monthKey,
@@ -87,6 +89,7 @@ export async function legalEmailContentHash(monthKey: string, events: LegalEmail
     events: sortLegalEvents(events).map((event) => [
       event.id, event.event_date, event.category || "", text(event.title_vi), text(event.title_en),
     ]),
+    ...templateHashPart(configured),
   });
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(snapshot));
   return Array.from(new Uint8Array(digest)).map((byte) => byte.toString(16).padStart(2, "0")).join("");
@@ -133,24 +136,28 @@ function button(url: string, label: string) {
   return `<p style="${P}text-align:left;margin:22px 0 0;"><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" style="${P}display:inline-block;background:#0f315a;color:#ffffff;text-decoration:none;padding:11px 17px;font-weight:700;">${label}</a></p>`;
 }
 
-const para = (content: string, extra = "") => `<p align="justify" style="${P}text-align:justify;text-justify:inter-word;margin:0 0 16px;${extra}">${content}</p>`;
 
-export function buildLegalCalendarEmail(monthKey: string, rawEvents: LegalEmailEvent[], siteUrl: string, isTest = false) {
+export function buildLegalCalendarEmail(monthKey: string, rawEvents: LegalEmailEvent[], siteUrl: string, isTest = false, configured?: ContentTemplate | null) {
+  const template = configured || DEFAULT_CONTENT_TEMPLATES.legal_monthly;
   const events = sortLegalEvents(rawEvents);
   if (!events.length) throw new Error("Tháng này chưa có mốc pháp lý đã xuất bản và xác minh.");
   const labels = monthLabels(monthKey);
   const calendarUrl = `${siteUrl.replace(/\/$/, "")}/legal-calendar`;
   const count = events.length;
-  const baseSubject = `[FACS Legal Calendar] - Các mốc thời hạn pháp lý ${labels.vi} | Compliance deadlines for ${labels.en}`;
+  const variables = {
+    month_vi: labels.vi,
+    month_en: labels.en,
+    deadlines_vi: `${count} mốc thời hạn pháp lý`,
+    deadlines_en: `${count} compliance deadline${count > 1 ? "s" : ""}`,
+  };
+  const baseSubject = renderSubject(template.subject, variables);
   const subject = isTest ? `[TEST] ${baseSubject}` : baseSubject;
 
   const html = buildEmailShell(`
     ${isTest ? `<p style="${P}margin:0 0 20px;padding:10px 14px;border:1px solid #f59e0b;background:#fffbeb;color:#92400e;font-weight:700;">EMAIL THỬ NỘI BỘ / INTERNAL TEST — KHÔNG GỬI KHÁCH HÀNG</p>` : ""}
-    ${para("Kính gửi Quý Khách hàng,")}
-    ${para(`FACS trân trọng gửi đến Quý Khách hàng <strong>${count} mốc thời hạn pháp lý</strong> cần lưu ý trong <strong>${escapeHtml(labels.vi)}</strong> (chi tiết song ngữ bên dưới). Quý Khách hàng vui lòng rà soát các nghĩa vụ áp dụng cho doanh nghiệp mình để chủ động chuẩn bị và thực hiện đúng hạn.`, "margin-bottom:0;")}
+    ${renderIntroHtml(template.body_vi, variables, "margin-bottom:0;")}
     <div style="${P}margin:22px 0;text-align:center;color:#a3acb9;letter-spacing:1px;">-------------------</div>
-    ${para("Dear Valued Clients,")}
-    ${para(`FACS is pleased to share <strong>${count} compliance deadline${count > 1 ? "s" : ""}</strong> to note in <strong>${escapeHtml(labels.en)}</strong> (bilingual details below). Please review the obligations that apply to your company so that they can be prepared and completed on time.`)}
+    ${renderIntroHtml(template.body_en, variables)}
     <h2 style="${P}text-align:left;margin:26px 0 4px;font-size:18px;line-height:1.4;color:#0f315a;">Lịch pháp lý ${escapeHtml(labels.vi)} <span style="${P}color:#8a95a5;font-weight:400;">|</span> Legal calendar — ${escapeHtml(labels.en)}</h2>
     ${eventTable(events)}
     <p style="${P}margin:16px 0 0;font-size:12px;line-height:1.6;color:#4b5565;text-align:left;">Thông tin mang tính tham khảo; nghĩa vụ cụ thể phụ thuộc vào tình hình thực tế của từng doanh nghiệp. Quý Khách hàng có thể phản hồi email này hoặc liên hệ FACS để được hỗ trợ.<br><em>This information is for reference only; specific obligations depend on each company's circumstances. You may reply to this email or contact FACS for assistance.</em></p>
