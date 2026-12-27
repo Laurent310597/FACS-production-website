@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { cleanArticleHtml } from "../../lib/articleHtml";
 import {
   ArrowLeft,
   CalendarClock,
   Clock3,
   Eye,
+  History,
   ImagePlus,
   Link2,
   Loader2,
@@ -16,8 +17,14 @@ import {
   X,
 } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import PostHistoryDialog from "../../components/admin/PostHistoryDialog";
 import RichTextEditor from "../../components/admin/RichTextEditor";
+import SeoPanel from "../../components/admin/SeoPanel";
+import { btnGhost, btnSecondary } from "../../components/admin/ui/styles";
+import { useToast } from "../../components/admin/ui/toastContext";
+import { uploadArticleImage } from "../../lib/articleImages";
 import { insightCategories, slugify } from "../../lib/insights";
+import { clearDraft, pickEditable, readDraft, writeDraft } from "../../lib/postDraft";
 import {
   formatVietnamDateTime,
   getMinimumVietnamDateTimeInput,
@@ -78,8 +85,16 @@ function normalizeLoadedPost(data) {
   };
 }
 
+const serialize = (post) => JSON.stringify(pickEditable(post));
+const timeOf = (iso) => new Intl.DateTimeFormat("vi-VN", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date(iso));
+
+// Mỗi bài một trình soạn riêng: chuyển từ "Chỉnh sửa" sang "Viết bài mới" không mang theo nội dung bài cũ.
 export default function AdminPostEditorPage() {
   const { id } = useParams();
+  return <PostEditor key={id || "new"} id={id} />;
+}
+
+function PostEditor({ id }) {
   const isEditing = Boolean(id);
   const navigate = useNavigate();
   const [form, setForm] = useState(emptyForm);
@@ -90,6 +105,12 @@ export default function AdminPostEditorPage() {
   const [error, setError] = useState("");
   const [previewOpen, setPreviewOpen] = useState(false);
   const [scheduleAt, setScheduleAt] = useState("");
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [baseline, setBaseline] = useState(() => serialize(emptyForm)); // nội dung đang có trên máy chủ
+  const [recovered, setRecovered] = useState(() => (isEditing ? null : readDraft())); // bản viết dở từ lần trước, chờ người viết chọn
+  const [draftSavedAt, setDraftSavedAt] = useState(null);
+  const unsaved = useRef(null);
+  const toast = useToast();
 
   useEffect(() => {
     if (!isEditing) return;
@@ -99,7 +120,11 @@ export default function AdminPostEditorPage() {
       if (fetchError) {
         setError(`Không thể tải bài viết: ${fetchError.message}`);
       } else {
-        setForm(normalizeLoadedPost(data));
+        const loaded = normalizeLoadedPost(data);
+        const draft = readDraft(id);
+        setForm(loaded);
+        setBaseline(serialize(loaded));
+        if (draft && JSON.stringify(pickEditable({ ...loaded, ...draft.fields })) !== serialize(loaded)) setRecovered(draft);
         setScheduleAt(isoToVietnamDateTimeInput(data.published_at));
         if (!data.title_vi && data.title_en) setActiveLanguage("en");
       }
@@ -108,6 +133,54 @@ export default function AdminPostEditorPage() {
 
     fetchPost();
   }, [id, isEditing]);
+
+  const current = useMemo(() => serialize(form), [form]);
+  const dirty = !loading && current !== baseline;
+
+  // Tự lưu bản viết dở sau khi ngừng gõ một chút.
+  useEffect(() => {
+    unsaved.current = dirty ? { fields: JSON.parse(current), base: form.updated_at } : null;
+    if (loading) return undefined;
+    if (!dirty) {
+      if (!recovered) clearDraft(id);
+      return undefined;
+    }
+    const timer = window.setTimeout(() => {
+      // Bài vừa được lưu lên máy chủ trong lúc chờ thì không ghi lại bản viết dở nữa.
+      if (unsaved.current) setDraftSavedAt(writeDraft(id, unsaved.current.fields, unsaved.current.base));
+    }, 800);
+    return () => window.clearTimeout(timer);
+  }, [current, dirty, form.updated_at, id, loading, recovered]);
+
+  // Rời trang khi còn chữ chưa lưu: ghi ngay bản viết dở; đóng tab thì trình duyệt hỏi lại.
+  useEffect(() => {
+    const flush = () => unsaved.current && writeDraft(id, unsaved.current.fields, unsaved.current.base);
+    const onUnload = (event) => {
+      if (!unsaved.current) return;
+      flush();
+      event.preventDefault();
+    };
+    window.addEventListener("beforeunload", onUnload);
+    return () => {
+      window.removeEventListener("beforeunload", onUnload);
+      flush();
+    };
+  }, [id]);
+
+  const applyRecovered = () => {
+    setForm((value) => ({ ...value, ...recovered.fields }));
+    setRecovered(null);
+  };
+  const discardRecovered = () => {
+    if (!dirty) clearDraft(id);
+    setRecovered(null);
+  };
+  const closeHistory = useCallback(() => setHistoryOpen(false), []);
+  const restoreVersion = (snapshot) => {
+    setForm((value) => ({ ...value, ...pickEditable(snapshot) }));
+    setHistoryOpen(false);
+    toast.success("Đã đưa bản cũ vào trình soạn. Bấm lưu hoặc đăng để áp dụng.");
+  };
 
   const updateField = (field, value) => setForm((current) => ({ ...current, [field]: value }));
 
@@ -263,6 +336,8 @@ export default function AdminPostEditorPage() {
       return;
     }
 
+    unsaved.current = null;
+    clearDraft(id);
     if (
       (action === "publish" || action === "schedule")
       && savedPost?.email_delivery_mode === "review_after_publish"
@@ -291,12 +366,27 @@ export default function AdminPostEditorPage() {
           <h1 className="mt-3 text-3xl font-bold md:text-4xl">{isEditing ? "Chỉnh sửa bài viết" : "Viết bài mới"}</h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-2">Nội dung, tác giả và đường dẫn được quản lý riêng theo từng ngôn ngữ. Các thiết lập xuất bản được gom ở cột bên phải.</p>
         </div>
-        <button type="button" onClick={() => setPreviewOpen(true)} className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/10 px-5 py-3 font-semibold text-ink-1 transition hover:border-cyan-200/30 hover:text-cyan-100">
-          <Eye size={18} /> Xem trước {activeLanguageLabel}
-        </button>
+        <div className="flex flex-wrap items-center gap-2 md:max-w-sm md:shrink-0 md:justify-end">
+          <span role="status" className="basis-full text-xs text-ink-3 empty:hidden md:text-right">{dirty ? (draftSavedAt ? `Đã tự lưu trên máy này lúc ${timeOf(draftSavedAt)}` : "Có thay đổi chưa lưu") : ""}</span>
+          {isEditing && <button type="button" onClick={() => setHistoryOpen(true)} className={btnSecondary}><History size={17} /> Lịch sử</button>}
+          <button type="button" onClick={() => setPreviewOpen(true)} className={btnSecondary}><Eye size={17} /> Xem trước {activeLanguageLabel}</button>
+        </div>
       </div>
 
       {error && <div className="mt-6 rounded-2xl border border-red-300/20 bg-red-400/8 px-5 py-4 text-sm text-red-200">{error}</div>}
+
+      {recovered && (
+        <div role="status" className="mt-6 flex flex-col gap-4 rounded-2xl border border-cyan-300/25 bg-cyan-300/[0.07] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-ink-1">
+            Có bản viết dở chưa lưu từ {formatVietnamDateTime(recovered.savedAt)}.
+            {isEditing && recovered.baseUpdatedAt !== form.updated_at && " Bài này đã được lưu một bản khác sau đó, anh/chị nên xem kỹ trước khi lưu đè."}
+          </p>
+          <div className="flex shrink-0 gap-2">
+            <button type="button" className={btnSecondary} onClick={applyRecovered}>Mở bản viết dở</button>
+            <button type="button" className={btnGhost} onClick={discardRecovered}>Bỏ</button>
+          </div>
+        </div>
+      )}
 
       <div className="mt-7 grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px] xl:items-start">
         <div className="space-y-6">
@@ -327,7 +417,7 @@ export default function AdminPostEditorPage() {
 
               <div>
                 <span className="mb-2 block text-sm font-semibold text-ink-1">{activeLanguage === "vi" ? "Nội dung chính" : "Main content"}</span>
-                <RichTextEditor key={activeLanguage} value={form[`content_${activeLanguage}`] || ""} onChange={(value) => updateField(`content_${activeLanguage}`, value)} placeholder={activeLanguage === "vi" ? "Bắt đầu viết nội dung tại đây..." : "Start writing here..."} />
+                <RichTextEditor key={activeLanguage} value={form[`content_${activeLanguage}`] || ""} onChange={(value) => updateField(`content_${activeLanguage}`, value)} onUploadImage={uploadArticleImage} placeholder={activeLanguage === "vi" ? "Bắt đầu viết nội dung tại đây..." : "Start writing here..."} />
               </div>
             </div>
           </section>
@@ -365,19 +455,7 @@ export default function AdminPostEditorPage() {
             </div>
           </section>
 
-          <details className="facs-card rounded-[20px] border border-cyan-300/[0.14] bg-cms-1 p-5 md:p-7">
-            <summary className="cursor-pointer text-xl font-semibold">SEO nâng cao · {activeLanguageLabel}</summary>
-            <div className="mt-6 space-y-4">
-              <label className="block">
-                <span className="mb-2 block text-sm font-semibold text-ink-1">SEO title</span>
-                <input value={form[`seo_title_${activeLanguage}`] || ""} onChange={(event) => updateField(`seo_title_${activeLanguage}`, event.target.value)} className="w-full rounded-xl border border-white/10 bg-cms-2 px-4 py-3 text-sm text-white outline-none focus:border-cyan-300/35" placeholder={activeTitle} />
-              </label>
-              <label className="block">
-                <span className="mb-2 block text-sm font-semibold text-ink-1">Meta description</span>
-                <textarea value={form[`seo_description_${activeLanguage}`] || ""} onChange={(event) => updateField(`seo_description_${activeLanguage}`, event.target.value)} rows={3} className="w-full rounded-xl border border-white/10 bg-cms-2 px-4 py-3 text-sm text-white outline-none focus:border-cyan-300/35" placeholder={activeExcerpt || "Mô tả hiển thị trên công cụ tìm kiếm"} />
-              </label>
-            </div>
-          </details>
+          <SeoPanel form={form} language={activeLanguage} onChange={updateField} />
         </div>
 
         <aside className="space-y-5 xl:sticky xl:top-24">
@@ -504,6 +582,8 @@ export default function AdminPostEditorPage() {
           </section>
         </aside>
       </div>
+
+      {historyOpen && <PostHistoryDialog postId={id} language={activeLanguage} onRestore={restoreVersion} onClose={closeHistory} />}
 
       {previewOpen && (
         <div role="presentation" onClick={() => setPreviewOpen(false)} className="fixed inset-0 z-[120] flex items-center justify-center bg-[#020811]/85 p-4 backdrop-blur-md">

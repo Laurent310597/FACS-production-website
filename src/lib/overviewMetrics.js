@@ -64,3 +64,19 @@ export async function fetchAllRows(build) {
     if (!data || data.length < PAGE_SIZE) return rows;
   }
 }
+
+/** Lượt đọc từng bài Insights, nhiều → ít. Một bài có thể có nhiều đường dẫn (Việt, Anh, cũ); đường dẫn lạ gộp theo chính nó. */
+export function countArticleViews(posts, events) {
+  const bySlug = new Map(posts.flatMap((post) => [post.slug, post.slug_vi, post.slug_en].filter(Boolean).map((slug) => [slug, post])));
+  const totals = new Map();
+  for (const event of events) {
+    const slug = event.path.replace(/^\/insights\//, "").replace(/\/+$/, "");
+    const post = bySlug.get(slug);
+    const key = post?.id || event.path;
+    const item = totals.get(key) || { id: post?.id || null, title: post?.title_vi || post?.title_en || event.path, views: 0, readers: new Set() };
+    item.views += 1;
+    item.readers.add(event.session_id);
+    totals.set(key, item);
+  }
+  return [...totals.values()].map(({ readers, ...item }) => ({ ...item, sessions: readers.size })).sort((a, b) => b.views - a.views || a.title.localeCompare(b.title, "vi"));
+}

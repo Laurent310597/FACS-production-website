@@ -7,7 +7,9 @@ import AdminInsightsOverviewPage from "./pages/admin/AdminInsightsOverviewPage";
 import AdminCareersOverviewPage from "./pages/admin/AdminCareersOverviewPage";
 import AdminContactOverviewPage from "./pages/admin/AdminContactOverviewPage";
 import AdminAutomationOverviewPage from "./pages/admin/AdminAutomationOverviewPage";
+import AdminAnalyticsPage from "./pages/admin/AdminAnalyticsPage";
 import AdminPostsPage from "./pages/admin/AdminPostsPage";
+import AdminPostsTrashPage from "./pages/admin/AdminPostsTrashPage";
 import AdminPostEditorPage from "./pages/admin/AdminPostEditorPage";
 import AdminJobsPage from "./pages/admin/AdminJobsPage";
 import AdminJobEditorPage from "./pages/admin/AdminJobEditorPage";
@@ -31,7 +33,9 @@ export default function AdminApp() {
         <Route path="careers" element={<AdminCareersOverviewPage />} />
         <Route path="contact" element={<AdminContactOverviewPage />} />
         <Route path="automation" element={<AdminAutomationOverviewPage />} />
+        <Route path="analytics" element={<AdminAnalyticsPage />} />
         <Route path="posts" element={<AdminPostsPage />} />
+        <Route path="posts/trash" element={<AdminPostsTrashPage />} />
         <Route path="posts/new" element={<AdminPostEditorPage />} />
         <Route path="posts/:id/edit" element={<AdminPostEditorPage />} />
         <Route path="jobs" element={<AdminJobsPage />} />

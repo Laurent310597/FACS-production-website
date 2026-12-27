@@ -185,6 +185,39 @@ html.theme-light .facs-article img { border-color: rgb(15 23 42 / 0.1); }
 html.theme-light .facs-article hr { border-top-color: rgb(15 23 42 / 0.12); }
 html.theme-light .facs-article blockquote { background: rgb(14 165 233 / 0.07); border-left-color: rgb(8 145 178 / 0.7); }
 
+/* Ảnh có chú thích và bảng giữa bài: trên website lẫn trong trình soạn */
+:is(.facs-article, .admin-rich-editor) figure { margin: 2rem 0; }
+:is(.facs-article, .admin-rich-editor) figure img { margin: 0 auto; }
+:is(.facs-article, .admin-rich-editor) figcaption {
+  color: var(--color-slate-400);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  margin-top: 0.75rem;
+  text-align: center;
+}
+.facs-article .facs-table { margin: 2rem 0; overflow-x: auto; }
+:is(.facs-article, .admin-rich-editor) table {
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  width: 100%;
+}
+:is(.facs-article, .admin-rich-editor) :is(th, td) {
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  min-width: 7rem;
+  padding: 0.6rem 0.8rem;
+  text-align: left;
+  vertical-align: top;
+}
+:is(.facs-article, .admin-rich-editor) th {
+  background: rgba(34, 211, 238, 0.09);
+  color: var(--color-white);
+  font-weight: 700;
+}
+.admin-rich-editor { overflow-x: auto; }
+.admin-rich-editor table { margin: 1.2rem 0; }
+.admin-rich-editor img { border-radius: 1rem; cursor: pointer; max-height: 26rem; }
+
 .admin-rich-editor:empty::before {
   color: rgb(71 85 105);
   content: attr(data-placeholder);
@@ -1440,6 +1473,7 @@ html.theme-light .facs-cms {
   --color-rose-300: #be123c;
   --color-sky-200: #0369a1;
   --color-sky-300: #0369a1;
+  --color-violet-100: #5b21b6;
   --color-violet-200: #6d28d9;
   --color-violet-300: #6d28d9;
 }

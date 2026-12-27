@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
+import { excludeThisBrowser } from "../../lib/analytics";
 import { isSupabaseConfigured, supabase } from "../../lib/supabaseClient";
 import AdminConfigurationNotice from "./AdminConfigurationNotice";
 import AdminLoading from "./AdminLoading";
@@ -34,6 +35,7 @@ export default function ProtectedAdminRoute({ children }) {
     if (!supabase || !userId) return undefined;
     let mounted = true;
     supabase.rpc("is_cms_admin").then(({ data, error }) => {
+      if (!error && data === true) excludeThisBrowser(); // không tính lượt xem của quản trị viên vào số liệu
       if (mounted) setAccess({ user: userId, ok: !error && data === true });
     });
     return () => {

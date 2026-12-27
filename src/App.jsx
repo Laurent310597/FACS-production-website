@@ -1,5 +1,5 @@
 import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useState } from "react";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation, useNavigationType } from "react-router-dom";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 
 import HomePage from "./pages/HomePage";
@@ -33,6 +33,7 @@ import MouseGlow from "./components/MouseGlow";
 import useSiteMotion from "./components/site/useSiteMotion";
 import SiteThemeManager from "./components/site/SiteThemeManager";
 import SiteRail from "./components/site/SiteRail";
+import { initAnalytics, trackPageView } from "./lib/analytics";
 import { LanguageProvider, useLanguage } from "./components/LanguageContext";
 
 // Intro trang chủ: phủ kín (nền đặc theo tông Sáng/Tối) → trang chủ phía sau không lộ ra.
@@ -115,6 +116,15 @@ function SiteMotion() {
   return null;
 }
 
+// Đo lượt xem trang cho CMS › Thống kê.
+function PageViews() {
+  const { pathname } = useLocation();
+  const navigation = useNavigationType();
+  useEffect(() => { initAnalytics(); }, []);
+  useEffect(() => { trackPageView(pathname, navigation === "REPLACE"); }, [pathname, navigation]);
+  return null;
+}
+
 function AnimatedRoutes() {
   const location = useLocation();
   const introRun = useContext(IntroContext);
@@ -169,6 +179,7 @@ export default function App() {
         <ScrollToTop />
         <MouseGlow />
         <SiteMotion />
+        <PageViews />
         <SiteThemeManager />
         <SiteRail />
         <HomeIntroOverlay onDone={bumpIntro} />

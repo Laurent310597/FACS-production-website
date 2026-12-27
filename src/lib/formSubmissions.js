@@ -1,3 +1,4 @@
+import { track } from "./analytics";
 import { supabase } from "./supabaseClient";
 
 export function newSubmissionKey() {
@@ -26,6 +27,7 @@ export async function submitWebsiteForm(formElement, { type, language, submissio
     throw new Error(message);
   }
   if (data?.error) throw new Error(data.error);
+  track(type === "career" ? "application_submit" : "contact_submit", { label: type });
   return data;
 }
 

@@ -2,6 +2,7 @@ import {
   BarChart3,
   Briefcase,
   CalendarRange,
+  ChartNoAxesCombined,
   FilePlus2,
   Inbox,
   LayoutDashboard,
@@ -11,6 +12,7 @@ import {
   Newspaper,
   Radar,
   Scale,
+  Trash2,
   UserRoundSearch,
   Workflow,
 } from "lucide-react";
@@ -26,6 +28,7 @@ export const ADMIN_NAV = [
       { to: "/admin/posts", label: "Danh sách bài viết", icon: LayoutDashboard },
       { to: "/admin/posts/new", label: "Viết bài mới", icon: Newspaper },
       { to: "/admin/email", label: "Email Insights", icon: Mail },
+      { to: "/admin/posts/trash", label: "Thùng rác", icon: Trash2 },
     ],
   },
   {
@@ -58,6 +61,12 @@ export const ADMIN_NAV = [
       { to: "/admin/legal-email", label: "Email lịch tháng", icon: MailCheck },
       { to: "/admin/legal-sources", label: "Nguồn & cập nhật", icon: Radar },
     ],
+  },
+  {
+    id: "analytics",
+    label: "Thống kê",
+    icon: ChartNoAxesCombined,
+    items: [{ to: "/admin/analytics", label: "Lượt truy cập", icon: BarChart3 }],
   },
   {
     id: "automation",

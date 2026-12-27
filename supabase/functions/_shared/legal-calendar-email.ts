@@ -1,10 +1,11 @@
 import { DEFAULT_CONTENT_TEMPLATES, renderIntroHtml, renderSubject, templateHashPart } from "./cms-email-templates.ts";
 import type { ContentTemplate } from "./cms-email-templates.ts";
 import { buildEmailShell, buildEmailSignature } from "./form-email-templates.ts";
+import { unsubscribeNote } from "./unsubscribe.ts";
 
 // Email gửi khách hàng các mốc pháp lý trong một tháng (cùng khung với email Insights).
 // Bố cục: lời dẫn tiếng Việt — vạch ngăn — lời dẫn tiếng Anh — danh sách mốc gọn (ngày | loại + tên nghĩa vụ tiếng Việt | tiếng Anh).
-export const LEGAL_EMAIL_TEMPLATE_VERSION = "2026-11-23-monthly-v3-compact";
+export const LEGAL_EMAIL_TEMPLATE_VERSION = "2026-12-27-monthly-v4-unsubscribe";
 
 export type LegalEmailEvent = {
   id: string;
@@ -163,6 +164,7 @@ export function buildLegalCalendarEmail(monthKey: string, rawEvents: LegalEmailE
     <p style="${P}margin:16px 0 0;font-size:12px;line-height:1.6;color:#4b5565;text-align:left;">Thông tin mang tính tham khảo; nghĩa vụ cụ thể phụ thuộc vào tình hình thực tế của từng doanh nghiệp. Quý Khách hàng có thể phản hồi email này hoặc liên hệ FACS để được hỗ trợ.<br><em>This information is for reference only; specific obligations depend on each company's circumstances. You may reply to this email or contact FACS for assistance.</em></p>
     ${button(calendarUrl, "Xem lịch pháp lý đầy đủ | View the full legal calendar")}
     ${buildEmailSignature("infor@facs.vn", "Trân trọng, | Sincerely,", "PHÒNG THÔNG TIN &amp; TRUYỀN THÔNG<br>INFORMATION &amp; COMMUNICATION DEPARTMENT")}
+    ${unsubscribeNote(siteUrl)}
   `, siteUrl);
 
   return { subject, html, calendarUrl, eventCount: count };

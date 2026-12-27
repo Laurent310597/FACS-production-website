@@ -1,8 +1,9 @@
 import { DEFAULT_CONTENT_TEMPLATES, renderIntroHtml, renderIntroText, renderSubject } from "./cms-email-templates.ts";
 import type { ContentTemplate } from "./cms-email-templates.ts";
 import { buildEmailShell, buildEmailSignature } from "./form-email-templates.ts";
+import { unsubscribeNote, unsubscribePageUrl } from "./unsubscribe.ts";
 
-export const INSIGHT_EMAIL_TEMPLATE_VERSION = "2026-11-03-arial-justify-v4";
+export const INSIGHT_EMAIL_TEMPLATE_VERSION = "2026-12-27-unsubscribe-v5";
 
 export type InsightPost = {
   id: string;
@@ -83,9 +84,10 @@ export function buildInsightEmail(post: InsightPost, siteUrl: string, isTest = f
     <p align="justify" style="font-family:Arial,Helvetica,sans-serif;text-align:justify;text-justify:inter-word;margin:0 0 16px;white-space:pre-line;">${escapeHtml(excerptEn || "Further details are available in the full article.")}</p>
     ${link(articleUrlEn, "Read the full article")}
     ${buildEmailSignature("infor@facs.vn", "Sincerely,", "INFORMATION &amp; COMMUNICATION DEPARTMENT")}
+    ${unsubscribeNote(siteUrl)}
   `, siteUrl);
 
-  const plainText = `${isTest ? "[TEST EMAIL]\n\n" : ""}${configured ? renderIntroText(template.body_vi, variables) : "Kính gửi Quý Khách hàng,\n\nFACS vừa phát hành một bài viết mới:"}\n- Tên bài viết: ${titleVi}\n- Ngày đăng: ${formatDateVi(post.published_at)}\n- Mô tả ngắn: ${excerptVi || "Thông tin chi tiết được trình bày trong bài viết."}\n\nĐọc toàn bộ bài viết tại ${articleUrlVi}\n\n-----------\n\n${configured ? renderIntroText(template.body_en, variables) : "Dear Valued Clients,\n\nFACS has recently published a new insight:"}\n- Article title: ${titleEn}\n- Publication date: ${formatDateEn(post.published_at)}\n- Brief description: ${excerptEn || "Further details are available in the full article."}\n\nRead the full article at ${articleUrlEn}\n\nPhòng Thông tin & Truyền thông\nInformation & Communication Department\nwww.facs.vn`;
+  const plainText = `${isTest ? "[TEST EMAIL]\n\n" : ""}${configured ? renderIntroText(template.body_vi, variables) : "Kính gửi Quý Khách hàng,\n\nFACS vừa phát hành một bài viết mới:"}\n- Tên bài viết: ${titleVi}\n- Ngày đăng: ${formatDateVi(post.published_at)}\n- Mô tả ngắn: ${excerptVi || "Thông tin chi tiết được trình bày trong bài viết."}\n\nĐọc toàn bộ bài viết tại ${articleUrlVi}\n\n-----------\n\n${configured ? renderIntroText(template.body_en, variables) : "Dear Valued Clients,\n\nFACS has recently published a new insight:"}\n- Article title: ${titleEn}\n- Publication date: ${formatDateEn(post.published_at)}\n- Brief description: ${excerptEn || "Further details are available in the full article."}\n\nRead the full article at ${articleUrlEn}\n\nPhòng Thông tin & Truyền thông\nInformation & Communication Department\nwww.facs.vn\n\nTừ chối nhận email / Unsubscribe: ${unsubscribePageUrl(siteUrl)}`;
 
   return { subject, html, plainText, articleUrl: articleUrlVi, articleUrlVi, articleUrlEn };
 }

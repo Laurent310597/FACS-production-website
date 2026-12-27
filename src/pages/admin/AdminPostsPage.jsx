@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { CalendarClock, Copy, Edit3, FilePlus2, Mail, Search, Trash2 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useConfirm } from "../../components/admin/ui/confirmContext";
 import { coverImage } from "../../lib/coverImage";
 import { getCategoryLabel, getLocalizedPost, slugify } from "../../lib/insights";
 import { formatVietnamDateTime, getPublicationState } from "../../lib/publication";
+import { seoChecks } from "../../lib/postSeo";
+import { versionsReady } from "../../lib/postVersions";
 import { supabase } from "../../lib/supabaseClient";
 
 const statusStyles = {
@@ -35,6 +38,7 @@ export default function AdminPostsPage() {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("all");
   const [now, setNow] = useState(() => new Date());
+  const askConfirm = useConfirm();
 
   const fetchPosts = async () => {
     setLoading(true);
@@ -96,7 +100,14 @@ export default function AdminPostsPage() {
 
   const deletePost = async (post) => {
     const title = getLocalizedPost(post, "vi").title;
-    if (!window.confirm(`Bạn có chắc muốn xóa bài “${title}”?`)) return;
+    const recoverable = await versionsReady();
+    const ok = await askConfirm({
+      title: `Xoá bài “${title}”?`,
+      message: recoverable ? "Bài sẽ biến mất khỏi website và chuyển vào Thùng rác. Anh/chị có thể khôi phục lại." : "Bài sẽ mất hẳn, không lấy lại được.",
+      confirmText: recoverable ? "Chuyển vào Thùng rác" : "Xoá vĩnh viễn",
+      danger: true,
+    });
+    if (!ok) return;
 
     const { error: deleteError } = await supabase.from("posts").delete().eq("id", post.id);
     if (deleteError) {
@@ -191,6 +202,7 @@ export default function AdminPostsPage() {
             {filteredPosts.map((post) => {
               const localized = getLocalizedPost(post, "vi");
               const publicationState = getPublicationState(post, now);
+              const seoMissing = ["vi", "en"].filter((language) => post[`title_${language}`]).reduce((sum, language) => sum + seoChecks(post, language).filter((item) => !item.ok).length, 0);
               return (
                 <article key={post.id} className="facs-row grid gap-4 p-5 transition hover:bg-white/[0.025] md:grid-cols-[96px_minmax(0,1fr)_auto] md:items-center md:p-6">
                   <div className="h-20 overflow-hidden rounded-2xl border border-white/10 bg-cms-2">
@@ -207,6 +219,7 @@ export default function AdminPostsPage() {
                           {emailStatusLabels[post.email_notification_status] || "Email chờ xử lý"}
                         </span>
                       )}
+                      {seoMissing > 0 && <span className="rounded-full bg-white/[0.06] px-3 py-1 font-semibold text-ink-2" title="Mở bài, xem phần SEO và chia sẻ link">SEO: {seoMissing} mục nên bổ sung</span>}
                     </div>
                     <h2 className="mt-3 truncate text-lg font-semibold text-white">{localized.title}</h2>
                     <div className="mt-1 truncate text-sm text-ink-3">/insights/{localized.slug}</div>

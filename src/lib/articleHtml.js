@@ -33,5 +33,14 @@ export function cleanArticleHtml(html = "") {
     }
   });
 
+  // Bảng nhiều cột cuộn ngang trong khung riêng, không làm vỡ trang trên điện thoại.
+  root.querySelectorAll("table").forEach((table) => {
+    if (table.parentElement?.closest("table, .facs-table")) return;
+    const frame = document.createElement("div");
+    frame.className = "facs-table";
+    table.replaceWith(frame);
+    frame.append(table);
+  });
+
   return template.innerHTML;
 }

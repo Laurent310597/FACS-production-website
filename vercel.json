@@ -108,6 +108,17 @@
   ],
   "rewrites": [
     {
+      "source": "/insights/:slug",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Facebot|LinkedInBot|Twitterbot|TelegramBot|WhatsApp|Slackbot|SkypeUriPreview|Discordbot|Pinterestbot).*"
+        }
+      ],
+      "destination": "/api/share?slug=:slug"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
