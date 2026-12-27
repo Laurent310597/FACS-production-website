@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { MailWarning, MessagesSquare, RefreshCw, Search } from "lucide-react";
-import AdminLayout from "../../components/admin/AdminLayout";
 import { SkeletonRows } from "../../components/admin/ui/Skeleton";
 import { invokeFormEmailAdmin } from "../../lib/formSubmissions";
 import { supabase } from "../../lib/supabaseClient";
@@ -28,7 +27,7 @@ export default function AdminInquiriesPage() {
   const retry = async (row, delivery) => { setWorking(`${delivery}-${row.id}`); setError(""); try { await invokeFormEmailAdmin("retry", { type: "contact", id: row.id, delivery }); await load(); } catch (retryError) { setError(retryError.message); } finally { setWorking(""); } };
 
   return (
-    <AdminLayout>
+    <>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"><div><div className="text-xs font-bold uppercase tracking-[0.18em] text-sunset">Contact</div><h1 className="mt-3 text-3xl font-bold md:text-4xl">Yêu cầu liên hệ</h1><p className="mt-2 text-sm text-ink-2">Theo dõi khách hàng liên hệ và trạng thái email xác nhận.</p></div><button onClick={load} className="inline-flex items-center gap-2 rounded-2xl border border-white/10 px-4 py-3 text-sm font-semibold text-ink-2"><RefreshCw size={17} /> Làm mới</button></div>
       {error && <div className="mt-6 rounded-2xl border border-red-300/20 bg-red-400/8 px-5 py-4 text-sm text-red-200">{error}</div>}
       <div className="mt-7 grid gap-3 facs-card rounded-[20px] border border-cyan-300/[0.14] bg-cms-1 p-4 md:grid-cols-[1fr_auto]"><label className="flex items-center rounded-2xl border border-white/10 bg-cms-2 px-4"><Search size={18} className="text-ink-3" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Tìm tên, công ty, email hoặc điện thoại..." className="w-full bg-transparent px-3 py-3 text-sm outline-none" /></label><select value={status} onChange={(event) => setStatus(event.target.value)} className="rounded-2xl border border-white/10 bg-cms-2 px-4 py-3 text-sm"><option value="all">Tất cả trạng thái</option>{Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></div>
@@ -40,6 +39,6 @@ export default function AdminInquiriesPage() {
           </div>
         </details>
       ))}</div>
-    </AdminLayout>
+    </>
   );
 }

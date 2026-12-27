@@ -10,7 +10,6 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import AdminLayout from "../../components/admin/AdminLayout";
 import {
   legalCalendarCategories,
   sourceTiers,
@@ -200,9 +199,9 @@ export default function AdminLegalCalendarEditorPage() {
 
   if (loading) {
     return (
-      <AdminLayout>
+      <>
         <div className="flex min-h-[60vh] items-center justify-center"><Loader2 className="animate-spin text-cyan-300" size={34} /></div>
-      </AdminLayout>
+      </>
     );
   }
 
@@ -210,7 +209,7 @@ export default function AdminLegalCalendarEditorPage() {
   const activeSummary = form[`summary_${activeLanguage}`] || form.summary_vi || form.summary_en || "";
 
   return (
-    <AdminLayout>
+    <>
       <div className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
         <div>
           <Link to="/admin/legal-calendar" className="inline-flex items-center gap-2 text-sm text-ink-2 transition hover:text-cyan-200"><ArrowLeft size={16} /> Trở lại lịch pháp lý</Link>
@@ -345,6 +344,6 @@ export default function AdminLegalCalendarEditorPage() {
           </div>
         </aside>
       </div>
-    </AdminLayout>
+    </>
   );
 }

@@ -16,7 +16,6 @@ import {
   X,
 } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import AdminLayout from "../../components/admin/AdminLayout";
 import RichTextEditor from "../../components/admin/RichTextEditor";
 import { insightCategories, slugify } from "../../lib/insights";
 import {
@@ -276,16 +275,16 @@ export default function AdminPostEditorPage() {
 
   if (loading) {
     return (
-      <AdminLayout>
+      <>
         <div className="flex min-h-[60vh] items-center justify-center"><Loader2 className="animate-spin text-cyan-300" size={34} /></div>
-      </AdminLayout>
+      </>
     );
   }
 
   const publicationState = getPublicationState(form);
 
   return (
-    <AdminLayout>
+    <>
       <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <Link to="/admin/posts" className="inline-flex items-center gap-2 text-sm text-ink-2 transition hover:text-cyan-200"><ArrowLeft size={16} /> Trở lại danh sách</Link>
@@ -531,6 +530,6 @@ export default function AdminPostEditorPage() {
           </section>
         </div>
       )}
-    </AdminLayout>
+    </>
   );
 }

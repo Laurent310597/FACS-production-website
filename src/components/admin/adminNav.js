@@ -1,30 +1,19 @@
 import {
   BarChart3,
   Briefcase,
-  Building2,
-  CalendarClock,
   CalendarRange,
   FilePlus2,
-  FolderOpen,
   Inbox,
   LayoutDashboard,
   Mail,
   MailCheck,
-  Megaphone,
   MessagesSquare,
   Newspaper,
   Radar,
-  ReceiptText,
-  Rocket,
   Scale,
-  Sparkles,
   UserRoundSearch,
-  Wallet,
   Workflow,
 } from "lucide-react";
-
-// Địa chỉ Văn phòng AI ảo (FACS AI Office trên Cloudflare Pages). Đổi bằng biến VITE_AI_OFFICE_URL trên Vercel nếu cần.
-export const AI_OFFICE_URL = import.meta.env.VITE_AI_OFFICE_URL || "https://facs-ai-office.pages.dev/";
 
 // Một nguồn duy nhất cho menu quản trị: thanh bên (mở rộng / thu gọn) và menu vòng xoay đều đọc từ đây.
 export const ADMIN_NAV = [
@@ -36,18 +25,6 @@ export const ADMIN_NAV = [
       { to: "/admin/posts", label: "Danh sách bài viết", icon: LayoutDashboard },
       { to: "/admin/posts/new", label: "Viết bài mới", icon: Newspaper },
       { to: "/admin/email", label: "Email Insights", icon: Mail },
-    ],
-  },
-  {
-    id: "hub",
-    label: "FACS Hub",
-    icon: Sparkles,
-    items: [
-      { to: "/admin/hub/content", label: "Tạo nội dung AI", icon: Sparkles },
-      { to: "/admin/hub/social", label: "Đăng & lịch đăng", icon: CalendarClock },
-      { to: "/admin/hub/zalo", label: "AI Zalo", icon: MessagesSquare },
-      { to: "/admin/hub/library", label: "Thư viện Hub", icon: FolderOpen },
-      { href: AI_OFFICE_URL, label: "Văn phòng AI ảo", icon: Building2, external: true },
     ],
   },
   {
@@ -82,18 +59,6 @@ export const ADMIN_NAV = [
     label: "Automation",
     icon: Workflow,
     items: [{ to: "/admin/form-email", label: "Email biểu mẫu", icon: MailCheck }],
-  },
-  {
-    id: "sales",
-    label: "Sales",
-    icon: Megaphone,
-    items: [{ to: "/admin/outreach", label: "Tiếp cận DN mới", icon: Rocket }],
-  },
-  {
-    id: "finance",
-    label: "Finance",
-    icon: Wallet,
-    items: [{ to: "/admin/ar", label: "AR – Nhắc công nợ", icon: ReceiptText }],
   },
 ];
 
@@ -132,7 +97,7 @@ export function saveNavMode(mode) {
 
 /**
  * Nhóm đang mở trên thanh bên. Mỗi lần mở CMS (phiên mới) mọi nhóm đều thu gọn; trong cùng phiên thì giữ nguyên
- * nhóm đã mở khi chuyển trang (mỗi trang dựng lại AdminLayout). Lưu ở sessionStorage, không lưu lâu dài.
+ * nhóm đã mở khi tải lại trang. Lưu ở sessionStorage, không lưu lâu dài.
  */
 export function loadOpenGroups() {
   try {

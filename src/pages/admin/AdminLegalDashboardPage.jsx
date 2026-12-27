@@ -12,7 +12,6 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { Link } from "react-router-dom";
-import AdminLayout from "../../components/admin/AdminLayout";
 import CountUp from "../../components/admin/ui/CountUp";
 import { formatLegalDate, getCategory, legalCalendarCategories } from "../../lib/legalCalendar";
 import { supabase } from "../../lib/supabaseClient";
@@ -112,7 +111,7 @@ export default function AdminLegalDashboardPage() {
     .sort((a, b) => a.event_date.localeCompare(b.event_date)).slice(0, 8);
 
   return (
-    <AdminLayout>
+    <>
       <div className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
         <div>
           <div className="text-xs font-bold uppercase tracking-[0.18em] text-sunset">Legal Calendar CMS</div>
@@ -178,6 +177,6 @@ export default function AdminLegalDashboardPage() {
           </section>
         </>
       )}
-    </AdminLayout>
+    </>
   );
 }

@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Briefcase, CalendarClock, Copy, Edit3, FilePlus2, Search, Trash2 } from "lucide-react";
 import { Link } from "react-router-dom";
-import AdminLayout from "../../components/admin/AdminLayout";
 import { useConfirm } from "../../components/admin/ui/confirmContext";
 import { SkeletonRows } from "../../components/admin/ui/Skeleton";
 import { getEmploymentTypeLabel, getLocalizedJob, getWorkplaceTypeLabel, slugify } from "../../lib/careers";
@@ -129,7 +128,7 @@ export default function AdminJobsPage() {
   };
 
   return (
-    <AdminLayout>
+    <>
       <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="text-xs font-bold uppercase tracking-[0.18em] text-sunset">Quản lý tuyển dụng</div>
@@ -199,6 +198,6 @@ export default function AdminJobsPage() {
           </div>
         )}
       </div>
-    </AdminLayout>
+    </>
   );
 }

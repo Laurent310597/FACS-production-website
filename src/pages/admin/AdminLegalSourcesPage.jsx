@@ -15,7 +15,6 @@ import {
   WandSparkles,
 } from "lucide-react";
 import { Link } from "react-router-dom";
-import AdminLayout from "../../components/admin/AdminLayout";
 import { useToastSetter } from "../../components/admin/ui/toastContext";
 import { SkeletonCards } from "../../components/admin/ui/Skeleton";
 import {
@@ -202,7 +201,7 @@ export default function AdminLegalSourcesPage() {
   };
 
   return (
-    <AdminLayout>
+    <>
       <div className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
         <div>
           <div className="text-xs font-bold uppercase tracking-[0.18em] text-sunset">Source Governance</div>
@@ -452,6 +451,6 @@ export default function AdminLegalSourcesPage() {
           </div>
         )}
       </section>
-    </AdminLayout>
+    </>
   );
 }

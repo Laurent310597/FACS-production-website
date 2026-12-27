@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { isSupabaseConfigured, supabase } from "../../lib/supabaseClient";
 import AdminConfigurationNotice from "./AdminConfigurationNotice";
+import AdminLoading from "./AdminLoading";
 
+/** Kiểm tra đăng nhập và quyền quản trị một lần khi mở CMS; bọc ngoài khung nên không chạy lại mỗi lần chuyển trang. */
 export default function ProtectedAdminRoute({ children }) {
   const location = useLocation();
   const [session, setSession] = useState(undefined);
@@ -42,11 +44,7 @@ export default function ProtectedAdminRoute({ children }) {
   if (!isSupabaseConfigured) return <AdminConfigurationNotice />;
 
   if (session === undefined || (session && access.user !== userId)) {
-    return (
-      <div data-no-translate className="flex min-h-screen items-center justify-center bg-cms-0 text-cyan-100">
-        <div className="h-9 w-9 animate-spin rounded-full border-2 border-cyan-300/20 border-t-cyan-300" />
-      </div>
-    );
+    return <AdminLoading />;
   }
 
   if (!session) {
@@ -55,7 +53,7 @@ export default function ProtectedAdminRoute({ children }) {
 
   if (!access.ok) {
     return (
-      <div data-no-translate className="flex min-h-screen flex-col items-center justify-center gap-4 bg-cms-0 px-6 text-center text-cyan-100">
+      <div data-no-translate className="facs-cms facs-aurora flex min-h-screen flex-col items-center justify-center gap-4 px-6 text-center text-ink-1">
         <p className="text-lg font-semibold">Tài khoản {session.user.email} không có quyền quản trị.</p>
         <button
           type="button"

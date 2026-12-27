@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
-import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { ChevronDown, ChevronRight, ExternalLink, Globe, LogOut, Menu, Moon, Orbit, PanelLeftClose, PanelLeftOpen, Search, Sun, X } from "lucide-react";
 import { supabase } from "../../lib/supabaseClient";
 import AdminNavWheel from "./AdminNavWheel";
@@ -206,7 +206,8 @@ function useCmsMotion(rootRef) {
   }, [rootRef]);
 }
 
-export default function AdminLayout({ children }) {
+/** Khung CMS: dựng một lần, các trang con hiện ở <Outlet /> nên chuyển trang không làm mất header, thanh bên và nền. */
+export default function AdminLayout() {
   const rootRef = useRef(null);
   useCmsMotion(rootRef);
   const navigate = useNavigate();
@@ -223,6 +224,11 @@ export default function AdminLayout({ children }) {
   const trail = activeTrail(location.pathname);
   const theme = useSiteTheme();
   const themeLabel = theme === "light" ? "Chuyển sang chế độ tối" : "Chuyển sang chế độ sáng";
+
+  // Khung không dựng lại khi chuyển trang nên tự đưa trang mới về đầu (trước khi vẽ, không cuộn mượt).
+  useLayoutEffect(() => {
+    if (!window.location.hash) window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [location.pathname]);
 
   // Ctrl/⌘ + K mở bảng tìm nhanh.
   useEffect(() => {
@@ -405,7 +411,7 @@ export default function AdminLayout({ children }) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.28, ease: "easeOut" }}
         >
-          {children}
+          <Outlet />
         </motion.section>
       </div>
 

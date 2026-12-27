@@ -39,17 +39,3 @@ export function SkeletonCards({ count = 4, className = "grid gap-4 xl:grid-cols-
     </div>
   );
 }
-
-/** Khối form (cài đặt). */
-export function SkeletonForm({ fields = 5 }) {
-  return (
-    <div className="space-y-4" role="status" aria-label="Đang tải">
-      {Array.from({ length: fields }, (_, i) => (
-        <div key={i} className="space-y-2">
-          <Skeleton className="h-3 w-28" />
-          <Skeleton className={i === fields - 1 ? "h-32 w-full rounded-xl" : "h-10 w-full rounded-xl"} />
-        </div>
-      ))}
-    </div>
-  );
-}

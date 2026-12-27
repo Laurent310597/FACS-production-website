@@ -20,7 +20,6 @@ import {
 } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import InsightScheduledWorkflow from "../../components/admin/InsightScheduledWorkflow";
-import AdminLayout from "../../components/admin/AdminLayout";
 import EmailPagination from "../../components/admin/EmailPagination";
 import EmailSendHistory from "../../components/admin/EmailSendHistory";
 import { canSelectContact, loadEmailAudience } from "../../lib/emailAudience";
@@ -493,7 +492,7 @@ export default function AdminEmailPage() {
   };
 
   return (
-    <AdminLayout>
+    <>
       <div>
         <div className="text-xs font-bold uppercase tracking-[0.18em] text-sunset">Email automation</div>
         <h1 className="mt-3 text-3xl font-bold md:text-4xl">Email & Audience</h1>
@@ -781,6 +780,6 @@ export default function AdminEmailPage() {
           </section>
         </div>
       )}
-    </AdminLayout>
+    </>
   );
 }

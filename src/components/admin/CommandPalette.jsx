@@ -94,7 +94,7 @@ export default function CommandPalette({ open, onClose }) {
                 value={query}
                 onChange={(e) => { setQuery(e.target.value); setIndex(0); }}
                 onKeyDown={onKeyDown}
-                placeholder="Tìm trang: bài viết, nhắc công nợ, mốc pháp lý…"
+                placeholder="Tìm trang: bài viết, tuyển dụng, mốc pháp lý…"
                 className="h-14 w-full bg-transparent text-[15px] text-ink-1 outline-none placeholder:text-[#6A7BA3]"
                 role="combobox" aria-expanded="true" aria-controls="facs-cmdk-list" aria-activedescendant={results[index] ? `cmdk-${index}` : undefined}
               />

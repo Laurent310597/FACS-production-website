@@ -43,8 +43,8 @@ function digitalCardPages() {
       outDir = config.build.outDir
     },
     generateBundle(_options, bundle) {
-      // JS/CSS cần để mở trang thẻ khi không có mạng (trang chính + phần CardPage tải riêng); bỏ ảnh lớn của các trang khác.
-      assets = Object.keys(bundle).filter((f) => /\.(js|css)$/.test(f)).map((f) => `/${f}`)
+      // JS/CSS cần để mở trang thẻ khi không có mạng (trang chính + phần CardPage tải riêng); bỏ gói CMS và ảnh lớn của các trang khác.
+      assets = Object.keys(bundle).filter((f) => /\.(js|css)$/.test(f) && !/\/AdminApp-/.test(f)).map((f) => `/${f}`)
     },
     closeBundle() {
       const dist = resolve(outDir)

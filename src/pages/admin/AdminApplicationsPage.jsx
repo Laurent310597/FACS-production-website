@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { Download, Loader2, MailWarning, RefreshCw, Search, UserRoundSearch } from "lucide-react";
-import AdminLayout from "../../components/admin/AdminLayout";
 import { SkeletonRows } from "../../components/admin/ui/Skeleton";
 import { invokeFormEmailAdmin } from "../../lib/formSubmissions";
 import { supabase } from "../../lib/supabaseClient";
@@ -91,7 +90,7 @@ export default function AdminApplicationsPage() {
   };
 
   return (
-    <AdminLayout>
+    <>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div><div className="text-xs font-bold uppercase tracking-[0.18em] text-sunset">Careers</div><h1 className="mt-3 text-3xl font-bold md:text-4xl">Hồ sơ ứng tuyển</h1><p className="mt-2 text-sm text-ink-2">Lưu hồ sơ, tải CV và theo dõi trạng thái email tự động.</p></div>
         <button onClick={load} className="inline-flex items-center gap-2 rounded-2xl border border-white/10 px-4 py-3 text-sm font-semibold text-ink-2"><RefreshCw size={17} /> Làm mới</button>
@@ -119,6 +118,6 @@ export default function AdminApplicationsPage() {
           </details>
         ))}
       </div>
-    </AdminLayout>
+    </>
   );
 }

@@ -18,7 +18,6 @@ import {
   Trash2,
 } from "lucide-react";
 import { Link } from "react-router-dom";
-import AdminLayout from "../../components/admin/AdminLayout";
 import { useConfirm } from "../../components/admin/ui/confirmContext";
 import { useToastSetter } from "../../components/admin/ui/toastContext";
 import { SkeletonRows } from "../../components/admin/ui/Skeleton";
@@ -266,7 +265,7 @@ export default function AdminLegalCalendarPage() {
   });
 
   return (
-    <AdminLayout>
+    <>
       <div className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
         <div>
           <div className="text-xs font-bold uppercase tracking-[0.18em] text-sunset">Legal Calendar CMS</div>
@@ -365,6 +364,6 @@ export default function AdminLegalCalendarPage() {
           {totalPages > 1 && <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-cms-1 px-4 py-3"><span className="text-sm text-ink-2">Trang {page}/{totalPages} · {visibleEvents.length} kết quả · 25 mốc/trang</span><div className="flex gap-2"><button type="button" disabled={page === 1} onClick={() => setPage((value) => Math.max(1, value - 1))} className="inline-flex items-center gap-1 rounded-xl border border-white/10 px-3 py-2 text-sm text-ink-2 disabled:opacity-30"><ChevronLeft size={16} /> Trước</button><button type="button" disabled={page === totalPages} onClick={() => setPage((value) => Math.min(totalPages, value + 1))} className="inline-flex items-center gap-1 rounded-xl border border-white/10 px-3 py-2 text-sm text-ink-2 disabled:opacity-30">Sau <ChevronRight size={16} /></button></div></div>}
         </>
       )}
-    </AdminLayout>
+    </>
   );
 }

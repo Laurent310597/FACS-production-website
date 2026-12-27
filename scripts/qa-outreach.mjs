@@ -21,7 +21,6 @@ import {
   verifyUnsubscribeToken,
   variables,
 } from "../supabase/functions/_shared/outreach.ts";
-import { normalizeLeadMatrix } from "../src/lib/outreachFile.js";
 
 const ready = { ...DEFAULT_OUTREACH_SETTINGS, advertiser_address: "Tầng 5, 123 Lê Lợi, TP. Hồ Chí Minh" };
 const LEAD_ID = "6f1c1e8a-3c55-4b1e-9d1f-2a9f3b7c8d11";
@@ -122,28 +121,6 @@ test("dựng email: nhãn, thông tin FACS, link hủy, chống chèn HTML", asy
   assert.ok(!viOnly.html.includes("Best regards"));
   const confirm = buildUnsubscribeConfirmEmail("ABC", ready, { siteUrl: "https://facs.vn", senderEmail: "contact@facs.vn" });
   assert.ok(confirm.html.includes("không gửi thêm"));
-});
-
-test("đọc file của nhà cung cấp: tự nhận tên cột, đánh dấu lỗi", () => {
-  const matrix = [
-    ["DANH SÁCH DOANH NGHIỆP MỚI THÀNH LẬP"],
-    [],
-    ["STT", "Mã số DN", "Tên công ty", "Ngày cấp", "Người đại diện pháp luật", "Thư điện tử", "Tỉnh/TP", "Ngành nghề kinh doanh chính"],
-    [1, "0319999991", "CTY A", new Date(2026, 10, 28), "Nguyễn A", "a@a.vn", "HCM", "Bán buôn"],
-    [2, "0319999992", "CTY B", "29/11/2026", "Trần B", "giamdoc@gmail.com", "HN", ""],
-    [3, "", "", "", "", "sai-email", "", ""],
-    [],
-  ];
-  const { rows, errors, unknownHeaders } = normalizeLeadMatrix(matrix);
-  assert.deepEqual(errors, []);
-  assert.deepEqual(unknownHeaders, ["STT"]);
-  assert.equal(rows.length, 3);
-  assert.equal(rows[0].company_name, "CTY A");
-  assert.equal(rows[0].founded_date, "2026-11-28");
-  assert.equal(rows[0]._kind, "business");
-  assert.equal(rows[1]._kind, "personal");
-  assert.ok(rows[2]._errors.length >= 2);
-  assert.equal(normalizeLeadMatrix([["a", "b"], ["1", "2"]]).rows.length, 0);
 });
 
 test("mẫu mặc định: tiếng Anh dịch đủ, cùng cấu trúc tiếng Việt", () => {

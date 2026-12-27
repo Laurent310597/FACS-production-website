@@ -1,5 +1,5 @@
 import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useState } from "react";
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 
 import HomePage from "./pages/HomePage";
@@ -12,29 +12,9 @@ import InsightsPage from "./pages/InsightsPage";
 import InsightDetailPage from "./pages/InsightDetailPage";
 import LegalCalendarPage from "./pages/LegalCalendarPage";
 import ToolsPage from "./pages/ToolsPage";
-import AdminLoginPage from "./pages/admin/AdminLoginPage";
-import AdminPostsPage from "./pages/admin/AdminPostsPage";
-import AdminPostEditorPage from "./pages/admin/AdminPostEditorPage";
-import AdminJobsPage from "./pages/admin/AdminJobsPage";
-import AdminJobEditorPage from "./pages/admin/AdminJobEditorPage";
-import AdminApplicationsPage from "./pages/admin/AdminApplicationsPage";
-import AdminInquiriesPage from "./pages/admin/AdminInquiriesPage";
-import AdminFormEmailPage from "./pages/admin/AdminFormEmailPage";
-import AdminEmailPage from "./pages/admin/AdminEmailPage";
-import AdminLegalCalendarPage from "./pages/admin/AdminLegalCalendarPage";
-import AdminLegalDashboardPage from "./pages/admin/AdminLegalDashboardPage";
-import AdminLegalCalendarEditorPage from "./pages/admin/AdminLegalCalendarEditorPage";
-import AdminLegalSourcesPage from "./pages/admin/AdminLegalSourcesPage";
-import AdminLegalEmailPage from "./pages/admin/AdminLegalEmailPage";
-import AdminARPage from "./pages/admin/AdminARPage";
-import AdminOutreachPage from "./pages/admin/AdminOutreachPage";
-import AdminHubContentPage from "./pages/admin/AdminHubContentPage";
-import AdminHubLibraryPage from "./pages/admin/AdminHubLibraryPage";
-import AdminHubSocialPage from "./pages/admin/AdminHubSocialPage";
-import AdminHubZaloPage from "./pages/admin/AdminHubZaloPage";
 import ToastProvider from "./components/admin/ui/ToastProvider";
 import ConfirmProvider from "./components/admin/ui/ConfirmProvider";
-import ProtectedAdminRoute from "./components/admin/ProtectedAdminRoute";
+import AdminLoading from "./components/admin/AdminLoading";
 import CareersPage from "./pages/CareersPage";
 import CareerDetailPage from "./pages/CareerDetailPage";
 import ApplicationPage from "./pages/ApplicationPage";
@@ -45,6 +25,8 @@ import TeamMemberDetailPage from "./pages/TeamMemberDetailPage";
 // Thẻ danh thiếp số tải riêng (kèm thư viện QR) để không làm nặng các trang khác.
 const CardPage = lazy(() => import("./pages/CardPage"));
 const TaxToolsPage = lazy(() => import("./pages/TaxToolsPage"));
+// Toàn bộ CMS nằm trong một gói riêng: khách xem website không phải tải mã quản trị.
+const AdminApp = lazy(() => import("./AdminApp"));
 import ScrollToTop from "./components/ScrollToTop";
 import PageTransition from "./components/PageTransition";
 import MouseGlow from "./components/MouseGlow";
@@ -136,6 +118,8 @@ function SiteMotion() {
 function AnimatedRoutes() {
   const location = useLocation();
   const introRun = useContext(IntroContext);
+  // CMS giữ một key chung: chuyển trang trong CMS chỉ thay phần nội dung, không dựng lại khung và không kiểm tra lại quyền.
+  const routeKey = /^\/admin(\/|$)/.test(location.pathname) ? "/admin" : location.pathname;
 
   return (
     <AnimatePresence
@@ -146,7 +130,7 @@ function AnimatedRoutes() {
         if (!window.location.hash) window.scrollTo({ top: 0, left: 0, behavior: "instant" });
       }}
     >
-      <Routes location={location} key={location.pathname}>
+      <Routes location={location} key={routeKey}>
         <Route path="/" element={<PageTransition><HomePage key={introRun} /></PageTransition>} />
         <Route path="/about" element={<PageTransition><AboutPage /></PageTransition>} />
         <Route path="/about/team/:slug" element={<PageTransition><TeamMemberDetailPage /></PageTransition>} />
@@ -161,32 +145,7 @@ function AnimatedRoutes() {
         <Route path="/tools" element={<PageTransition><ToolsPage /></PageTransition>} />
         <Route path="/tools/tax" element={<PageTransition><Suspense fallback={null}><TaxToolsPage /></Suspense></PageTransition>} />
         <Route path="/tools/:slug" element={<PageTransition><ToolsPage /></PageTransition>} />
-        <Route path="/admin" element={<Navigate to="/admin/posts" replace />} />
-        <Route path="/admin/login" element={<AdminLoginPage />} />
-        <Route path="/admin/posts" element={<ProtectedAdminRoute><AdminPostsPage /></ProtectedAdminRoute>} />
-        <Route path="/admin/posts/new" element={<ProtectedAdminRoute><AdminPostEditorPage /></ProtectedAdminRoute>} />
-        <Route path="/admin/posts/:id/edit" element={<ProtectedAdminRoute><AdminPostEditorPage /></ProtectedAdminRoute>} />
-        <Route path="/admin/jobs" element={<ProtectedAdminRoute><AdminJobsPage /></ProtectedAdminRoute>} />
-        <Route path="/admin/jobs/new" element={<ProtectedAdminRoute><AdminJobEditorPage /></ProtectedAdminRoute>} />
-        <Route path="/admin/jobs/:id/edit" element={<ProtectedAdminRoute><AdminJobEditorPage /></ProtectedAdminRoute>} />
-        <Route path="/admin/applications" element={<ProtectedAdminRoute><AdminApplicationsPage /></ProtectedAdminRoute>} />
-        <Route path="/admin/inquiries" element={<ProtectedAdminRoute><AdminInquiriesPage /></ProtectedAdminRoute>} />
-        <Route path="/admin/form-email" element={<ProtectedAdminRoute><AdminFormEmailPage /></ProtectedAdminRoute>} />
-        <Route path="/admin/email" element={<ProtectedAdminRoute><AdminEmailPage /></ProtectedAdminRoute>} />
-        <Route path="/admin/legal-dashboard" element={<ProtectedAdminRoute><AdminLegalDashboardPage /></ProtectedAdminRoute>} />
-        <Route path="/admin/legal-calendar" element={<ProtectedAdminRoute><AdminLegalCalendarPage /></ProtectedAdminRoute>} />
-        <Route path="/admin/legal-calendar/new" element={<ProtectedAdminRoute><AdminLegalCalendarEditorPage /></ProtectedAdminRoute>} />
-        <Route path="/admin/legal-calendar/:id/edit" element={<ProtectedAdminRoute><AdminLegalCalendarEditorPage /></ProtectedAdminRoute>} />
-        <Route path="/admin/legal-email" element={<ProtectedAdminRoute><AdminLegalEmailPage /></ProtectedAdminRoute>} />
-        <Route path="/admin/legal-sources" element={<ProtectedAdminRoute><AdminLegalSourcesPage /></ProtectedAdminRoute>} />
-        <Route path="/admin/hub" element={<Navigate to="/admin/hub/content" replace />} />
-        <Route path="/admin/hub/content" element={<ProtectedAdminRoute><AdminHubContentPage /></ProtectedAdminRoute>} />
-        <Route path="/admin/hub/social" element={<ProtectedAdminRoute><AdminHubSocialPage /></ProtectedAdminRoute>} />
-        <Route path="/admin/hub/zalo" element={<ProtectedAdminRoute><AdminHubZaloPage /></ProtectedAdminRoute>} />
-        <Route path="/admin/hub/library" element={<ProtectedAdminRoute><AdminHubLibraryPage /></ProtectedAdminRoute>} />
-        <Route path="/admin/ar" element={<ProtectedAdminRoute><AdminARPage /></ProtectedAdminRoute>} />
-        <Route path="/admin/ar/customers" element={<Navigate to="/admin/ar" replace />} />
-        <Route path="/admin/outreach" element={<ProtectedAdminRoute><AdminOutreachPage /></ProtectedAdminRoute>} />
+        <Route path="/admin/*" element={<Suspense fallback={<AdminLoading />}><AdminApp /></Suspense>} />
         <Route path="/careers" element={<PageTransition><CareersPage /></PageTransition>} />
         <Route path="/careers/apply" element={<PageTransition><ApplicationPage /></PageTransition>} />
         <Route path="/careers/:slug" element={<PageTransition><CareerDetailPage /></PageTransition>} />

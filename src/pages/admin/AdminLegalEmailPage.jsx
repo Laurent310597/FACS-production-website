@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, ArrowRight, CheckCircle2, ChevronLeft, ChevronRight, CircleDashed, Clock3, FlaskConical, Loader2, MailCheck, RefreshCw, Search, Send, Users } from "lucide-react";
 import { Link } from "react-router-dom";
-import AdminLayout from "../../components/admin/AdminLayout";
 import { useConfirm } from "../../components/admin/ui/confirmContext";
 import { useToast } from "../../components/admin/ui/toastContext";
 import { badge, btnGhost, btnPrimary, btnSecondary, card, input, subtle } from "../../components/admin/ui/styles";
@@ -209,7 +208,7 @@ export default function AdminLegalEmailPage() {
   }
 
   return (
-    <AdminLayout>
+    <>
       <div className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
         <div>
           <div className="text-xs font-bold uppercase tracking-[0.18em] text-sunset">Legal Calendar CMS</div>
@@ -340,6 +339,6 @@ export default function AdminLegalEmailPage() {
           </section>
         </div>
       </div>
-    </AdminLayout>
+    </>
   );
 }

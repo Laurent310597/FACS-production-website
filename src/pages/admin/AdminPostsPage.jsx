@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { CalendarClock, Copy, Edit3, FilePlus2, Mail, Search, Trash2 } from "lucide-react";
 import { Link } from "react-router-dom";
-import AdminLayout from "../../components/admin/AdminLayout";
+import { coverImage } from "../../lib/coverImage";
 import { getCategoryLabel, getLocalizedPost, slugify } from "../../lib/insights";
 import { formatVietnamDateTime, getPublicationState } from "../../lib/publication";
 import { supabase } from "../../lib/supabaseClient";
@@ -151,7 +151,7 @@ export default function AdminPostsPage() {
   };
 
   return (
-    <AdminLayout>
+    <>
       <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="text-xs font-bold uppercase tracking-[0.18em] text-sunset">Quản lý nội dung</div>
@@ -194,7 +194,7 @@ export default function AdminPostsPage() {
               return (
                 <article key={post.id} className="facs-row grid gap-4 p-5 transition hover:bg-white/[0.025] md:grid-cols-[96px_minmax(0,1fr)_auto] md:items-center md:p-6">
                   <div className="h-20 overflow-hidden rounded-2xl border border-white/10 bg-cms-2">
-                    {post.cover_image_url ? <img src={post.cover_image_url} alt="" className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-xs text-ink-3">No image</div>}
+                    {post.cover_image_url ? <img {...coverImage(post.cover_image_url, 240)} sizes="96px" alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-xs text-ink-3">No image</div>}
                   </div>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -231,6 +231,6 @@ export default function AdminPostsPage() {
           </div>
         )}
       </div>
-    </AdminLayout>
+    </>
   );
 }

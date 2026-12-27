@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { cleanArticleHtml } from "../../lib/articleHtml";
 import { ArrowLeft, CalendarClock, Eye, Loader2, Save, Send } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import AdminLayout from "../../components/admin/AdminLayout";
 import RichTextEditor from "../../components/admin/RichTextEditor";
 import {
   employmentTypes,
@@ -176,14 +175,14 @@ export default function AdminJobEditorPage() {
 
   if (loading) {
     return (
-      <AdminLayout>
+      <>
         <div className="flex min-h-[60vh] items-center justify-center"><Loader2 className="animate-spin text-cyan-300" size={34} /></div>
-      </AdminLayout>
+      </>
     );
   }
 
   return (
-    <AdminLayout>
+    <>
       <div className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
         <div>
           <Link to="/admin/jobs" className="inline-flex items-center gap-2 text-sm text-ink-2 transition hover:text-cyan-200"><ArrowLeft size={16} /> Trở lại danh sách</Link>
@@ -334,6 +333,6 @@ export default function AdminJobEditorPage() {
           </aside>
         )}
       </div>
-    </AdminLayout>
+    </>
   );
 }
