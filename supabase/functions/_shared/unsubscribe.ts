@@ -10,10 +10,10 @@ export function unsubscribePageUrl(siteUrl: string) {
   return `${siteUrl.trim().replace(/\/$/, "")}/unsubscribe`;
 }
 
-/** Dòng cuối của email gửi khách, song ngữ. */
+/** Dòng cuối của email gửi khách: song ngữ, gọn trên một dòng kể cả trên điện thoại, căn giữa. */
 export function unsubscribeNote(siteUrl: string) {
-  const link = (label: string) => `<a href="${unsubscribePageUrl(siteUrl)}" target="_blank" rel="noopener noreferrer" style="${P}color:#067a98;text-decoration:underline;">${label}</a>`;
-  return `<p style="${P}margin:24px 0 0;padding-top:14px;border-top:1px solid #e3e8ef;font-size:12px;line-height:1.6;color:#687386;text-align:left;">Quý Khách hàng nhận được email này vì có trong danh sách nhận thông tin của FACS. Nếu không muốn nhận nữa, vui lòng ${link("từ chối nhận email")}.<br><em>You receive this email because you are on the FACS mailing list. To stop receiving it, please ${link("unsubscribe")}.</em></p>`;
+  const link = (label: string) => `<a href="${unsubscribePageUrl(siteUrl)}" target="_blank" rel="noopener noreferrer" style="${P}color:#687386;text-decoration:underline;">${label}</a>`;
+  return `<p align="center" style="${P}margin:24px 0 0;padding-top:14px;border-top:1px solid #e3e8ef;font-size:12px;line-height:1.6;color:#687386;text-align:center;white-space:nowrap;">${link("Từ chối nhận email")} | ${link("Unsubscribe")}</p>`;
 }
 
 /** Email báo cho khách biết yêu cầu đã được ghi nhận. */
