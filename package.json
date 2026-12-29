@@ -18,6 +18,7 @@
     "qa:legal-email": "node --experimental-strip-types --test scripts/qa-legal-email.mjs",
     "qa:seo": "node --test scripts/qa-seo.mjs",
     "qa:post-versions": "node scripts/qa-post-versions-db.mjs",
+    "qa:audience-groups": "node --test scripts/qa-audience-groups.mjs",
     "qa:unsubscribe": "node --experimental-strip-types --test scripts/qa-unsubscribe.mjs",
     "qa:hub-zalo": "node --experimental-strip-types --test scripts/qa-hub-zalo.mjs"
   },

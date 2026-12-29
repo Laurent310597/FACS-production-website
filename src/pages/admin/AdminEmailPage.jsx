@@ -11,6 +11,7 @@ import {
   Search,
   Send,
   ShieldCheck,
+  Tags,
   Trash2,
   Upload,
   UserMinus,
@@ -22,7 +23,9 @@ import { useSearchParams } from "react-router-dom";
 import InsightScheduledWorkflow from "../../components/admin/InsightScheduledWorkflow";
 import EmailPagination from "../../components/admin/EmailPagination";
 import EmailSendHistory from "../../components/admin/EmailSendHistory";
+import { GroupChips, GroupManager } from "../../components/admin/AudienceGroups";
 import { canSelectContact, loadEmailAudience } from "../../lib/emailAudience";
+import { fullySelectedGroups, groupKey, groupOptions, importRows, loadAudienceGroups, NO_GROUP, NO_GROUP_LABEL, planAudienceImport, readAudienceFile } from "../../lib/audienceGroups";
 import InsightSingleSendDialog from "../../components/admin/InsightSingleSendDialog";
 import { emailReviewState, workflowTime } from "../../lib/insightEmailWorkflow";
 import InsightPostPicker from "../../components/admin/InsightPostPicker";
@@ -36,6 +39,7 @@ const emptyContact = {
   language: "both",
   consent_source: "Existing client relationship",
   notes: "",
+  group_id: "",
 };
 
 const deliveryModeLabels = {
@@ -61,65 +65,13 @@ function csvEscape(value = "") {
   return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }
 
-function parseCsv(text) {
-  const rows = [];
-  let row = [];
-  let cell = "";
-  let quoted = false;
-
-  for (let index = 0; index < text.length; index += 1) {
-    const char = text[index];
-    const next = text[index + 1];
-    if (char === '"' && quoted && next === '"') {
-      cell += '"';
-      index += 1;
-    } else if (char === '"') {
-      quoted = !quoted;
-    } else if (char === "," && !quoted) {
-      row.push(cell.trim());
-      cell = "";
-    } else if ((char === "\n" || char === "\r") && !quoted) {
-      if (char === "\r" && next === "\n") index += 1;
-      row.push(cell.trim());
-      if (row.some(Boolean)) rows.push(row);
-      row = [];
-      cell = "";
-    } else {
-      cell += char;
-    }
-  }
-  row.push(cell.trim());
-  if (row.some(Boolean)) rows.push(row);
-  return rows;
-}
-
-function toImportRecords(text) {
-  const rows = parseCsv(text);
-  if (!rows.length) return [];
-  const header = rows[0].map((value) => value.toLowerCase().replace(/\s+/g, "_"));
-  const hasHeader = header.some((value) => ["email", "e-mail", "mail"].includes(value));
-  const body = hasHeader ? rows.slice(1) : rows;
-  const emailIndex = hasHeader ? header.findIndex((value) => ["email", "e-mail", "mail"].includes(value)) : 0;
-  const nameIndex = hasHeader ? header.findIndex((value) => ["name", "display_name", "customer_name"].includes(value)) : 1;
-  const companyIndex = hasHeader ? header.findIndex((value) => ["company", "company_name"].includes(value)) : 2;
-
-  return body
-    .map((columns) => ({
-      email: normalizeEmail(columns[emailIndex] || ""),
-      display_name: nameIndex >= 0 ? columns[nameIndex] || null : null,
-      company_name: companyIndex >= 0 ? columns[companyIndex] || null : null,
-      language: "both",
-      status: "subscribed",
-      consent_source: "CSV import",
-      consent_at: new Date().toISOString(),
-    }))
-    .filter((record) => isValidEmail(record.email));
-}
-
 export default function AdminEmailPage() {
   const [searchParams] = useSearchParams();
   const [connection, setConnection] = useState({ connected: false, loading: true });
   const [audience, setAudience] = useState([]);
+  const [groups, setGroups] = useState(null); // null: cơ sở dữ liệu chưa có nhóm
+  const [groupFilter, setGroupFilter] = useState("all");
+  const [managingGroups, setManagingGroups] = useState(false);
   const [audiencePage, setAudiencePage] = useState(0);
   const [audiencePageSize, setAudiencePageSize] = useState(10);
   const [selectedContactIds, setSelectedContactIds] = useState(() => new Set());
@@ -167,7 +119,9 @@ export default function AdminEmailPage() {
   const loadData = async () => {
     setLoading(true);
     try {
-      setAudience(await loadEmailAudience(supabase));
+      const [contacts, groupRows] = await Promise.all([loadEmailAudience(supabase), loadAudienceGroups(supabase)]);
+      setAudience(contacts);
+      setGroups(groupRows);
     } catch (issue) { setError(issue.message); }
     setPostRefresh((current) => current + 1);
     setLoading(false);
@@ -191,9 +145,10 @@ export default function AdminEmailPage() {
   useEffect(() => {
     let cancelled = false;
     const initialize = async () => {
-      const [connectionResult, contactsResult] = await Promise.allSettled([
+      const [connectionResult, contactsResult, groupsResult] = await Promise.allSettled([
         invokeInsightEmail("oauth_status"),
         loadEmailAudience(supabase),
+        loadAudienceGroups(supabase),
       ]);
       if (cancelled) return;
 
@@ -209,6 +164,8 @@ export default function AdminEmailPage() {
         const reason = contactsResult.reason?.message;
         setError(reason || "Không thể tải audience.");
       }
+      if (groupsResult.status === "fulfilled") setGroups(groupsResult.value);
+      else setError(`Không thể tải nhóm khách: ${groupsResult.reason?.message || "lỗi không rõ"}`);
 
       setLoading(false);
     };
@@ -269,9 +226,10 @@ export default function AdminEmailPage() {
     return audience.filter((contact) => {
       const matchesStatus = status === "all" || contact.status === status;
       const haystack = `${contact.email || ""} ${contact.display_name || ""} ${contact.company_name || ""}`.toLowerCase();
-      return matchesStatus && (!normalized || haystack.includes(normalized));
+      const matchesGroup = groupFilter === "all" || groupKey(contact) === groupFilter;
+      return matchesStatus && matchesGroup && (!normalized || haystack.includes(normalized));
     });
-  }, [audience, query, status]);
+  }, [audience, query, status, groupFilter]);
 
   const subscribedCount = audience.filter(canSelectContact).length;
   const currentAudiencePage = Math.min(audiencePage, Math.max(0, Math.ceil(filteredAudience.length / audiencePageSize) - 1));
@@ -285,6 +243,11 @@ export default function AdminEmailPage() {
     contacts.filter(canSelectContact).forEach((contact) => checked ? next.add(contact.id) : next.delete(contact.id));
     return next;
   });
+  const eligibleContacts = audience.filter(canSelectContact);
+  const sendGroups = groupOptions(groups, eligibleContacts);
+  const activeGroups = fullySelectedGroups(audience, selectedContactIds);
+  const toggleGroup = (key) => toggleContacts(eligibleContacts.filter((contact) => groupKey(contact) === key), !activeGroups.has(key));
+  const allGroupOptions = groupOptions(groups, audience);
   const { previewReady, testReady, isPublic: selectedPostIsPublic } = emailReviewState(selectedPost, preview, workflowNow.getTime());
   const sending = selectedPost?.email_notification_status === "processing";
   const closeSinglePreview = useCallback(() => {
@@ -415,8 +378,10 @@ export default function AdminEmailPage() {
       return;
     }
     setSaving(true);
+    const { group_id: formGroup, ...contactForm } = form;
     const { error: insertError } = await supabase.from("insight_email_audience").upsert({
-      ...form,
+      ...contactForm,
+      ...(formGroup ? { group_id: formGroup } : {}),
       email,
       status: "subscribed",
       consent_at: new Date().toISOString(),
@@ -455,34 +420,97 @@ export default function AdminEmailPage() {
     setSelectedContactIds((current) => { const next = new Set(current); next.delete(contact.id); return next; });
   };
 
-  const importCsv = async (event) => {
+  const assignGroup = async (contacts, value) => {
+    const groupId = value === NO_GROUP ? null : value;
+    const ids = contacts.map((contact) => contact.id);
+    setSaving(true);
+    setError("");
+    setMessage("");
+    for (let start = 0; start < ids.length; start += 100) {
+      const { error: updateError } = await supabase.from("insight_email_audience").update({ group_id: groupId }).in("id", ids.slice(start, start + 100));
+      if (updateError) {
+        setSaving(false);
+        setError(updateError.message);
+        loadData();
+        return;
+      }
+    }
+    setSaving(false);
+    const changed = new Set(ids);
+    setAudience((current) => current.map((item) => changed.has(item.id) ? { ...item, group_id: groupId } : item));
+    const name = groups.find((group) => group.id === groupId)?.name || NO_GROUP_LABEL;
+    setMessage(contacts.length === 1 ? `Đã chuyển ${contacts[0].email} sang nhóm "${name}".` : `Đã chuyển ${ids.length} khách sang nhóm "${name}".`);
+  };
+
+  const saveGroups = async (operation) => {
+    setSaving(true);
+    setError("");
+    setMessage("");
+    try {
+      const { error: groupError } = await operation(supabase.from("insight_email_groups"));
+      if (groupError) throw new Error(groupError.code === "23505" ? "Tên nhóm này đã có." : groupError.message);
+      setGroups(await loadAudienceGroups(supabase));
+      return true;
+    } catch (issue) {
+      setError(issue.message);
+      return false;
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const deleteGroup = async (group) => {
+    const count = audience.filter((contact) => contact.group_id === group.id).length;
+    if (!window.confirm(`Xoá nhóm "${group.name}"?${count ? ` ${count} khách trong nhóm sẽ về "${NO_GROUP_LABEL}", không bị xoá khỏi danh sách.` : ""}`)) return;
+    if (!await saveGroups((table) => table.delete().eq("id", group.id))) return;
+    setAudience((current) => current.map((item) => item.group_id === group.id ? { ...item, group_id: null } : item));
+    setGroupFilter((current) => current === group.id ? "all" : current);
+  };
+
+  const importFile = async (event) => {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
     setError("");
     setMessage("");
-    const text = await file.text();
-    const records = toImportRecords(text);
-    if (!records.length) {
-      setError("Không tìm thấy email hợp lệ trong file CSV.");
-      return;
-    }
-    const unique = Array.from(new Map(records.map((record) => [record.email, record])).values());
     setSaving(true);
-    const { error: importError } = await supabase.from("insight_email_audience").upsert(unique, { onConflict: "email" });
-    setSaving(false);
-    if (importError) {
-      setError(importError.message);
-      return;
+    try {
+      const records = await readAudienceFile(file);
+      if (!records.length) throw new Error("Không tìm thấy email hợp lệ trong file.");
+      const plan = planAudienceImport(records, audience, groups);
+      const summary = [
+        `Cập nhật tên, công ty, nhóm của ${plan.updates.length} khách đã có (giữ nguyên trạng thái nhận email).`,
+        `Thêm ${plan.inserts.length} khách mới.`,
+        plan.newGroups.length ? `Tạo nhóm mới: ${plan.newGroups.join(", ")}.` : "",
+      ].filter(Boolean).join("\n");
+      if (!window.confirm(`${summary}\n\nTiếp tục nhập?`)) return;
+      let importGroups = groups;
+      if (plan.newGroups.length) {
+        const { error: groupError } = await supabase.from("insight_email_groups").insert(plan.newGroups.map((name) => ({ name })));
+        if (groupError) throw new Error(`Không thể tạo nhóm: ${groupError.message}`);
+        importGroups = await loadAudienceGroups(supabase);
+      }
+      const rows = importRows(plan, importGroups);
+      for (const batch of [rows.updates, rows.inserts]) {
+        if (!batch.length) continue;
+        const { error: importError } = await supabase.from("insight_email_audience").upsert(batch, { onConflict: "email" });
+        if (importError) throw new Error(importError.message);
+      }
+      await loadData();
+      setMessage(`Đã cập nhật ${rows.updates.length} khách và thêm ${rows.inserts.length} khách mới.`);
+    } catch (issue) {
+      setError(issue.message);
+    } finally {
+      setSaving(false);
     }
-    setMessage(`Đã nhập ${unique.length} địa chỉ email hợp lệ.`);
-    loadData();
   };
 
   const exportCsv = () => {
-    const header = ["email", "display_name", "company_name", "status", "language", "consent_source", "consent_at"];
-    const body = audience.map((contact) => header.map((key) => csvEscape(contact[key] || "")).join(","));
-    const blob = new Blob([[header.join(","), ...body].join("\n")], { type: "text/csv;charset=utf-8" });
+    const header = ["email", "display_name", "company_name", "group", "status", "language", "consent_source", "consent_at"];
+    const names = new Map((groups || []).map((group) => [group.id, group.name]));
+    const body = audience.map((contact) => header.map((key) => csvEscape((key === "group" ? names.get(contact.group_id) : contact[key]) || "")).join(","));
+    // Ký hiệu đầu file để Excel mở đúng dấu tiếng Việt.
+    const blob = new Blob(["\uFEFF", [header.join(","), ...body].join("\n")], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
@@ -562,6 +590,17 @@ export default function AdminEmailPage() {
               <div><div className="text-xs text-ink-3">Audience Bcc hiện tại</div><div className="mt-1 font-semibold">{subscribedCount} địa chỉ</div></div>
             </div>
 
+            {groups && selectedPost.email_delivery_mode !== "disabled" && !["scheduled", "processing"].includes(schedule?.status) && (
+              <div className="mt-4 rounded-2xl border border-white/10 bg-cms-2 p-4">
+                <div className="font-semibold">Gửi đến</div>
+                <p className="mb-3 mt-1 text-xs leading-relaxed text-ink-3" aria-live="polite">
+                  {selectedContacts.length ? `Bcc ${selectedContacts.length} khách đang chọn. Có thể thêm hoặc bỏ từng khách ở danh sách bên dưới.` : "Đang gửi cho tất cả khách. Bấm vào một hoặc nhiều nhóm để chỉ gửi cho nhóm đó."}
+                </p>
+                <GroupChips options={sendGroups} active={activeGroups} onToggle={toggleGroup} disabled={Boolean(workflowBusy) || sending}
+                  allCount={subscribedCount} allActive={!selectedContacts.length} onAll={() => setSelectedContactIds(new Set())} />
+              </div>
+            )}
+
             {schedule && !["scheduled", "processing"].includes(schedule.status) && selectedPostIsPublic && (
               <div role="status" className="mt-4 rounded-2xl border border-cyan-200/20 p-4 text-sm text-cyan-100">
                 Lịch gửi: {{ sent: "Đã chuyển Microsoft 365", failed: "Gửi thất bại", cancelled: "Đã huỷ", invalidated: "Cần xác nhận lại" }[schedule.status]}
@@ -624,30 +663,54 @@ export default function AdminEmailPage() {
           </div>
           <div className="flex flex-wrap gap-3">
             <label className="inline-flex cursor-pointer items-center gap-2 rounded-2xl border border-white/10 px-4 py-3 text-sm font-semibold text-ink-2 transition hover:border-cyan-200/30 hover:text-cyan-100">
-              <Upload size={17} /> Nhập CSV
-              <input type="file" accept=".csv,text/csv" onChange={importCsv} className="hidden" />
+              <Upload size={17} /> Nhập Excel / CSV
+              <input type="file" accept=".xlsx,.csv,text/csv" disabled={saving || loading} onChange={importFile} className="hidden" />
             </label>
             <button type="button" onClick={exportCsv} className="inline-flex items-center gap-2 rounded-2xl border border-white/10 px-4 py-3 text-sm font-semibold text-ink-2 transition hover:border-cyan-200/30 hover:text-cyan-100">
               <Download size={17} /> Xuất CSV
             </button>
+            {groups && (
+              <button type="button" aria-expanded={managingGroups} onClick={() => setManagingGroups((open) => !open)} className="inline-flex items-center gap-2 rounded-2xl border border-white/10 px-4 py-3 text-sm font-semibold text-ink-2 transition hover:border-cyan-200/30 hover:text-cyan-100">
+                <Tags size={17} /> Quản lý nhóm
+              </button>
+            )}
           </div>
         </div>
 
-        <form onSubmit={addContact} className="mt-6 grid gap-3 rounded-2xl border border-white/10 bg-cms-2 p-4 sm:grid-cols-2 xl:grid-cols-[1.2fr_1fr_1fr_auto] [&>*]:min-w-0">
+        {groups && managingGroups && (
+          <GroupManager groups={groups} counts={new Map(allGroupOptions.map((option) => [option.key, option.count]))} busy={saving}
+            onCreate={(name) => saveGroups((table) => table.insert({ name }))}
+            onRename={(id, name) => saveGroups((table) => table.update({ name }).eq("id", id))}
+            onDelete={deleteGroup} />
+        )}
+
+        <form onSubmit={addContact} className={`mt-6 grid gap-3 rounded-2xl border border-white/10 bg-cms-2 p-4 sm:grid-cols-2 ${groups ? "xl:grid-cols-[1.2fr_1fr_1fr_1fr_auto]" : "xl:grid-cols-[1.2fr_1fr_1fr_auto]"} [&>*]:min-w-0`}>
           <input required type="email" value={form.email} onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))} placeholder="customer@example.com" className="rounded-xl border border-white/10 bg-cms-2 px-4 py-3 text-sm text-white outline-none focus:border-cyan-300/35" />
           <input value={form.display_name} onChange={(event) => setForm((current) => ({ ...current, display_name: event.target.value }))} placeholder="Tên khách hàng" className="rounded-xl border border-white/10 bg-cms-2 px-4 py-3 text-sm text-white outline-none focus:border-cyan-300/35" />
           <input value={form.company_name} onChange={(event) => setForm((current) => ({ ...current, company_name: event.target.value }))} placeholder="Công ty" className="rounded-xl border border-white/10 bg-cms-2 px-4 py-3 text-sm text-white outline-none focus:border-cyan-300/35" />
+          {groups && (
+            <select value={form.group_id} aria-label="Nhóm khách" onChange={(event) => setForm((current) => ({ ...current, group_id: event.target.value }))} className="rounded-xl border border-white/10 bg-cms-2 px-4 py-3 text-sm text-white outline-none">
+              <option value="">Chọn nhóm</option>
+              {groups.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}
+            </select>
+          )}
           <button disabled={saving} className="inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-300/[0.12] px-5 py-3 text-sm font-bold text-cyan-100 disabled:opacity-50">
             {saving ? <Loader2 size={17} className="animate-spin" /> : <Plus size={17} />} Thêm
           </button>
         </form>
 
-        <div className="mt-5 grid gap-3 md:grid-cols-[1fr_auto]">
+        <div className={`mt-5 grid gap-3 ${groups ? "md:grid-cols-[1fr_auto_auto]" : "md:grid-cols-[1fr_auto]"}`}>
           <label className="flex items-center rounded-2xl border border-white/10 bg-cms-2 px-4 focus-within:border-cyan-300/35">
             <Search size={18} className="text-ink-3" />
             <input value={query} onChange={(event) => { setQuery(event.target.value); setAudiencePage(0); }} placeholder="Tìm email, tên hoặc công ty..." className="w-full bg-transparent px-3 py-3 text-sm text-white outline-none placeholder:text-[#6A7BA3]" />
           </label>
-          <select value={status} onChange={(event) => { setStatus(event.target.value); setAudiencePage(0); }} className="rounded-2xl border border-white/10 bg-cms-2 px-4 py-3 text-sm text-white outline-none">
+          {groups && (
+            <select value={groupFilter} aria-label="Lọc theo nhóm" onChange={(event) => { setGroupFilter(event.target.value); setAudiencePage(0); }} className="rounded-2xl border border-white/10 bg-cms-2 px-4 py-3 text-sm text-white outline-none">
+              <option value="all">Mọi nhóm</option>
+              {allGroupOptions.map((option) => <option key={option.key} value={option.key}>{option.name} ({option.count})</option>)}
+            </select>
+          )}
+          <select value={status} aria-label="Lọc theo trạng thái" onChange={(event) => { setStatus(event.target.value); setAudiencePage(0); }} className="rounded-2xl border border-white/10 bg-cms-2 px-4 py-3 text-sm text-white outline-none">
             <option value="all">Tất cả</option>
             <option value="subscribed">Đang nhận</option>
             <option value="unsubscribed">Đã ngừng nhận</option>
@@ -666,6 +729,15 @@ export default function AdminEmailPage() {
           <p className="mt-2 text-xs text-ink-2" aria-live="polite">Đã chọn {selectedContacts.length} khách trên tất cả các trang. Lựa chọn được giữ khi tìm kiếm hoặc chuyển trang.</p>
         </div>
         <div className="flex flex-wrap gap-3">
+          {groups && (
+            <select value="" aria-label="Chuyển khách đã chọn sang nhóm" disabled={!selectedContacts.length || saving || Boolean(workflowBusy)}
+              onChange={(event) => assignGroup(selectedContacts, event.target.value)}
+              className="rounded-xl border border-white/10 bg-cms-2 px-4 py-3 text-sm text-ink-1 outline-none disabled:opacity-30">
+              <option value="" disabled>Chuyển sang nhóm…</option>
+              {groups.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}
+              <option value={NO_GROUP}>{NO_GROUP_LABEL}</option>
+            </select>
+          )}
           <button type="button" disabled={!selectedContacts.length || Boolean(workflowBusy)} onClick={() => setSelectedContactIds(new Set())}
             className="rounded-xl border border-white/10 px-4 py-3 text-sm text-ink-2 disabled:opacity-30">Bỏ chọn tất cả</button>
           <button type="button" onClick={previewSelectedContacts}
@@ -696,6 +768,13 @@ export default function AdminEmailPage() {
                   </div>
                   <div className="col-start-2 text-sm text-ink-2 md:col-start-auto">{contact.company_name || "—"}</div>
                   <div className="col-start-2 flex flex-wrap items-center gap-2 md:col-start-auto md:justify-end">
+                    {groups && (
+                      <select value={groupKey(contact)} aria-label={`Nhóm của ${contact.email}`} disabled={saving} onChange={(event) => assignGroup([contact], event.target.value)}
+                        className={`h-9 max-w-44 rounded-xl border border-white/10 bg-cms-2 px-2 text-xs font-semibold outline-none ${contact.group_id ? "text-ink-1" : "text-ink-3"}`}>
+                        <option value={NO_GROUP}>{NO_GROUP_LABEL}</option>
+                        {groups.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}
+                      </select>
+                    )}
                     <span className={`rounded-full px-3 py-1 text-xs font-semibold ${contact.status === "subscribed" ? "bg-emerald-300/10 text-emerald-200" : "bg-amber-300/10 text-amber-200"}`}>
                       {contact.status === "subscribed" ? "Đang nhận" : "Đã ngừng nhận"}
                     </span>
