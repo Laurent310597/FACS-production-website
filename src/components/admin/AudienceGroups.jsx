@@ -1,22 +1,6 @@
 import { useState } from "react";
-import { Check, Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
+import { Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
 import { btnGhost, btnSecondary, input, subtle } from "./ui/styles";
-
-/** Hàng nút chọn nhóm nhận email; chọn được nhiều nhóm. allCount có giá trị thì thêm nút "Tất cả khách". */
-export function GroupChips({ options, active, onToggle, onAll, allActive = false, allCount, disabled }) {
-  const chip = (key, name, count, on, onClick) => (
-    <button key={key} type="button" aria-pressed={on} disabled={disabled || !count} onClick={onClick}
-      className={`inline-flex min-h-9 items-center gap-2 rounded-xl px-3 py-1.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40 ${on ? "bg-cyan-300/[0.12] text-cyan-100 ring-1 ring-inset ring-cyan-300/50" : "bg-white/[0.04] text-ink-2 ring-1 ring-inset ring-white/[0.08] hover:text-ink-1"}`}>
-      {on && <Check size={15} />}{name} <span className="opacity-70">{count}</span>
-    </button>
-  );
-  return (
-    <div className="flex flex-wrap gap-2" role="group" aria-label="Nhóm khách nhận email">
-      {allCount !== undefined && chip("all", "Tất cả khách", allCount, allActive, onAll)}
-      {options.map((option) => chip(option.key, option.name, option.count, active.has(option.key), () => onToggle(option.key)))}
-    </div>
-  );
-}
 
 /** Thêm, đổi tên, xoá nhóm khách. Các hàm trả về true khi lưu thành công. */
 export function GroupManager({ groups, counts, busy, onCreate, onRename, onDelete }) {

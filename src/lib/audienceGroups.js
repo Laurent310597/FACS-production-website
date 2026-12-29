@@ -25,14 +25,18 @@ export function groupOptions(groups, contacts) {
   return options;
 }
 
-/** Nhóm được coi là đang chọn khi mọi khách nhận được email trong nhóm đều đã được tick. */
-export function fullySelectedGroups(contacts, selectedIds) {
-  const all = new Map();
-  for (const contact of contacts.filter(canSelectContact)) {
-    const key = groupKey(contact);
-    all.set(key, (all.get(key) ?? true) && selectedIds.has(contact.id));
-  }
-  return new Set([...all].filter(([, full]) => full).map(([key]) => key));
+/** Khách nhận được email, đúng dạng mà phần chọn người nhận dùng. */
+export function recipientContacts(contacts) {
+  return contacts.filter(canSelectContact).map((contact) => ({ id: contact.id, email: String(contact.email).trim().toLowerCase(),
+    name: contact.display_name || null, company: contact.company_name || null, group_id: contact.group_id || null }))
+    .sort((a, b) => a.email.localeCompare(b.email));
+}
+
+/** Người nhận theo cách gửi đang chọn. Chưa chọn nhóm hoặc chưa tick ai thì trả về rỗng, không bao giờ thành "tất cả". */
+export function pickContacts(contacts, mode, group, selected) {
+  if (mode === "all") return contacts;
+  if (mode === "group") return group ? contacts.filter((contact) => groupKey(contact) === group) : [];
+  return contacts.filter((contact) => selected.has(contact.id));
 }
 
 // ───────── Nhập danh sách từ Excel / CSV ─────────

@@ -2,45 +2,27 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import DOMPurify from "dompurify";
 import {
   CheckCircle2,
-  Download,
   Eye,
   Loader2,
   Mail,
-  Plus,
   RefreshCw,
   Search,
   Send,
   ShieldCheck,
-  Tags,
-  Trash2,
-  Upload,
-  UserMinus,
-  UserRoundCheck,
   X,
   XCircle,
 } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import InsightScheduledWorkflow from "../../components/admin/InsightScheduledWorkflow";
-import EmailPagination from "../../components/admin/EmailPagination";
 import EmailSendHistory from "../../components/admin/EmailSendHistory";
-import { GroupChips, GroupManager } from "../../components/admin/AudienceGroups";
-import { canSelectContact, loadEmailAudience } from "../../lib/emailAudience";
-import { fullySelectedGroups, groupKey, groupOptions, importRows, loadAudienceGroups, NO_GROUP, NO_GROUP_LABEL, planAudienceImport, readAudienceFile } from "../../lib/audienceGroups";
+import RecipientSelector from "../../components/admin/RecipientSelector";
+import { loadEmailAudience } from "../../lib/emailAudience";
+import { loadAudienceGroups, pickContacts, recipientContacts } from "../../lib/audienceGroups";
 import InsightSingleSendDialog from "../../components/admin/InsightSingleSendDialog";
 import { emailReviewState, workflowTime } from "../../lib/insightEmailWorkflow";
 import InsightPostPicker from "../../components/admin/InsightPostPicker";
 import { emailStatusLabels, invokeInsightEmail } from "../../lib/emailNotifications";
 import { supabase } from "../../lib/supabaseClient";
-
-const emptyContact = {
-  email: "",
-  display_name: "",
-  company_name: "",
-  language: "both",
-  consent_source: "Existing client relationship",
-  notes: "",
-  group_id: "",
-};
 
 const deliveryModeLabels = {
   disabled: "Không gửi email",
@@ -52,28 +34,13 @@ function postTitle(post) {
   return post?.title_vi || post?.title_en || "Bài viết chưa có tiêu đề";
 }
 
-function normalizeEmail(value = "") {
-  return value.trim().toLowerCase();
-}
-
-function isValidEmail(value = "") {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
-}
-
-function csvEscape(value = "") {
-  const text = String(value ?? "");
-  return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
-}
-
 export default function AdminEmailPage() {
   const [searchParams] = useSearchParams();
   const [connection, setConnection] = useState({ connected: false, loading: true });
   const [audience, setAudience] = useState([]);
   const [groups, setGroups] = useState(null); // null: cơ sở dữ liệu chưa có nhóm
-  const [groupFilter, setGroupFilter] = useState("all");
-  const [managingGroups, setManagingGroups] = useState(false);
-  const [audiencePage, setAudiencePage] = useState(0);
-  const [audiencePageSize, setAudiencePageSize] = useState(10);
+  const [mode, setMode] = useState("all"); // all | group | selected
+  const [pickedGroup, setPickedGroup] = useState("");
   const [selectedContactIds, setSelectedContactIds] = useState(() => new Set());
   const [selectedPost, setSelectedPost] = useState(null);
   const [postPickerOpen, setPostPickerOpen] = useState(false);
@@ -99,11 +66,7 @@ export default function AdminEmailPage() {
   }, []);
   const [workflowBusy, setWorkflowBusy] = useState("");
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
-  const [query, setQuery] = useState("");
-  const [status, setStatus] = useState("all");
-  const [form, setForm] = useState(emptyContact);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
@@ -221,33 +184,12 @@ export default function AdminEmailPage() {
     return () => window.clearInterval(timer);
   }, []);
 
-  const filteredAudience = useMemo(() => {
-    const normalized = query.trim().toLowerCase();
-    return audience.filter((contact) => {
-      const matchesStatus = status === "all" || contact.status === status;
-      const haystack = `${contact.email || ""} ${contact.display_name || ""} ${contact.company_name || ""}`.toLowerCase();
-      const matchesGroup = groupFilter === "all" || groupKey(contact) === groupFilter;
-      return matchesStatus && matchesGroup && (!normalized || haystack.includes(normalized));
-    });
-  }, [audience, query, status, groupFilter]);
-
-  const subscribedCount = audience.filter(canSelectContact).length;
-  const currentAudiencePage = Math.min(audiencePage, Math.max(0, Math.ceil(filteredAudience.length / audiencePageSize) - 1));
-  const pageAudience = filteredAudience.slice(currentAudiencePage * audiencePageSize, (currentAudiencePage + 1) * audiencePageSize);
-  const selectedContacts = audience.filter((contact) => selectedContactIds.has(contact.id) && canSelectContact(contact));
-  const eligiblePage = pageAudience.filter(canSelectContact);
-  const pageChecked = eligiblePage.length > 0 && eligiblePage.every((contact) => selectedContactIds.has(contact.id));
-  const pagePartlyChecked = !pageChecked && eligiblePage.some((contact) => selectedContactIds.has(contact.id));
-  const toggleContacts = (contacts, checked) => setSelectedContactIds((current) => {
-    const next = new Set(current);
-    contacts.filter(canSelectContact).forEach((contact) => checked ? next.add(contact.id) : next.delete(contact.id));
-    return next;
-  });
-  const eligibleContacts = audience.filter(canSelectContact);
-  const sendGroups = groupOptions(groups, eligibleContacts);
-  const activeGroups = fullySelectedGroups(audience, selectedContactIds);
-  const toggleGroup = (key) => toggleContacts(eligibleContacts.filter((contact) => groupKey(contact) === key), !activeGroups.has(key));
-  const allGroupOptions = groupOptions(groups, audience);
+  const contacts = useMemo(() => recipientContacts(audience), [audience]);
+  const subscribedCount = contacts.length;
+  const recipients = useMemo(() => pickContacts(contacts, mode, pickedGroup, selectedContactIds), [contacts, mode, pickedGroup, selectedContactIds]);
+  const everyone = mode === "all";
+  const groupName = groups?.find((group) => group.id === pickedGroup)?.name;
+  const recipientText = everyone ? `tất cả ${subscribedCount} khách` : mode === "group" && groupName ? `${recipients.length} khách nhóm ${groupName}` : `${recipients.length} khách đã chọn`;
   const { previewReady, testReady, isPublic: selectedPostIsPublic } = emailReviewState(selectedPost, preview, workflowNow.getTime());
   const sending = selectedPost?.email_notification_status === "processing";
   const closeSinglePreview = useCallback(() => {
@@ -276,10 +218,10 @@ export default function AdminEmailPage() {
   };
 
   const previewSelectedContacts = async () => {
-    if (!selectedPostId || !selectedContacts.length || workflowBusy) return;
+    if (!selectedPostId || everyone || !recipients.length || workflowBusy) return;
     setWorkflowBusy("preview-selected"); setError(""); setMessage("");
     try {
-      const data = await invokeInsightEmail("preview_selected", { post_id: selectedPostId, audience_ids: selectedContacts.map((contact) => contact.id) });
+      const data = await invokeInsightEmail("preview_selected", { post_id: selectedPostId, audience_ids: recipients.map((contact) => contact.id) });
       setSinglePreview({ ...data, scope: "selected", request_id: crypto.randomUUID() });
     } catch (issue) { setError(issue.message); }
     finally { setWorkflowBusy(""); }
@@ -300,7 +242,7 @@ export default function AdminEmailPage() {
       setMessage(selected
         ? `Microsoft 365 đã tiếp nhận yêu cầu gửi tới ${data.recipients?.bcc_count || 0} khách hàng đã chọn trong Bcc. Chưa xác nhận giao thư đến từng hộp thư.`
         : `Microsoft 365 đã tiếp nhận yêu cầu gửi riêng tới ${singlePreview.contact.email} trong Bcc. Chưa xác nhận thư đã đến hộp thư người nhận.`);
-      if (selected) setSelectedContactIds(new Set());
+      if (selected) { setSelectedContactIds(new Set()); setPickedGroup(""); }
       setSinglePreview(null);
       await loadData();
     } catch (singleError) {
@@ -368,162 +310,11 @@ export default function AdminEmailPage() {
     }
   };
 
-  const addContact = async (event) => {
-    event.preventDefault();
-    setMessage("");
-    setError("");
-    const email = normalizeEmail(form.email);
-    if (!isValidEmail(email)) {
-      setError("Email khách hàng chưa hợp lệ.");
-      return;
-    }
-    setSaving(true);
-    const { group_id: formGroup, ...contactForm } = form;
-    const { error: insertError } = await supabase.from("insight_email_audience").upsert({
-      ...contactForm,
-      ...(formGroup ? { group_id: formGroup } : {}),
-      email,
-      status: "subscribed",
-      consent_at: new Date().toISOString(),
-    }, { onConflict: "email" });
-    setSaving(false);
-    if (insertError) {
-      setError(insertError.message);
-      return;
-    }
-    setForm(emptyContact);
-    setMessage("Đã thêm hoặc cập nhật người nhận.");
-    loadData();
-  };
-
-  const setContactStatus = async (contact, nextStatus) => {
-    const { error: updateError } = await supabase
-      .from("insight_email_audience")
-      .update({ status: nextStatus })
-      .eq("id", contact.id);
-    if (updateError) {
-      setError(updateError.message);
-      return;
-    }
-    setAudience((current) => current.map((item) => item.id === contact.id ? { ...item, status: nextStatus } : item));
-    if (nextStatus !== "subscribed") setSelectedContactIds((current) => { const next = new Set(current); next.delete(contact.id); return next; });
-  };
-
-  const deleteContact = async (contact) => {
-    if (!window.confirm(`Xóa ${contact.email} khỏi danh sách audience?`)) return;
-    const { error: deleteError } = await supabase.from("insight_email_audience").delete().eq("id", contact.id);
-    if (deleteError) {
-      setError(deleteError.message);
-      return;
-    }
-    setAudience((current) => current.filter((item) => item.id !== contact.id));
-    setSelectedContactIds((current) => { const next = new Set(current); next.delete(contact.id); return next; });
-  };
-
-  const assignGroup = async (contacts, value) => {
-    const groupId = value === NO_GROUP ? null : value;
-    const ids = contacts.map((contact) => contact.id);
-    setSaving(true);
-    setError("");
-    setMessage("");
-    for (let start = 0; start < ids.length; start += 100) {
-      const { error: updateError } = await supabase.from("insight_email_audience").update({ group_id: groupId }).in("id", ids.slice(start, start + 100));
-      if (updateError) {
-        setSaving(false);
-        setError(updateError.message);
-        loadData();
-        return;
-      }
-    }
-    setSaving(false);
-    const changed = new Set(ids);
-    setAudience((current) => current.map((item) => changed.has(item.id) ? { ...item, group_id: groupId } : item));
-    const name = groups.find((group) => group.id === groupId)?.name || NO_GROUP_LABEL;
-    setMessage(contacts.length === 1 ? `Đã chuyển ${contacts[0].email} sang nhóm "${name}".` : `Đã chuyển ${ids.length} khách sang nhóm "${name}".`);
-  };
-
-  const saveGroups = async (operation) => {
-    setSaving(true);
-    setError("");
-    setMessage("");
-    try {
-      const { error: groupError } = await operation(supabase.from("insight_email_groups"));
-      if (groupError) throw new Error(groupError.code === "23505" ? "Tên nhóm này đã có." : groupError.message);
-      setGroups(await loadAudienceGroups(supabase));
-      return true;
-    } catch (issue) {
-      setError(issue.message);
-      return false;
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const deleteGroup = async (group) => {
-    const count = audience.filter((contact) => contact.group_id === group.id).length;
-    if (!window.confirm(`Xoá nhóm "${group.name}"?${count ? ` ${count} khách trong nhóm sẽ về "${NO_GROUP_LABEL}", không bị xoá khỏi danh sách.` : ""}`)) return;
-    if (!await saveGroups((table) => table.delete().eq("id", group.id))) return;
-    setAudience((current) => current.map((item) => item.group_id === group.id ? { ...item, group_id: null } : item));
-    setGroupFilter((current) => current === group.id ? "all" : current);
-  };
-
-  const importFile = async (event) => {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) return;
-    setError("");
-    setMessage("");
-    setSaving(true);
-    try {
-      const records = await readAudienceFile(file);
-      if (!records.length) throw new Error("Không tìm thấy email hợp lệ trong file.");
-      const plan = planAudienceImport(records, audience, groups);
-      const summary = [
-        `Cập nhật tên, công ty, nhóm của ${plan.updates.length} khách đã có (giữ nguyên trạng thái nhận email).`,
-        `Thêm ${plan.inserts.length} khách mới.`,
-        plan.newGroups.length ? `Tạo nhóm mới: ${plan.newGroups.join(", ")}.` : "",
-      ].filter(Boolean).join("\n");
-      if (!window.confirm(`${summary}\n\nTiếp tục nhập?`)) return;
-      let importGroups = groups;
-      if (plan.newGroups.length) {
-        const { error: groupError } = await supabase.from("insight_email_groups").insert(plan.newGroups.map((name) => ({ name })));
-        if (groupError) throw new Error(`Không thể tạo nhóm: ${groupError.message}`);
-        importGroups = await loadAudienceGroups(supabase);
-      }
-      const rows = importRows(plan, importGroups);
-      for (const batch of [rows.updates, rows.inserts]) {
-        if (!batch.length) continue;
-        const { error: importError } = await supabase.from("insight_email_audience").upsert(batch, { onConflict: "email" });
-        if (importError) throw new Error(importError.message);
-      }
-      await loadData();
-      setMessage(`Đã cập nhật ${rows.updates.length} khách và thêm ${rows.inserts.length} khách mới.`);
-    } catch (issue) {
-      setError(issue.message);
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const exportCsv = () => {
-    const header = ["email", "display_name", "company_name", "group", "status", "language", "consent_source", "consent_at"];
-    const names = new Map((groups || []).map((group) => [group.id, group.name]));
-    const body = audience.map((contact) => header.map((key) => csvEscape((key === "group" ? names.get(contact.group_id) : contact[key]) || "")).join(","));
-    // Ký hiệu đầu file để Excel mở đúng dấu tiếng Việt.
-    const blob = new Blob(["\uFEFF", [header.join(","), ...body].join("\n")], { type: "text/csv;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `facs-insight-audience-${new Date().toISOString().slice(0, 10)}.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
-  };
-
   return (
     <>
       <div>
         <div className="text-xs font-bold uppercase tracking-[0.18em] text-sunset">Email automation</div>
-        <h1 className="mt-3 text-3xl font-bold md:text-4xl">Email & Audience</h1>
+        <h1 className="mt-3 text-3xl font-bold md:text-4xl">Email Insights</h1>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-2">
           Gửi từ infor@facs.vn; To cố định tunguyen@facs.vn; Cc cố định yendoan@facs.vn và thanhhuynh@facs.vn. Toàn bộ khách hàng chỉ xuất hiện tại Bcc.
         </p>
@@ -590,14 +381,18 @@ export default function AdminEmailPage() {
               <div><div className="text-xs text-ink-3">Audience Bcc hiện tại</div><div className="mt-1 font-semibold">{subscribedCount} địa chỉ</div></div>
             </div>
 
-            {groups && selectedPost.email_delivery_mode !== "disabled" && !["scheduled", "processing"].includes(schedule?.status) && (
+            {selectedPost.email_delivery_mode !== "disabled" && !["scheduled", "processing"].includes(schedule?.status) && (
               <div className="mt-4 rounded-2xl border border-white/10 bg-cms-2 p-4">
-                <div className="font-semibold">Gửi đến</div>
-                <p className="mb-3 mt-1 text-xs leading-relaxed text-ink-3" aria-live="polite">
-                  {selectedContacts.length ? `Bcc ${selectedContacts.length} khách đang chọn. Có thể thêm hoặc bỏ từng khách ở danh sách bên dưới.` : "Đang gửi cho tất cả khách. Bấm vào một hoặc nhiều nhóm để chỉ gửi cho nhóm đó."}
-                </p>
-                <GroupChips options={sendGroups} active={activeGroups} onToggle={toggleGroup} disabled={Boolean(workflowBusy) || sending}
-                  allCount={subscribedCount} allActive={!selectedContacts.length} onAll={() => setSelectedContactIds(new Set())} />
+                <div className="font-semibold">Gửi đến {recipientText}</div>
+                {loading ? <p className="mt-3 flex items-center gap-2 text-sm text-ink-3"><Loader2 size={16} className="animate-spin" /> Đang tải danh sách khách…</p> : (
+                  <RecipientSelector audience={contacts} groups={groups} mode={mode} onMode={setMode} group={pickedGroup} onGroup={setPickedGroup}
+                    selected={selectedContactIds} onSelected={setSelectedContactIds} disabled={Boolean(workflowBusy) || sending}
+                    renderAction={(contact) => (
+                      <button type="button" onClick={() => previewSingleContact(contact)} disabled={!selectedPostIsPublic || sending || Boolean(workflowBusy)}
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-cyan-200/20 text-cyan-200 transition hover:bg-cyan-300/10 disabled:cursor-not-allowed disabled:opacity-30"
+                        title={`Gửi riêng bài viết cho ${contact.email}`} aria-label={`Gửi riêng cho ${contact.email}`}><Mail size={16} /></button>
+                    )} />
+                )}
               </div>
             )}
 
@@ -609,7 +404,7 @@ export default function AdminEmailPage() {
             )}
             {selectedPost.email_notification_status === "sent" && (
               <div className="mt-4 rounded-2xl border border-emerald-300/20 bg-emerald-300/8 px-4 py-3 text-sm text-emerald-100">
-                Bài viết đã có yêu cầu gửi được Microsoft 365 tiếp nhận. Tú có thể gửi lại toàn bộ Audience theo ba bước bên dưới, tick chọn một nhóm khách hàng để gửi, hoặc bấm biểu tượng email ở từng khách hàng để gửi riêng.
+                Bài viết đã có yêu cầu gửi được Microsoft 365 tiếp nhận. Tú có thể gửi lại toàn bộ Audience theo ba bước bên dưới, gửi theo nhóm, tick chọn từng khách, hoặc bấm biểu tượng email ở từng khách để gửi riêng.
               </div>
             )}
             {selectedPost.email_delivery_mode === "disabled" ? (
@@ -620,7 +415,7 @@ export default function AdminEmailPage() {
               <InsightScheduledWorkflow key={selectedPost.id} post={selectedPost} schedule={schedule}
                 previewReady={previewReady} testReady={testReady} busy={workflowBusy}
                 onPreview={previewSelectedPost} onTest={testSelectedPost} onChanged={loadData}
-                selectedIds={selectedContacts.map((contact) => contact.id)} />
+                selectedIds={everyone ? [] : recipients.map((contact) => contact.id)} recipientText={recipientText} noRecipients={loading || !recipients.length || recipients.length > 497} />
             ) : (
               <div className="mt-5 grid gap-4 lg:grid-cols-3">
                 <div className={`rounded-2xl border p-4 ${previewReady ? "border-emerald-300/25 bg-emerald-300/8" : "border-white/10 bg-cms-2"}`}>
@@ -641,9 +436,9 @@ export default function AdminEmailPage() {
 
                 <div className="rounded-2xl border border-white/10 bg-cms-2 p-4">
                   <div className="font-semibold">3. Xác nhận Audience</div>
-                  <p className="mt-2 min-h-10 text-xs leading-relaxed text-ink-3">{selectedContacts.length ? `Gửi ${selectedContacts.length} khách đã tick dưới dạng Bcc, với To/Cc nội bộ cố định.` : "Gửi From/To/Cc cố định và toàn bộ khách hàng subscribed dưới dạng Bcc."}</p>
-                  <button type="button" disabled={!testReady || !previewReady || !selectedPostIsPublic || subscribedCount === 0 || selectedContacts.length > 497 || Boolean(workflowBusy) || sending} onClick={selectedContacts.length ? previewSelectedContacts : openAudienceConfirmation} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-cyan-300/[0.12] px-4 py-3 text-sm font-bold text-cyan-100 disabled:cursor-not-allowed disabled:opacity-35">
-                    <ShieldCheck size={17} /> {selectedContacts.length ? `Xác nhận gửi ${selectedContacts.length} khách đã chọn` : selectedPost.email_notification_status === "sent" ? "Xác nhận gửi lại Audience" : "Xác nhận gửi Audience"}
+                  <p className="mt-2 min-h-10 text-xs leading-relaxed text-ink-3">Gửi {recipientText} dưới dạng Bcc, với To/Cc nội bộ cố định.</p>
+                  <button type="button" disabled={!testReady || !previewReady || !selectedPostIsPublic || loading || !recipients.length || recipients.length > 497 || Boolean(workflowBusy) || sending} onClick={everyone ? openAudienceConfirmation : previewSelectedContacts} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-cyan-300/[0.12] px-4 py-3 text-sm font-bold text-cyan-100 disabled:cursor-not-allowed disabled:opacity-35">
+                    <ShieldCheck size={17} /> {!everyone ? (recipients.length ? `Xác nhận gửi ${recipients.length} khách` : "Chưa chọn người nhận") : selectedPost.email_notification_status === "sent" ? "Xác nhận gửi lại Audience" : "Xác nhận gửi Audience"}
                   </button>
                   {!selectedPostIsPublic && <p className="mt-2 text-xs leading-relaxed text-amber-200">Có thể xem trước và gửi thử ngay; xác nhận Audience chỉ mở sau khi bài viết công khai.</p>}
                 </div>
@@ -653,152 +448,6 @@ export default function AdminEmailPage() {
         ) : (
           <div className="mt-6 rounded-2xl border border-white/10 px-5 py-8 text-center text-sm text-ink-3">Chọn một bài viết để bắt đầu quy trình.</div>
         )}
-      </section>
-
-      <section className="mt-6 facs-card rounded-[20px] border border-cyan-300/[0.14] bg-cms-1 p-5 md:p-7">
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h2 className="text-xl font-semibold">Danh sách khách hàng nhận Bcc</h2>
-            <p className="mt-1 text-sm text-ink-3">{subscribedCount} địa chỉ đang được phép nhận email; tổng cộng {audience.length} bản ghi.</p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-2xl border border-white/10 px-4 py-3 text-sm font-semibold text-ink-2 transition hover:border-cyan-200/30 hover:text-cyan-100">
-              <Upload size={17} /> Nhập Excel / CSV
-              <input type="file" accept=".xlsx,.csv,text/csv" disabled={saving || loading} onChange={importFile} className="hidden" />
-            </label>
-            <button type="button" onClick={exportCsv} className="inline-flex items-center gap-2 rounded-2xl border border-white/10 px-4 py-3 text-sm font-semibold text-ink-2 transition hover:border-cyan-200/30 hover:text-cyan-100">
-              <Download size={17} /> Xuất CSV
-            </button>
-            {groups && (
-              <button type="button" aria-expanded={managingGroups} onClick={() => setManagingGroups((open) => !open)} className="inline-flex items-center gap-2 rounded-2xl border border-white/10 px-4 py-3 text-sm font-semibold text-ink-2 transition hover:border-cyan-200/30 hover:text-cyan-100">
-                <Tags size={17} /> Quản lý nhóm
-              </button>
-            )}
-          </div>
-        </div>
-
-        {groups && managingGroups && (
-          <GroupManager groups={groups} counts={new Map(allGroupOptions.map((option) => [option.key, option.count]))} busy={saving}
-            onCreate={(name) => saveGroups((table) => table.insert({ name }))}
-            onRename={(id, name) => saveGroups((table) => table.update({ name }).eq("id", id))}
-            onDelete={deleteGroup} />
-        )}
-
-        <form onSubmit={addContact} className={`mt-6 grid gap-3 rounded-2xl border border-white/10 bg-cms-2 p-4 sm:grid-cols-2 ${groups ? "xl:grid-cols-[1.2fr_1fr_1fr_1fr_auto]" : "xl:grid-cols-[1.2fr_1fr_1fr_auto]"} [&>*]:min-w-0`}>
-          <input required type="email" value={form.email} onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))} placeholder="customer@example.com" className="rounded-xl border border-white/10 bg-cms-2 px-4 py-3 text-sm text-white outline-none focus:border-cyan-300/35" />
-          <input value={form.display_name} onChange={(event) => setForm((current) => ({ ...current, display_name: event.target.value }))} placeholder="Tên khách hàng" className="rounded-xl border border-white/10 bg-cms-2 px-4 py-3 text-sm text-white outline-none focus:border-cyan-300/35" />
-          <input value={form.company_name} onChange={(event) => setForm((current) => ({ ...current, company_name: event.target.value }))} placeholder="Công ty" className="rounded-xl border border-white/10 bg-cms-2 px-4 py-3 text-sm text-white outline-none focus:border-cyan-300/35" />
-          {groups && (
-            <select value={form.group_id} aria-label="Nhóm khách" onChange={(event) => setForm((current) => ({ ...current, group_id: event.target.value }))} className="rounded-xl border border-white/10 bg-cms-2 px-4 py-3 text-sm text-white outline-none">
-              <option value="">Chọn nhóm</option>
-              {groups.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}
-            </select>
-          )}
-          <button disabled={saving} className="inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-300/[0.12] px-5 py-3 text-sm font-bold text-cyan-100 disabled:opacity-50">
-            {saving ? <Loader2 size={17} className="animate-spin" /> : <Plus size={17} />} Thêm
-          </button>
-        </form>
-
-        <div className={`mt-5 grid gap-3 ${groups ? "md:grid-cols-[1fr_auto_auto]" : "md:grid-cols-[1fr_auto]"}`}>
-          <label className="flex items-center rounded-2xl border border-white/10 bg-cms-2 px-4 focus-within:border-cyan-300/35">
-            <Search size={18} className="text-ink-3" />
-            <input value={query} onChange={(event) => { setQuery(event.target.value); setAudiencePage(0); }} placeholder="Tìm email, tên hoặc công ty..." className="w-full bg-transparent px-3 py-3 text-sm text-white outline-none placeholder:text-[#6A7BA3]" />
-          </label>
-          {groups && (
-            <select value={groupFilter} aria-label="Lọc theo nhóm" onChange={(event) => { setGroupFilter(event.target.value); setAudiencePage(0); }} className="rounded-2xl border border-white/10 bg-cms-2 px-4 py-3 text-sm text-white outline-none">
-              <option value="all">Mọi nhóm</option>
-              {allGroupOptions.map((option) => <option key={option.key} value={option.key}>{option.name} ({option.count})</option>)}
-            </select>
-          )}
-          <select value={status} aria-label="Lọc theo trạng thái" onChange={(event) => { setStatus(event.target.value); setAudiencePage(0); }} className="rounded-2xl border border-white/10 bg-cms-2 px-4 py-3 text-sm text-white outline-none">
-            <option value="all">Tất cả</option>
-            <option value="subscribed">Đang nhận</option>
-            <option value="unsubscribed">Đã ngừng nhận</option>
-          </select>
-        </div>
-
-        <p className="mt-3 text-xs text-ink-2">Đã chọn bài viết: <span className="font-semibold text-cyan-100">{selectedPost ? postTitle(selectedPost) : "Chưa chọn"}</span>. Bấm biểu tượng email ở từng dòng để xem và xác nhận gửi riêng.</p>
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-cyan-200/15 bg-cyan-300/5 p-4">
-        <div>
-          <label className="flex items-center gap-3 text-sm font-semibold text-ink-1">
-            <input type="checkbox" aria-label="Chọn khách trên trang này" checked={pageChecked}
-              ref={(node) => { if (node) node.indeterminate = pagePartlyChecked; }}
-              disabled={!eligiblePage.length || Boolean(workflowBusy)} onChange={(event) => toggleContacts(eligiblePage, event.target.checked)}
-              className="h-4 w-4 accent-cyan-300" /> Chọn trang này
-          </label>
-          <p className="mt-2 text-xs text-ink-2" aria-live="polite">Đã chọn {selectedContacts.length} khách trên tất cả các trang. Lựa chọn được giữ khi tìm kiếm hoặc chuyển trang.</p>
-        </div>
-        <div className="flex flex-wrap gap-3">
-          {groups && (
-            <select value="" aria-label="Chuyển khách đã chọn sang nhóm" disabled={!selectedContacts.length || saving || Boolean(workflowBusy)}
-              onChange={(event) => assignGroup(selectedContacts, event.target.value)}
-              className="rounded-xl border border-white/10 bg-cms-2 px-4 py-3 text-sm text-ink-1 outline-none disabled:opacity-30">
-              <option value="" disabled>Chuyển sang nhóm…</option>
-              {groups.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}
-              <option value={NO_GROUP}>{NO_GROUP_LABEL}</option>
-            </select>
-          )}
-          <button type="button" disabled={!selectedContacts.length || Boolean(workflowBusy)} onClick={() => setSelectedContactIds(new Set())}
-            className="rounded-xl border border-white/10 px-4 py-3 text-sm text-ink-2 disabled:opacity-30">Bỏ chọn tất cả</button>
-          <button type="button" onClick={previewSelectedContacts}
-            disabled={!selectedContacts.length || selectedContacts.length > 497 || !testReady || !previewReady || !selectedPostIsPublic || selectedPost?.email_delivery_mode === "disabled" || sending || Boolean(workflowBusy)}
-            className="inline-flex items-center gap-2 rounded-xl bg-cyan-300/[0.12] px-4 py-3 text-sm font-bold text-cyan-100 disabled:cursor-not-allowed disabled:opacity-35">
-            <Mail size={17} /> Gửi {selectedContacts.length} khách đã chọn
-          </button>
-        </div>
-        <p className="w-full text-xs text-ink-2">Chọn bài viết, hoàn tất xem trước và gửi thử ở trên, rồi tick khách cần gửi. Khách đã chọn sẽ nằm trong Bcc; To/Cc nội bộ giữ như quy trình Audience.</p>
-        {selectedContacts.length > 497 && <p role="alert" className="text-xs text-amber-200">Mỗi lượt chọn tối đa 497 khách hàng.</p>}
-      </div>
-
-      <div className="mt-5 overflow-hidden rounded-2xl border border-white/10">
-          {loading ? (
-            <div className="flex min-h-48 items-center justify-center"><Loader2 className="animate-spin text-cyan-300" /></div>
-          ) : filteredAudience.length === 0 ? (
-            <div className="px-6 py-12 text-center text-sm text-ink-3">Chưa có người nhận phù hợp.</div>
-          ) : (
-            <div className="divide-y divide-white/10">
-              {pageAudience.map((contact) => (
-                <div key={contact.id} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 p-4 md:grid-cols-[auto_minmax(0,1.2fr)_minmax(0,1fr)_auto] md:items-center">
-                  <input type="checkbox" aria-label={`Chọn ${contact.email}`} checked={canSelectContact(contact) && selectedContactIds.has(contact.id)}
-                    disabled={!canSelectContact(contact) || Boolean(workflowBusy)} onChange={(event) => toggleContacts([contact], event.target.checked)}
-                    className="h-4 w-4 accent-cyan-300 disabled:opacity-30" />
-                  <div className="min-w-0">
-                    <div className="truncate font-semibold text-white">{contact.email}</div>
-                    <div className="mt-1 truncate text-xs text-ink-3">{contact.display_name || "Chưa có tên"}</div>
-                  </div>
-                  <div className="col-start-2 text-sm text-ink-2 md:col-start-auto">{contact.company_name || "—"}</div>
-                  <div className="col-start-2 flex flex-wrap items-center gap-2 md:col-start-auto md:justify-end">
-                    {groups && (
-                      <select value={groupKey(contact)} aria-label={`Nhóm của ${contact.email}`} disabled={saving} onChange={(event) => assignGroup([contact], event.target.value)}
-                        className={`h-9 max-w-44 rounded-xl border border-white/10 bg-cms-2 px-2 text-xs font-semibold outline-none ${contact.group_id ? "text-ink-1" : "text-ink-3"}`}>
-                        <option value={NO_GROUP}>{NO_GROUP_LABEL}</option>
-                        {groups.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}
-                      </select>
-                    )}
-                    <span className={`rounded-full px-3 py-1 text-xs font-semibold ${contact.status === "subscribed" ? "bg-emerald-300/10 text-emerald-200" : "bg-amber-300/10 text-amber-200"}`}>
-                      {contact.status === "subscribed" ? "Đang nhận" : "Đã ngừng nhận"}
-                    </span>
-                    <button type="button" onClick={() => previewSingleContact(contact)}
-                      disabled={!selectedPostIsPublic || selectedPost?.email_delivery_mode === "disabled" || sending || contact.status !== "subscribed" || Boolean(workflowBusy)}
-                      className="flex h-9 w-9 items-center justify-center rounded-xl border border-cyan-200/20 text-cyan-200 transition hover:bg-cyan-300/10 disabled:cursor-not-allowed disabled:opacity-30"
-                      title={selectedPost ? `Gửi riêng bài viết cho ${contact.email}` : "Chọn bài viết trước khi gửi riêng"}
-                      aria-label={`Gửi riêng cho ${contact.email}`}>
-                      <Mail size={16} />
-                    </button>
-                    <button type="button" onClick={() => setContactStatus(contact, contact.status === "subscribed" ? "unsubscribed" : "subscribed")} className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 text-ink-2 transition hover:text-cyan-200" title={contact.status === "subscribed" ? "Ngừng gửi" : "Kích hoạt lại"}>
-                      {contact.status === "subscribed" ? <UserMinus size={16} /> : <UserRoundCheck size={16} />}
-                    </button>
-                    <button type="button" onClick={() => deleteContact(contact)} className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 text-ink-2 transition hover:text-red-200" title="Xóa">
-                      <Trash2 size={16} />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-        <EmailPagination count={filteredAudience.length} page={currentAudiencePage} pageSize={audiencePageSize}
-          onPageChange={setAudiencePage} onPageSizeChange={(size) => { setAudiencePageSize(size); setAudiencePage(0); }} busy={loading} />
       </section>
 
       <EmailSendHistory refresh={postRefresh} />

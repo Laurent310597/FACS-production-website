@@ -16,6 +16,7 @@ import AdminJobEditorPage from "./pages/admin/AdminJobEditorPage";
 import AdminApplicationsPage from "./pages/admin/AdminApplicationsPage";
 import AdminInquiriesPage from "./pages/admin/AdminInquiriesPage";
 import AdminFormEmailPage from "./pages/admin/AdminFormEmailPage";
+import AdminAudiencePage from "./pages/admin/AdminAudiencePage";
 import AdminEmailPage from "./pages/admin/AdminEmailPage";
 import AdminLegalCalendarPage from "./pages/admin/AdminLegalCalendarPage";
 import AdminLegalDashboardPage from "./pages/admin/AdminLegalDashboardPage";
@@ -44,6 +45,7 @@ export default function AdminApp() {
         <Route path="applications" element={<AdminApplicationsPage />} />
         <Route path="inquiries" element={<AdminInquiriesPage />} />
         <Route path="form-email" element={<AdminFormEmailPage />} />
+        <Route path="audience" element={<AdminAudiencePage />} />
         <Route path="email" element={<AdminEmailPage />} />
         <Route path="legal-dashboard" element={<AdminLegalDashboardPage />} />
         <Route path="legal-calendar" element={<AdminLegalCalendarPage />} />

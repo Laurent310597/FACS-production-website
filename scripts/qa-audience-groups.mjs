@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { PGlite } from "@electric-sql/pglite";
-import { audienceRecords, fullySelectedGroups, groupOptions, importRows, loadAudienceGroups, NO_GROUP, parseCsv, planAudienceImport } from "../src/lib/audienceGroups.js";
+import { audienceRecords, groupOptions, importRows, loadAudienceGroups, NO_GROUP, parseCsv, pickContacts, planAudienceImport, recipientContacts } from "../src/lib/audienceGroups.js";
 
 const groups = [{ id: "g1", name: "Khách của FACS" }, { id: "g2", name: "Khách tiềm năng" }];
 const contact = (id, group_id, extra = {}) => ({ id, email: `${id}@example.com`, status: "subscribed", group_id, ...extra });
@@ -13,10 +13,14 @@ test("đếm theo nhóm, kể cả nhóm trống và khách chưa phân nhóm", 
   assert.deepEqual(options.map((o) => [o.key, o.count]), [["g1", 2], ["g2", 0], [NO_GROUP, 1]]);
 });
 
-test("nhóm chỉ được coi là đang chọn khi đủ mọi khách nhận được email", () => {
-  const contacts = [contact("a", "g1"), contact("b", "g1"), contact("x", "g1", { status: "unsubscribed" }), contact("c", "g2")];
-  assert.deepEqual([...fullySelectedGroups(contacts, new Set(["a"]))], []);
-  assert.deepEqual([...fullySelectedGroups(contacts, new Set(["a", "b"]))], ["g1"]);
+test("chọn người nhận: đúng nhóm, đúng khách tick, và chưa chọn gì thì không gửi cho ai", () => {
+  const contacts = recipientContacts([contact("a", "g1"), contact("b", "g1"), contact("x", "g1", { status: "unsubscribed" }), contact("c", null)]);
+  const ids = (...args) => pickContacts(contacts, ...args).map((c) => c.id);
+  assert.deepEqual(ids("all", "", new Set()), ["a", "b", "c"]);
+  assert.deepEqual(ids("group", "g1", new Set(["c"])), ["a", "b"], "khách đã ngừng nhận không được gửi");
+  assert.deepEqual(ids("group", NO_GROUP, new Set()), ["c"]);
+  assert.deepEqual(ids("selected", "g1", new Set(["c"])), ["c"]);
+  assert.deepEqual([ids("group", "", new Set()), ids("selected", "", new Set())], [[], []]);
 });
 
 test("nhập file: khách đã có giữ trạng thái nhận email, ô trống giữ giá trị cũ, khách mới được thêm", () => {

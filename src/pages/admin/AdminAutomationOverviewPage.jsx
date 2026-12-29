@@ -2,6 +2,8 @@ import { CheckCircle2, CircleAlert, Clock3, FlaskConical, Send, Users } from "lu
 import { Link } from "react-router-dom";
 import { AttentionList, BarList, ChartGrid, MonthColumns, OverviewPage, Panel, StatCard, StatGrid, StatusBar } from "../../components/admin/overview/Overview";
 import { useOverview } from "../../components/admin/overview/useOverview";
+import { groupOptions, loadAudienceGroups } from "../../lib/audienceGroups";
+import { canSelectContact, loadEmailAudience } from "../../lib/emailAudience";
 import { countByMonth, daysSince, fetchAllRows, recentMonths } from "../../lib/overviewMetrics";
 import { formatVietnamDateTime } from "../../lib/publication";
 import { supabase } from "../../lib/supabaseClient";
@@ -16,14 +18,17 @@ const flows = [
 /** Gộp ba nhật ký email của CMS về một dạng: { id, flow, test, status, at, customers } */
 async function loadEmailLogs() {
   const logs = (table, columns) => fetchAllRows(() => supabase.from(table).select(`id,status,delivery_type,created_at,${columns}`).order("created_at", { ascending: false }).order("id"));
-  const [insights, legal, forms] = await Promise.all([
+  const [insights, legal, forms, contacts, groups] = await Promise.all([
     logs("insight_email_delivery_logs", "bcc_count"),
     logs("legal_calendar_email_deliveries", "bcc_count"),
     logs("submission_email_logs", "sender_email"),
+    loadEmailAudience(supabase),
+    loadAudienceGroups(supabase),
   ]);
   const row = (log, flow, customers) => ({ id: log.id, flow, test: log.delivery_type === "test", status: log.status, at: log.created_at, customers });
   return {
     now: new Date(),
+    audience: groupOptions(groups, contacts.filter(canSelectContact)).map((group) => ({ label: group.name, value: group.count })),
     logs: [
       ...insights.map((log) => row(log, "insights", log.bcc_count || 0)),
       ...legal.map((log) => row(log, "legal", log.bcc_count || 0)),
@@ -75,6 +80,9 @@ function Content({ data }) {
         <Panel title="Email theo phần hành" description="Số email gửi thành công"><BarList items={m.byFlow} unit="email" empty="Chưa có email nào được gửi." /></Panel>
       </ChartGrid>
       <Panel title="Email gửi theo tháng" description="Gửi thành công trong 12 tháng gần nhất"><MonthColumns months={m.byMonth} unit="email" empty="Chưa có email nào trong 12 tháng gần nhất." /></Panel>
+      <Panel title="Khách nhận email theo nhóm" description="Số khách đang nhận email, dùng chung cho Insights và Legal Calendar" link={{ to: "/admin/audience", label: "Mở danh sách khách" }}>
+        <BarList items={data.audience} unit="khách" empty="Chưa có khách nào trong danh sách." />
+      </Panel>
       <Panel title="Quy trình từng loại email" description="Khi nào email được gửi, ai duyệt và gửi cho ai" link={{ to: "/admin/form-email", label: "Mở mẫu email" }}>
         <div className="grid gap-4 md:grid-cols-2">
           {flows.map((flow) => (
@@ -95,7 +103,7 @@ function Content({ data }) {
 export default function AdminAutomationOverviewPage() {
   const state = useOverview(loadEmailLogs);
   return (
-    <OverviewPage eyebrow="Automation" title="Tổng quan email tự động" description="Toàn cảnh mọi email gửi từ CMS: Insights, Legal Calendar, Careers và Contact." action={{ to: "/admin/form-email", label: "Mẫu email" }} state={state}>
+    <OverviewPage eyebrow="Automation & Data" title="Tổng quan email và dữ liệu khách" description="Toàn cảnh mọi email gửi từ CMS và danh sách khách nhận email." action={{ to: "/admin/form-email", label: "Mẫu email" }} state={state}>
       {state.data && <Content data={state.data} />}
     </OverviewPage>
   );

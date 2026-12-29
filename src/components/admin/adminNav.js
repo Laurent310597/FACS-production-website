@@ -14,6 +14,7 @@ import {
   Scale,
   Trash2,
   UserRoundSearch,
+  Users,
   Workflow,
 } from "lucide-react";
 
@@ -70,10 +71,11 @@ export const ADMIN_NAV = [
   },
   {
     id: "automation",
-    label: "Automation",
+    label: "Automation & Data",
     icon: Workflow,
     items: [
       { to: "/admin/automation", label: "Tổng quan", icon: BarChart3 },
+      { to: "/admin/audience", label: "Danh sách khách nhận email", icon: Users },
       { to: "/admin/form-email", label: "Mẫu email", icon: MailCheck },
     ],
   },

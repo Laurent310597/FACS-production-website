@@ -53,7 +53,7 @@ function ExpandedNav({ currentPath, activeId, openGroups, toggleGroup }) {
               aria-expanded={isOpen}
             >
               <GroupIcon size={19} className={isActive ? "text-sunset" : ""} />
-              <span>{group.label}</span>
+              <span className="whitespace-nowrap">{group.label}</span>
               {isActive && !isOpen && <span className="h-1.5 w-1.5 rounded-full bg-sunset" aria-label="Đang ở mục này" />}
               <ChevronDown size={16} className={`ml-auto shrink-0 text-ink-3 transition-transform duration-200 ${isOpen ? "" : "-rotate-90"}`} />
             </button>

@@ -93,7 +93,7 @@ export default function AdminFormEmailPage() {
     <>
       <div className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
         <div>
-          <div className="text-xs font-bold uppercase tracking-[0.18em] text-sunset">Automation</div>
+          <div className="text-xs font-bold uppercase tracking-[0.18em] text-sunset">Automation &amp; Data</div>
           <h1 className="mt-3 text-3xl font-bold md:text-4xl">Mẫu email</h1>
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-2">Tất cả email gửi từ CMS nằm ở đây. Xem trước đúng như người nhận thấy và chỉnh lời văn khi cần.</p>
         </div>

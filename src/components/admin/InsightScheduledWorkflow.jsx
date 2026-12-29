@@ -23,7 +23,9 @@ export default function InsightScheduledWorkflow({
   onPreview,
   onTest,
   onChanged,
-  selectedIds = [],
+  selectedIds = [], // rỗng = toàn bộ khách; noRecipients chặn khi chưa chọn được ai
+  recipientText = "toàn bộ Audience",
+  noRecipients = false,
   invoke = invokeInsightEmail,
 }) {
   const [choice, setChoice] = useState("no");
@@ -202,14 +204,14 @@ export default function InsightScheduledWorkflow({
           >
             <p className="mt-2 text-sm text-ink-2">
               {choice === "yes"
-                ? `Gửi ${selectedIds.length ? `${selectedIds.length} khách đã chọn` : "toàn bộ Audience"} dưới dạng Bcc.`
+                ? `Gửi ${recipientText} dưới dạng Bcc.`
                 : "Tú có thể xác nhận gửi thủ công sau khi bài đã công khai."}
             </p>
             <button
               type="button"
               className={`${button} bg-cyan-300/[0.12] !text-cyan-100`}
               disabled={
-                disabled || choice !== "yes" || !previewReady || !testReady
+                disabled || noRecipients || choice !== "yes" || !previewReady || !testReady
               }
               onClick={prepare}
             >
