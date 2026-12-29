@@ -1245,6 +1245,20 @@ html.theme-light {
   --color-cyan-200: #0b5f86;
   --color-cyan-300: #0784a8;
   --color-cyan-400: #0a8fb8;
+  /* Màu trạng thái (thành công / cảnh báo / lỗi): sắc nhạt dành cho nền tối → sắc đậm để đọc được trên nền sáng. */
+  --color-emerald-50: #065f46;
+  --color-emerald-100: #065f46;
+  --color-emerald-200: #047857;
+  --color-emerald-300: #047857;
+  --color-amber-100: #a14a06;
+  --color-amber-200: #a14a06;
+  --color-amber-300: #a14a06;
+  --color-orange-200: #b03a0c;
+  --color-red-200: #b91c1c;
+  --color-red-300: #b91c1c;
+  --color-rose-100: #be123c;
+  --color-rose-200: #be123c;
+  --color-rose-300: #be123c;
   --lt-ink: #0b1a3a;
   /* Không làm mờ nền phía sau (đỡ nặng khi cuộn) → kính trắng đục hơn một chút để giữ cảm giác như cũ. */
   --lt-glass: linear-gradient(180deg, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.72));
@@ -1463,14 +1477,10 @@ html.theme-light .facs-cms {
   --color-cyan-300: #2450d8;
   --color-cyan-400: #2b5bff;
   --color-cyan-500: #2b5bff;
-  --color-emerald-200: #047857;
-  --color-emerald-300: #047857;
-  --color-amber-100: #a14a06;
-  --color-amber-200: #a14a06;
-  --color-amber-300: #a14a06;
-  --color-rose-100: #be123c;
-  --color-rose-200: #be123c;
-  --color-rose-300: #be123c;
+  /* Màu trạng thái (emerald, amber, orange, red, rose) dùng chung với website, khai báo ở html.theme-light. */
+  --color-blue-100: #16339a;
+  --color-blue-200: #1d3fbd;
+  --color-blue-300: #2450d8;
   --color-sky-200: #0369a1;
   --color-sky-300: #0369a1;
   --color-violet-100: #5b21b6;
@@ -1534,6 +1544,10 @@ html.theme-light .facs-cms .text-white {
 html.theme-light .facs-cms :is(.bg-electric, .bg-rose-500, .bg-rose-600, .bg-emerald-500, .bg-emerald-600, .bg-blue-600).text-white,
 html.theme-light .facs-cms :is(.bg-electric, .bg-rose-500, .bg-rose-600, .bg-emerald-500, .bg-emerald-600, .bg-blue-600) .text-white {
   color: #fff;
+}
+/* Nút nền đỏ nhạt chữ tối (xác nhận gửi hàng loạt): giữ nền nhạt để chữ trên nút vẫn đọc được. */
+html.theme-light .facs-cms .bg-red-300 {
+  background-color: #fca5a5;
 }
 /* Lớp sóng sát đáy của CMS (vốn màu nền tối) → trắng để hoà vào nền sáng. */
 html.theme-light #wave-w4 stop {
